@@ -1,0 +1,5645 @@
+[
+  {
+    "id": "Q3911",
+    "naam": "Albert II van België",
+    "geslacht": "mannelijk",
+    "geboren": 1934,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Albert_II_van_Belgi%C3%AB",
+    "ouders": [
+      "Q12973",
+      "Q230238"
+    ],
+    "kinderen": [
+      "Q155004",
+      "Q170194",
+      "Q432537",
+      "Q700152"
+    ],
+    "partners": [
+      "Q31129"
+    ],
+    "afstand": 0,
+    "in_periode": true
+  },
+  {
+    "id": "Q55008046",
+    "naam": "Albert I van België",
+    "geslacht": "mannelijk",
+    "geboren": 1875,
+    "overleden": 1934,
+    "wiki": "https://nl.wikipedia.org/wiki/Albert_I_van_Belgi%C3%AB",
+    "ouders": [
+      "Q237968",
+      "Q468968"
+    ],
+    "kinderen": [
+      "Q12973",
+      "Q445553",
+      "Q72919"
+    ],
+    "partners": [
+      "Q235186"
+    ],
+    "afstand": 0,
+    "in_periode": true
+  },
+  {
+    "id": "Q12976",
+    "naam": "Boudewijn I van België",
+    "geslacht": "mannelijk",
+    "geboren": 1930,
+    "overleden": 1993,
+    "wiki": "https://nl.wikipedia.org/wiki/Boudewijn_van_Belgi%C3%AB",
+    "ouders": [
+      "Q12973",
+      "Q230238"
+    ],
+    "kinderen": [],
+    "partners": [
+      "Q231171"
+    ],
+    "afstand": 0,
+    "in_periode": true
+  },
+  {
+    "id": "Q155004",
+    "naam": "Filip van België",
+    "geslacht": "mannelijk",
+    "geboren": 1960,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Filip_van_Belgi%C3%AB",
+    "ouders": [
+      "Q31129",
+      "Q3911"
+    ],
+    "kinderen": [
+      "Q1147467",
+      "Q1199838",
+      "Q830697",
+      "Q935320"
+    ],
+    "partners": [
+      "Q94334"
+    ],
+    "afstand": 0,
+    "in_periode": true
+  },
+  {
+    "id": "Q12973",
+    "naam": "Leopold III van België",
+    "geslacht": "mannelijk",
+    "geboren": 1901,
+    "overleden": 1983,
+    "wiki": "https://nl.wikipedia.org/wiki/Leopold_III_van_Belgi%C3%AB",
+    "ouders": [
+      "Q235186",
+      "Q55008046"
+    ],
+    "kinderen": [
+      "Q12976",
+      "Q160984",
+      "Q2525208",
+      "Q3150926",
+      "Q371203",
+      "Q3911",
+      "Q642899"
+    ],
+    "partners": [
+      "Q230238",
+      "Q81179"
+    ],
+    "afstand": 0,
+    "in_periode": true
+  },
+  {
+    "id": "Q12967",
+    "naam": "Leopold II van België",
+    "geslacht": "mannelijk",
+    "geboren": 1835,
+    "overleden": 1909,
+    "wiki": "https://nl.wikipedia.org/wiki/Leopold_II_van_Belgi%C3%AB",
+    "ouders": [
+      "Q12971",
+      "Q72795"
+    ],
+    "kinderen": [
+      "Q170197",
+      "Q2310672",
+      "Q237318",
+      "Q261129",
+      "Q2756729",
+      "Q690327"
+    ],
+    "partners": [
+      "Q234047",
+      "Q462124"
+    ],
+    "afstand": 0,
+    "in_periode": true
+  },
+  {
+    "id": "Q230238",
+    "naam": "Astrid van Zweden",
+    "geslacht": "vrouwelijk",
+    "geboren": 1905,
+    "overleden": 1935,
+    "wiki": "https://nl.wikipedia.org/wiki/Astrid_van_Zweden",
+    "ouders": [
+      "Q234033",
+      "Q793616"
+    ],
+    "kinderen": [
+      "Q12976",
+      "Q160984",
+      "Q3911"
+    ],
+    "partners": [
+      "Q12973"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q170194",
+    "naam": "Astrid van Saksen-Coburg",
+    "geslacht": "vrouwelijk",
+    "geboren": 1962,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Astrid_van_Saksen-Coburg",
+    "ouders": [
+      "Q31129",
+      "Q3911"
+    ],
+    "kinderen": [
+      "Q2057996",
+      "Q2071496",
+      "Q2361842",
+      "Q2720169",
+      "Q970268"
+    ],
+    "partners": [
+      "Q379479"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q432537",
+    "naam": "Delphine van Saksen-Coburg",
+    "geslacht": "vrouwelijk",
+    "geboren": 1968,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Delphine_van_Saksen-Coburg",
+    "ouders": [
+      "Q274797",
+      "Q3911"
+    ],
+    "kinderen": [
+      "Q100109193",
+      "Q100110539"
+    ],
+    "partners": [
+      "Q129261664"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q700152",
+    "naam": "Laurent van Saksen-Coburg",
+    "geslacht": "mannelijk",
+    "geboren": 1963,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Laurent_van_Saksen-Coburg",
+    "ouders": [
+      "Q31129",
+      "Q3911"
+    ],
+    "kinderen": [
+      "Q136190810",
+      "Q2051575",
+      "Q2103696",
+      "Q3356294"
+    ],
+    "partners": [
+      "Q272191"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q31129",
+    "naam": "Paola Ruffo di Calabria",
+    "geslacht": "vrouwelijk",
+    "geboren": 1937,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Paola_Ruffo_di_Calabria",
+    "ouders": [
+      "Q2796565",
+      "Q916842"
+    ],
+    "kinderen": [
+      "Q155004",
+      "Q170194",
+      "Q700152"
+    ],
+    "partners": [
+      "Q3911"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q237968",
+    "naam": "Maria van Hohenzollern-Sigmaringen",
+    "geslacht": "vrouwelijk",
+    "geboren": 1845,
+    "overleden": 1912,
+    "wiki": "https://nl.wikipedia.org/wiki/Maria_van_Hohenzollern-Sigmaringen",
+    "ouders": [
+      "Q257596",
+      "Q58012"
+    ],
+    "kinderen": [
+      "Q1886702",
+      "Q269400",
+      "Q449622",
+      "Q55008046",
+      "Q635716"
+    ],
+    "partners": [
+      "Q468968"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q468968",
+    "naam": "Filips van België",
+    "geslacht": "mannelijk",
+    "geboren": 1837,
+    "overleden": 1905,
+    "wiki": "https://nl.wikipedia.org/wiki/Filips_van_Belgi%C3%AB",
+    "ouders": [
+      "Q12971",
+      "Q72795"
+    ],
+    "kinderen": [
+      "Q1886702",
+      "Q269400",
+      "Q449622",
+      "Q55008046",
+      "Q635716"
+    ],
+    "partners": [
+      "Q237968"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q445553",
+    "naam": "Karel van België",
+    "geslacht": "mannelijk",
+    "geboren": 1903,
+    "overleden": 1983,
+    "wiki": "https://nl.wikipedia.org/wiki/Karel_van_Saksen-Coburg",
+    "ouders": [
+      "Q235186",
+      "Q55008046"
+    ],
+    "kinderen": [],
+    "partners": [
+      "Q75240256"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q72919",
+    "naam": "Maria Josefa van Saksen-Coburg",
+    "geslacht": "vrouwelijk",
+    "geboren": 1906,
+    "overleden": 2001,
+    "wiki": "https://nl.wikipedia.org/wiki/Marie_Jos%C3%A9_van_Belgi%C3%AB",
+    "ouders": [
+      "Q235186",
+      "Q55008046"
+    ],
+    "kinderen": [
+      "Q2117878",
+      "Q367901",
+      "Q922418",
+      "Q933448"
+    ],
+    "partners": [
+      "Q187149"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q235186",
+    "naam": "Koningin Elisabeth van België",
+    "geslacht": "vrouwelijk",
+    "geboren": 1876,
+    "overleden": 1965,
+    "wiki": "https://nl.wikipedia.org/wiki/Elisabeth_in_Beieren_(1876-1965)",
+    "ouders": [
+      "Q242180",
+      "Q57972"
+    ],
+    "kinderen": [
+      "Q12973",
+      "Q445553",
+      "Q72919"
+    ],
+    "partners": [
+      "Q55008046"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q231171",
+    "naam": "Fabiola de Mora y Aragón",
+    "geslacht": "vrouwelijk",
+    "geboren": 1928,
+    "overleden": 2014,
+    "wiki": "https://nl.wikipedia.org/wiki/Fabiola_Mora_y_Arag%C3%B3n",
+    "ouders": [
+      "Q75391554",
+      "Q75391555"
+    ],
+    "kinderen": [],
+    "partners": [
+      "Q12976"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q1147467",
+    "naam": "Emmanuel van België",
+    "geslacht": "mannelijk",
+    "geboren": 2005,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Emmanuel_van_Belgi%C3%AB",
+    "ouders": [
+      "Q155004",
+      "Q94334"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q1199838",
+    "naam": "Gabriël van Saksen-Coburg",
+    "geslacht": "mannelijk",
+    "geboren": 2003,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Gabri%C3%ABl_van_Saksen-Coburg",
+    "ouders": [
+      "Q155004",
+      "Q94334"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q830697",
+    "naam": "Elisabeth van België",
+    "geslacht": "vrouwelijk",
+    "geboren": 2001,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Elisabeth_van_Belgi%C3%AB",
+    "ouders": [
+      "Q155004",
+      "Q94334"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q935320",
+    "naam": "Eléonore van België",
+    "geslacht": "vrouwelijk",
+    "geboren": 2008,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/El%C3%A9onore_van_Belgi%C3%AB",
+    "ouders": [
+      "Q155004",
+      "Q94334"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q94334",
+    "naam": "Mathilde d'Udekem d'Acoz",
+    "geslacht": "vrouwelijk",
+    "geboren": 1973,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Mathilde_d%27Udekem_d%27Acoz",
+    "ouders": [
+      "Q1883296",
+      "Q782582"
+    ],
+    "kinderen": [
+      "Q1147467",
+      "Q1199838",
+      "Q830697",
+      "Q935320"
+    ],
+    "partners": [
+      "Q155004"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q160984",
+    "naam": "Josephine Charlotte van België",
+    "geslacht": "vrouwelijk",
+    "geboren": 1927,
+    "overleden": 2005,
+    "wiki": "https://nl.wikipedia.org/wiki/Josephine_Charlotte_van_Belgi%C3%AB",
+    "ouders": [
+      "Q12973",
+      "Q230238"
+    ],
+    "kinderen": [
+      "Q16004",
+      "Q1653603",
+      "Q1657677",
+      "Q2188802",
+      "Q646338"
+    ],
+    "partners": [
+      "Q15988"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q2525208",
+    "naam": "Alexander van België",
+    "geslacht": "mannelijk",
+    "geboren": 1942,
+    "overleden": 2009,
+    "wiki": "https://nl.wikipedia.org/wiki/Alexander_van_Saksen-Coburg",
+    "ouders": [
+      "Q12973",
+      "Q81179"
+    ],
+    "kinderen": [],
+    "partners": [
+      "Q2489332"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q3150926",
+    "naam": "Ingeborg Verdun",
+    "geslacht": "vrouwelijk",
+    "geboren": 1940,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Ingeborg_Verdun",
+    "ouders": [
+      "Q12973",
+      "Q455891"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q371203",
+    "naam": "Maria-Esmeralda van België",
+    "geslacht": "vrouwelijk",
+    "geboren": 1956,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Marie_Esmeralda_van_Belgi%C3%AB",
+    "ouders": [
+      "Q12973",
+      "Q81179"
+    ],
+    "kinderen": [
+      "Q75933860",
+      "Q75933861"
+    ],
+    "partners": [
+      "Q901998"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q642899",
+    "naam": "Marie-Christine van België",
+    "geslacht": "vrouwelijk",
+    "geboren": 1951,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Maria_Christina_van_Saksen-Coburg",
+    "ouders": [
+      "Q12973",
+      "Q81179"
+    ],
+    "kinderen": [],
+    "partners": [
+      "Q75381995",
+      "Q75393713"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q81179",
+    "naam": "Lilian Baels",
+    "geslacht": "vrouwelijk",
+    "geboren": 1916,
+    "overleden": 2002,
+    "wiki": "https://nl.wikipedia.org/wiki/Lilian_Baels",
+    "ouders": [
+      "Q2199996",
+      "Q75391552"
+    ],
+    "kinderen": [
+      "Q2525208",
+      "Q371203",
+      "Q642899"
+    ],
+    "partners": [
+      "Q12973"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q12971",
+    "naam": "Leopold I van België",
+    "geslacht": "mannelijk",
+    "geboren": 1790,
+    "overleden": 1865,
+    "wiki": "https://nl.wikipedia.org/wiki/Leopold_I_van_Belgi%C3%AB",
+    "ouders": [
+      "Q455554",
+      "Q61489"
+    ],
+    "kinderen": [
+      "Q12967",
+      "Q154971",
+      "Q2865434",
+      "Q3102082",
+      "Q468968",
+      "Q555362",
+      "Q75383789"
+    ],
+    "partners": [
+      "Q132440",
+      "Q72795"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q72795",
+    "naam": "Louise Marie van Orléans",
+    "geslacht": "vrouwelijk",
+    "geboren": 1812,
+    "overleden": 1850,
+    "wiki": "https://nl.wikipedia.org/wiki/Louise_Marie_van_Orl%C3%A9ans",
+    "ouders": [
+      "Q231457",
+      "Q7771"
+    ],
+    "kinderen": [
+      "Q12967",
+      "Q154971",
+      "Q468968",
+      "Q555362"
+    ],
+    "partners": [
+      "Q12971"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q170197",
+    "naam": "Stefanie van België",
+    "geslacht": "vrouwelijk",
+    "geboren": 1864,
+    "overleden": 1945,
+    "wiki": "https://nl.wikipedia.org/wiki/Stefanie_van_Belgi%C3%AB",
+    "ouders": [
+      "Q12967",
+      "Q234047"
+    ],
+    "kinderen": [
+      "Q93390"
+    ],
+    "partners": [
+      "Q152923",
+      "Q771657"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q2310672",
+    "naam": "Philippe Durrieux",
+    "geslacht": "mannelijk",
+    "geboren": 1907,
+    "overleden": 1914,
+    "wiki": "https://nl.wikipedia.org/wiki/Philippe_Durrieux",
+    "ouders": [
+      "Q12967",
+      "Q462124"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q237318",
+    "naam": "Louise van België",
+    "geslacht": "vrouwelijk",
+    "geboren": 1858,
+    "overleden": 1924,
+    "wiki": "https://nl.wikipedia.org/wiki/Louise_van_Belgi%C3%AB",
+    "ouders": [
+      "Q12967",
+      "Q234047"
+    ],
+    "kinderen": [
+      "Q2543335",
+      "Q454458"
+    ],
+    "partners": [
+      "Q696614"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q261129",
+    "naam": "Clementine van België",
+    "geslacht": "vrouwelijk",
+    "geboren": 1872,
+    "overleden": 1955,
+    "wiki": "https://nl.wikipedia.org/wiki/Clementine_van_Belgi%C3%AB",
+    "ouders": [
+      "Q12967",
+      "Q234047"
+    ],
+    "kinderen": [
+      "Q3291736",
+      "Q701093"
+    ],
+    "partners": [
+      "Q1918987"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q2756729",
+    "naam": "Lucien Durrieux",
+    "geslacht": "mannelijk",
+    "geboren": 1906,
+    "overleden": 1984,
+    "wiki": "https://nl.wikipedia.org/wiki/Lucien_Durrieux",
+    "ouders": [
+      "Q12967",
+      "Q462124"
+    ],
+    "kinderen": [],
+    "partners": [
+      "Q75293971"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q690327",
+    "naam": "Leopold van België",
+    "geslacht": "mannelijk",
+    "geboren": 1859,
+    "overleden": 1869,
+    "wiki": "https://nl.wikipedia.org/wiki/Leopold_van_Belgi%C3%AB",
+    "ouders": [
+      "Q12967",
+      "Q234047"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q234047",
+    "naam": "Marie Henriëtte van Oostenrijk",
+    "geslacht": "vrouwelijk",
+    "geboren": 1836,
+    "overleden": 1902,
+    "wiki": "https://nl.wikipedia.org/wiki/Marie_Henri%C3%ABtte_van_Oostenrijk",
+    "ouders": [
+      "Q319764",
+      "Q61103"
+    ],
+    "kinderen": [
+      "Q170197",
+      "Q237318",
+      "Q261129",
+      "Q690327"
+    ],
+    "partners": [
+      "Q12967"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q462124",
+    "naam": "Blanche Delacroix",
+    "geslacht": "vrouwelijk",
+    "geboren": 1883,
+    "overleden": 1948,
+    "wiki": "https://nl.wikipedia.org/wiki/Blanche_Delacroix",
+    "ouders": [
+      "Q75245059"
+    ],
+    "kinderen": [
+      "Q2310672",
+      "Q2756729"
+    ],
+    "partners": [
+      "Q12967"
+    ],
+    "afstand": 1,
+    "in_periode": true
+  },
+  {
+    "id": "Q234033",
+    "naam": "Ingeborg van Denemarken",
+    "geslacht": "vrouwelijk",
+    "geboren": 1878,
+    "overleden": 1958,
+    "wiki": "https://nl.wikipedia.org/wiki/Ingeborg_van_Denemarken_(1878-1958)",
+    "ouders": [
+      "Q152756",
+      "Q232402"
+    ],
+    "kinderen": [
+      "Q1883487",
+      "Q230238",
+      "Q231281",
+      "Q622833"
+    ],
+    "partners": [
+      "Q793616"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q793616",
+    "naam": "Karel van Zweden",
+    "geslacht": "mannelijk",
+    "geboren": 1861,
+    "overleden": 1951,
+    "wiki": "https://nl.wikipedia.org/wiki/Karel_van_Zweden_(1861-1951)",
+    "ouders": [
+      "Q130408",
+      "Q52924"
+    ],
+    "kinderen": [
+      "Q1883487",
+      "Q230238",
+      "Q231281",
+      "Q622833"
+    ],
+    "partners": [
+      "Q234033"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q2057996",
+    "naam": "Luisa Maria van België",
+    "geslacht": "vrouwelijk",
+    "geboren": 1995,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Luisa_Maria_van_Belgi%C3%AB",
+    "ouders": [
+      "Q170194",
+      "Q379479"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q2071496",
+    "naam": "Amedeo van België",
+    "geslacht": "mannelijk",
+    "geboren": 1986,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Amedeo_van_Belgi%C3%AB",
+    "ouders": [
+      "Q170194",
+      "Q379479"
+    ],
+    "kinderen": [
+      "Q122222124",
+      "Q24185736",
+      "Q70373340"
+    ],
+    "partners": [
+      "Q26210654"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q2361842",
+    "naam": "Laetitia Maria van Habsburg-Lotharingen",
+    "geslacht": "vrouwelijk",
+    "geboren": 2003,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Laetitia_Maria_van_Habsburg-Lotharingen",
+    "ouders": [
+      "Q170194",
+      "Q379479"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q2720169",
+    "naam": "Joachim van België",
+    "geslacht": "mannelijk",
+    "geboren": 1991,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Joachim_van_Belgi%C3%AB",
+    "ouders": [
+      "Q170194",
+      "Q379479"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q970268",
+    "naam": "Maria Laura van België",
+    "geslacht": "vrouwelijk",
+    "geboren": 1988,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Maria_Laura_van_Belgi%C3%AB",
+    "ouders": [
+      "Q170194",
+      "Q379479"
+    ],
+    "kinderen": [
+      "Q141212488"
+    ],
+    "partners": [
+      "Q116108450"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q379479",
+    "naam": "Lorenz van Oostenrijk-Este",
+    "geslacht": "mannelijk",
+    "geboren": 1955,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Lorenz_van_Oostenrijk-Este",
+    "ouders": [
+      "Q112108",
+      "Q765373"
+    ],
+    "kinderen": [
+      "Q2057996",
+      "Q2071496",
+      "Q2361842",
+      "Q2720169",
+      "Q970268"
+    ],
+    "partners": [
+      "Q170194"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q274797",
+    "naam": "Sybille de Selys Longchamps",
+    "geslacht": "vrouwelijk",
+    "geboren": 1941,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Sybille_de_Selys_Longchamps",
+    "ouders": [
+      "Q107211179",
+      "Q2003969"
+    ],
+    "kinderen": [
+      "Q432537"
+    ],
+    "partners": [
+      "Q64155321",
+      "Q75311978"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q100109193",
+    "naam": "Princess Joséphine van België",
+    "geslacht": "vrouwelijk",
+    "geboren": 2003,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q129261664",
+      "Q432537"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q100110539",
+    "naam": "Oscar van België",
+    "geslacht": "mannelijk",
+    "geboren": 2008,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q129261664",
+      "Q432537"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q129261664",
+    "naam": "James O'Hare",
+    "geslacht": "mannelijk",
+    "geboren": null,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q100109193",
+      "Q100110539"
+    ],
+    "partners": [
+      "Q432537"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q136190810",
+    "naam": "Q136190810",
+    "geslacht": "mannelijk",
+    "geboren": 2000,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Cl%C3%A9ment_Vandenkerckhove",
+    "ouders": [
+      "Q2437035",
+      "Q700152"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q2051575",
+    "naam": "Louise van België",
+    "geslacht": "vrouwelijk",
+    "geboren": 2004,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Louise_van_Saksen-Coburg_(2004)",
+    "ouders": [
+      "Q272191",
+      "Q700152"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q2103696",
+    "naam": "Aymeric van België",
+    "geslacht": "mannelijk",
+    "geboren": 2005,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Aymeric_van_Saksen-Coburg",
+    "ouders": [
+      "Q272191",
+      "Q700152"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q3356294",
+    "naam": "Nicolas van Saksen-Coburg",
+    "geslacht": "mannelijk",
+    "geboren": 2005,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Nicolas_van_Saksen-Coburg",
+    "ouders": [
+      "Q272191",
+      "Q700152"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q272191",
+    "naam": "Claire Coombs",
+    "geslacht": "vrouwelijk",
+    "geboren": 1974,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Claire_Coombs",
+    "ouders": [
+      "Q110424476",
+      "Q110424477"
+    ],
+    "kinderen": [
+      "Q2051575",
+      "Q2103696",
+      "Q3356294"
+    ],
+    "partners": [
+      "Q700152"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q2796565",
+    "naam": "Luisa Gazelli di Rossana e di Sebastiano",
+    "geslacht": "vrouwelijk",
+    "geboren": 1896,
+    "overleden": 1989,
+    "wiki": "https://nl.wikipedia.org/wiki/Luisa_Gazelli",
+    "ouders": [
+      "Q110421950",
+      "Q75247952"
+    ],
+    "kinderen": [
+      "Q31129",
+      "Q76341984"
+    ],
+    "partners": [
+      "Q916842"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q916842",
+    "naam": "Fulco Ruffo di Calabria",
+    "geslacht": "mannelijk",
+    "geboren": 1884,
+    "overleden": 1946,
+    "wiki": "https://nl.wikipedia.org/wiki/Fulco_Ruffo_di_Calabria",
+    "ouders": [
+      "Q110421740",
+      "Q2354053"
+    ],
+    "kinderen": [
+      "Q31129",
+      "Q75384277",
+      "Q75499848",
+      "Q76341984"
+    ],
+    "partners": [
+      "Q2796565"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q257596",
+    "naam": "Josefine van Baden",
+    "geslacht": "vrouwelijk",
+    "geboren": 1813,
+    "overleden": 1900,
+    "wiki": "https://nl.wikipedia.org/wiki/Josefine_van_Baden",
+    "ouders": [
+      "Q57799",
+      "Q62024"
+    ],
+    "kinderen": [
+      "Q237968",
+      "Q241201",
+      "Q328525",
+      "Q553168",
+      "Q57146",
+      "Q874089"
+    ],
+    "partners": [
+      "Q58012"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q58012",
+    "naam": "Karel Anton van Hohenzollern-Sigmaringen",
+    "geslacht": "mannelijk",
+    "geboren": 1811,
+    "overleden": 1885,
+    "wiki": "https://nl.wikipedia.org/wiki/Karel_Anton_van_Hohenzollern-Sigmaringen",
+    "ouders": [
+      "Q327869",
+      "Q675093"
+    ],
+    "kinderen": [
+      "Q237968",
+      "Q241201",
+      "Q328525",
+      "Q553168",
+      "Q57146",
+      "Q874089"
+    ],
+    "partners": [
+      "Q257596"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q1886702",
+    "naam": "Josephine van België",
+    "geslacht": "vrouwelijk",
+    "geboren": 1870,
+    "overleden": 1871,
+    "wiki": "https://nl.wikipedia.org/wiki/Josephine_van_Belgi%C3%AB_(1870-1871)",
+    "ouders": [
+      "Q237968",
+      "Q468968"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q269400",
+    "naam": "Josephine van België",
+    "geslacht": "vrouwelijk",
+    "geboren": 1872,
+    "overleden": 1958,
+    "wiki": "https://nl.wikipedia.org/wiki/Josephine_van_Belgi%C3%AB_(1872-1958)",
+    "ouders": [
+      "Q237968",
+      "Q468968"
+    ],
+    "kinderen": [
+      "Q1936156",
+      "Q2087529",
+      "Q3355240",
+      "Q73268973"
+    ],
+    "partners": [
+      "Q572135"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q449622",
+    "naam": "Henriëtte van België",
+    "geslacht": "vrouwelijk",
+    "geboren": 1870,
+    "overleden": 1948,
+    "wiki": "https://nl.wikipedia.org/wiki/Henri%C3%ABtte_van_Belgi%C3%AB",
+    "ouders": [
+      "Q237968",
+      "Q468968"
+    ],
+    "kinderen": [
+      "Q2252646",
+      "Q2273475",
+      "Q520252",
+      "Q592361"
+    ],
+    "partners": [
+      "Q16801"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q635716",
+    "naam": "Boudewijn van België",
+    "geslacht": "mannelijk",
+    "geboren": 1869,
+    "overleden": 1891,
+    "wiki": "https://nl.wikipedia.org/wiki/Boudewijn_van_Saksen-Coburg",
+    "ouders": [
+      "Q237968",
+      "Q468968"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q75240256",
+    "naam": "Jacqueline Peyrebrune",
+    "geslacht": "vrouwelijk",
+    "geboren": 1921,
+    "overleden": 2014,
+    "wiki": null,
+    "ouders": [
+      "Q75238922"
+    ],
+    "kinderen": [],
+    "partners": [
+      "Q445553",
+      "Q75238921"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q2117878",
+    "naam": "Maria Gabrielle van Savoye",
+    "geslacht": "vrouwelijk",
+    "geboren": 1940,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Maria_Gabrielle_van_Savoye",
+    "ouders": [
+      "Q187149",
+      "Q72919"
+    ],
+    "kinderen": [
+      "Q75359701"
+    ],
+    "partners": [
+      "Q16672989"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q367901",
+    "naam": "Victor Emanuel van Savoye",
+    "geslacht": "mannelijk",
+    "geboren": 1937,
+    "overleden": 2024,
+    "wiki": "https://nl.wikipedia.org/wiki/Victor_Emanuel_van_Savoye",
+    "ouders": [
+      "Q187149",
+      "Q72919"
+    ],
+    "kinderen": [
+      "Q125721"
+    ],
+    "partners": [
+      "Q439868"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q922418",
+    "naam": "Maria Pia van Savoye",
+    "geslacht": "vrouwelijk",
+    "geboren": 1934,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Maria_Pia_van_Savoye_(1934)",
+    "ouders": [
+      "Q187149",
+      "Q72919"
+    ],
+    "kinderen": [
+      "Q1781299",
+      "Q3311222",
+      "Q75394707",
+      "Q75394713"
+    ],
+    "partners": [
+      "Q2009936",
+      "Q2242035"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q933448",
+    "naam": "Maria Beatrix van Savoye",
+    "geslacht": "vrouwelijk",
+    "geboren": 1943,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Maria_Beatrix_van_Savoye_(1943)",
+    "ouders": [
+      "Q187149",
+      "Q72919"
+    ],
+    "kinderen": [
+      "Q75359702",
+      "Q75359704",
+      "Q75359705"
+    ],
+    "partners": [
+      "Q75359694"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q187149",
+    "naam": "Umberto II van Italië",
+    "geslacht": "mannelijk",
+    "geboren": 1904,
+    "overleden": 1983,
+    "wiki": "https://nl.wikipedia.org/wiki/Umberto_II_van_Itali%C3%AB",
+    "ouders": [
+      "Q150642",
+      "Q181530"
+    ],
+    "kinderen": [
+      "Q2117878",
+      "Q367901",
+      "Q922418",
+      "Q933448"
+    ],
+    "partners": [
+      "Q72919"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q242180",
+    "naam": "Maria José van Bragança",
+    "geslacht": "vrouwelijk",
+    "geboren": 1857,
+    "overleden": 1943,
+    "wiki": "https://nl.wikipedia.org/wiki/Maria_Jos%C3%A9_van_Bragan%C3%A7a",
+    "ouders": [
+      "Q261811",
+      "Q310790"
+    ],
+    "kinderen": [
+      "Q235186",
+      "Q469437",
+      "Q543699",
+      "Q568510",
+      "Q61450"
+    ],
+    "partners": [
+      "Q57972"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q57972",
+    "naam": "Karel Theodoor in Beieren",
+    "geslacht": "mannelijk",
+    "geboren": 1839,
+    "overleden": 1909,
+    "wiki": "https://nl.wikipedia.org/wiki/Karel_Theodoor_in_Beieren",
+    "ouders": [
+      "Q434826",
+      "Q57531"
+    ],
+    "kinderen": [
+      "Q235186",
+      "Q469437",
+      "Q543699",
+      "Q568510",
+      "Q61450",
+      "Q63532"
+    ],
+    "partners": [
+      "Q242180",
+      "Q57949"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q75391554",
+    "naam": "Don Gonzalo de Mora y Fernández, Marques de Casa Riera",
+    "geslacht": "mannelijk",
+    "geboren": 1887,
+    "overleden": 1957,
+    "wiki": null,
+    "ouders": [
+      "Q135682416",
+      "Q135682427"
+    ],
+    "kinderen": [
+      "Q231171",
+      "Q515111",
+      "Q75491718",
+      "Q75491746"
+    ],
+    "partners": [
+      "Q75391555"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q75391555",
+    "naam": "Doña Blanca de Aragón y Carillo de Albornoz",
+    "geslacht": "vrouwelijk",
+    "geboren": 1892,
+    "overleden": 1981,
+    "wiki": null,
+    "ouders": [
+      "Q105709944",
+      "Q135682435"
+    ],
+    "kinderen": [
+      "Q231171",
+      "Q515111",
+      "Q75491718",
+      "Q75491746"
+    ],
+    "partners": [
+      "Q75391554"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q1883296",
+    "naam": "Patrick d'Udekem d'Acoz",
+    "geslacht": "mannelijk",
+    "geboren": 1936,
+    "overleden": 2008,
+    "wiki": "https://nl.wikipedia.org/wiki/Patrick_d%27Udekem_d%27Acoz",
+    "ouders": [
+      "Q18225946",
+      "Q4702090"
+    ],
+    "kinderen": [
+      "Q76268554",
+      "Q76268556",
+      "Q76268560",
+      "Q76268566",
+      "Q94334"
+    ],
+    "partners": [
+      "Q782582"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q782582",
+    "naam": "Anne Marie Komorowska",
+    "geslacht": "vrouwelijk",
+    "geboren": 1946,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Anne_Komorowska",
+    "ouders": [
+      "Q75528235",
+      "Q8073373"
+    ],
+    "kinderen": [
+      "Q76268554",
+      "Q76268556",
+      "Q76268560",
+      "Q76268566",
+      "Q94334"
+    ],
+    "partners": [
+      "Q1883296"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q16004",
+    "naam": "Hendrik van Luxemburg",
+    "geslacht": "mannelijk",
+    "geboren": 1955,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Henri_van_Luxemburg",
+    "ouders": [
+      "Q15988",
+      "Q160984"
+    ],
+    "kinderen": [
+      "Q161319",
+      "Q316797",
+      "Q618634",
+      "Q619598",
+      "Q619855"
+    ],
+    "partners": [
+      "Q230644"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q1653603",
+    "naam": "Margaretha van Luxemburg",
+    "geslacht": "vrouwelijk",
+    "geboren": 1957,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Margaretha_van_Luxemburg_(1957)",
+    "ouders": [
+      "Q15988",
+      "Q160984"
+    ],
+    "kinderen": [
+      "Q2177639",
+      "Q75359098",
+      "Q75359100",
+      "Q75359102"
+    ],
+    "partners": [
+      "Q676450"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q1657677",
+    "naam": "Marie Astrid van Luxemburg",
+    "geslacht": "vrouwelijk",
+    "geboren": 1954,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Marie_Astrid_van_Luxemburg",
+    "ouders": [
+      "Q15988",
+      "Q160984"
+    ],
+    "kinderen": [
+      "Q2451434",
+      "Q75286933",
+      "Q75286934",
+      "Q75286936",
+      "Q75286939"
+    ],
+    "partners": [
+      "Q2786898"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q2188802",
+    "naam": "Jan van Luxemburg",
+    "geslacht": "mannelijk",
+    "geboren": 1957,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Jean_van_Luxemburg_(1957)",
+    "ouders": [
+      "Q15988",
+      "Q160984"
+    ],
+    "kinderen": [
+      "Q16231428",
+      "Q26727169",
+      "Q26785721",
+      "Q26815141"
+    ],
+    "partners": [
+      "Q33109705",
+      "Q76323743"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q646338",
+    "naam": "Willem van Luxemburg",
+    "geslacht": "mannelijk",
+    "geboren": 1963,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Guillaume_van_Luxemburg_(1963)",
+    "ouders": [
+      "Q15988",
+      "Q160984"
+    ],
+    "kinderen": [
+      "Q75445622",
+      "Q75445624",
+      "Q75445626",
+      "Q75445628"
+    ],
+    "partners": [
+      "Q2001499"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q15988",
+    "naam": "Jean van Luxemburg",
+    "geslacht": "mannelijk",
+    "geboren": 1921,
+    "overleden": 2019,
+    "wiki": "https://nl.wikipedia.org/wiki/Jean_van_Luxemburg_(1921-2019)",
+    "ouders": [
+      "Q155608",
+      "Q445045"
+    ],
+    "kinderen": [
+      "Q16004",
+      "Q1653603",
+      "Q1657677",
+      "Q2188802",
+      "Q646338"
+    ],
+    "partners": [
+      "Q160984"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q2489332",
+    "naam": "Léa Wolman",
+    "geslacht": "vrouwelijk",
+    "geboren": 1951,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/L%C3%A9a_Wolman",
+    "ouders": [],
+    "kinderen": [
+      "Q124617520"
+    ],
+    "partners": [
+      "Q135874168",
+      "Q2525208"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q455891",
+    "naam": "Liselotte Landbeck",
+    "geslacht": "vrouwelijk",
+    "geboren": 1916,
+    "overleden": 2013,
+    "wiki": "https://nl.wikipedia.org/wiki/Liselotte_Landbeck",
+    "ouders": [],
+    "kinderen": [
+      "Q3150926"
+    ],
+    "partners": [
+      "Q56752787"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q75933860",
+    "naam": "Leopoldo Daniel Moncada",
+    "geslacht": "mannelijk",
+    "geboren": 2001,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q371203",
+      "Q901998"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q75933861",
+    "naam": "Alexandra Leopoldine Moncada",
+    "geslacht": "vrouwelijk",
+    "geboren": 1998,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q371203",
+      "Q901998"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q901998",
+    "naam": "Salvador Moncada",
+    "geslacht": "mannelijk",
+    "geboren": 1944,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Salvador_Moncada",
+    "ouders": [],
+    "kinderen": [
+      "Q75933860",
+      "Q75933861"
+    ],
+    "partners": [
+      "Q371203"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q75381995",
+    "naam": "Paul Druker",
+    "geslacht": "mannelijk",
+    "geboren": 1938,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [],
+    "partners": [
+      "Q642899"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q75393713",
+    "naam": "Jean Paul Gourgue",
+    "geslacht": "mannelijk",
+    "geboren": null,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [],
+    "partners": [
+      "Q642899"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q2199996",
+    "naam": "Henri Baels",
+    "geslacht": "mannelijk",
+    "geboren": 1878,
+    "overleden": 1951,
+    "wiki": "https://nl.wikipedia.org/wiki/Henri_Baels",
+    "ouders": [],
+    "kinderen": [
+      "Q81179"
+    ],
+    "partners": [
+      "Q75391552"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q75391552",
+    "naam": "Anne Marie de Visscher",
+    "geslacht": "vrouwelijk",
+    "geboren": 1882,
+    "overleden": 1950,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q81179"
+    ],
+    "partners": [
+      "Q2199996"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q455554",
+    "naam": "Frans van Saksen-Coburg-Saalfeld",
+    "geslacht": "mannelijk",
+    "geboren": 1750,
+    "overleden": 1806,
+    "wiki": "https://nl.wikipedia.org/wiki/Frans_van_Saksen-Coburg-Saalfeld",
+    "ouders": [
+      "Q370107",
+      "Q61431"
+    ],
+    "kinderen": [
+      "Q12971",
+      "Q58067",
+      "Q58770",
+      "Q60601",
+      "Q62996",
+      "Q63000",
+      "Q71680",
+      "Q75383778",
+      "Q75383784"
+    ],
+    "partners": [
+      "Q442517",
+      "Q61489"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q61489",
+    "naam": "Augusta van Reuss-Ebersdorf en Lobenstein",
+    "geslacht": "vrouwelijk",
+    "geboren": 1757,
+    "overleden": 1831,
+    "wiki": "https://nl.wikipedia.org/wiki/Augusta_van_Reuss-Ebersdorf_en_Lobenstein",
+    "ouders": [
+      "Q2291709",
+      "Q571460"
+    ],
+    "kinderen": [
+      "Q12971",
+      "Q58067",
+      "Q58770",
+      "Q60601",
+      "Q62996",
+      "Q63000",
+      "Q71680",
+      "Q75383778",
+      "Q75383784"
+    ],
+    "partners": [
+      "Q455554"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q154971",
+    "naam": "Charlotte van België",
+    "geslacht": "vrouwelijk",
+    "geboren": 1840,
+    "overleden": 1927,
+    "wiki": "https://nl.wikipedia.org/wiki/Charlotte_van_Belgi%C3%AB",
+    "ouders": [
+      "Q12971",
+      "Q72795"
+    ],
+    "kinderen": [],
+    "partners": [
+      "Q84192"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q2865434",
+    "naam": "Arthur von Eppinghoven",
+    "geslacht": "mannelijk",
+    "geboren": 1852,
+    "overleden": 1940,
+    "wiki": "https://nl.wikipedia.org/wiki/Arthur_von_Eppinghoven",
+    "ouders": [
+      "Q12971",
+      "Q2263152"
+    ],
+    "kinderen": [],
+    "partners": [
+      "Q130995173"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q3102082",
+    "naam": "Georg von Eppinghoven",
+    "geslacht": "mannelijk",
+    "geboren": 1849,
+    "overleden": 1904,
+    "wiki": "https://nl.wikipedia.org/wiki/Georg_von_Eppinghoven",
+    "ouders": [
+      "Q12971",
+      "Q2263152"
+    ],
+    "kinderen": [
+      "Q2178007"
+    ],
+    "partners": [],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q555362",
+    "naam": "Lodewijk Filips van België",
+    "geslacht": "mannelijk",
+    "geboren": 1833,
+    "overleden": 1834,
+    "wiki": "https://nl.wikipedia.org/wiki/Lodewijk_Filips_van_Belgi%C3%AB",
+    "ouders": [
+      "Q12971",
+      "Q72795"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q75383789",
+    "naam": "stillborn boy von Sachsen-Coburg und Gotha",
+    "geslacht": "mannelijk",
+    "geboren": 1817,
+    "overleden": 1817,
+    "wiki": null,
+    "ouders": [
+      "Q12971",
+      "Q132440"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q132440",
+    "naam": "Charlotte Augusta van Wales",
+    "geslacht": "vrouwelijk",
+    "geboren": 1796,
+    "overleden": 1817,
+    "wiki": "https://nl.wikipedia.org/wiki/Charlotte_Augusta_van_Wales",
+    "ouders": [
+      "Q127318",
+      "Q130586",
+      "Q167433"
+    ],
+    "kinderen": [
+      "Q75383789"
+    ],
+    "partners": [
+      "Q12971"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q231457",
+    "naam": "Marie Amélie van Bourbon-Sicilië",
+    "geslacht": "vrouwelijk",
+    "geboren": 1782,
+    "overleden": 1866,
+    "wiki": "https://nl.wikipedia.org/wiki/Marie_Am%C3%A9lie_van_Bourbon-Sicili%C3%AB",
+    "ouders": [
+      "Q158229",
+      "Q312325"
+    ],
+    "kinderen": [
+      "Q237129",
+      "Q240277",
+      "Q2679779",
+      "Q2960519",
+      "Q454297",
+      "Q454337",
+      "Q458688",
+      "Q550766",
+      "Q712502",
+      "Q72795"
+    ],
+    "partners": [
+      "Q7771"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q7771",
+    "naam": "Lodewijk Filips I van Frankrijk",
+    "geslacht": "mannelijk",
+    "geboren": 1773,
+    "overleden": 1850,
+    "wiki": "https://nl.wikipedia.org/wiki/Lodewijk_Filips_I_van_Frankrijk",
+    "ouders": [
+      "Q233888",
+      "Q311637"
+    ],
+    "kinderen": [
+      "Q237129",
+      "Q240277",
+      "Q2679779",
+      "Q2960519",
+      "Q454297",
+      "Q454337",
+      "Q458688",
+      "Q550766",
+      "Q712502",
+      "Q72795"
+    ],
+    "partners": [
+      "Q231457"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q93390",
+    "naam": "Elisabeth Marie van Oostenrijk",
+    "geslacht": "vrouwelijk",
+    "geboren": 1883,
+    "overleden": 1963,
+    "wiki": "https://nl.wikipedia.org/wiki/Elisabeth_Marie_van_Oostenrijk",
+    "ouders": [
+      "Q152923",
+      "Q170197"
+    ],
+    "kinderen": [
+      "Q3027839",
+      "Q75293827",
+      "Q75293912",
+      "Q75293917"
+    ],
+    "partners": [
+      "Q1819792",
+      "Q669500"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q152923",
+    "naam": "Rudolf van Oostenrijk",
+    "geslacht": "mannelijk",
+    "geboren": 1858,
+    "overleden": 1889,
+    "wiki": "https://nl.wikipedia.org/wiki/Rudolf_van_Oostenrijk_(1858-1889)",
+    "ouders": [
+      "Q150782",
+      "Q51056"
+    ],
+    "kinderen": [
+      "Q93390"
+    ],
+    "partners": [
+      "Q170197"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q771657",
+    "naam": "Elemér Lónyay",
+    "geslacht": "mannelijk",
+    "geboren": 1863,
+    "overleden": 1946,
+    "wiki": "https://nl.wikipedia.org/wiki/Elem%C3%A9r_L%C3%B3nyay",
+    "ouders": [
+      "Q136675955",
+      "Q7931146"
+    ],
+    "kinderen": [],
+    "partners": [
+      "Q170197"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q2543335",
+    "naam": "Leopold van Saksen-Coburg en Gotha",
+    "geslacht": "mannelijk",
+    "geboren": 1878,
+    "overleden": 1916,
+    "wiki": "https://nl.wikipedia.org/wiki/Leopold_Clemens_van_Saksen-Coburg_en_Gotha",
+    "ouders": [
+      "Q237318",
+      "Q696614"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q454458",
+    "naam": "Dorothea van Saksen-Coburg en Gotha",
+    "geslacht": "vrouwelijk",
+    "geboren": 1881,
+    "overleden": 1967,
+    "wiki": "https://nl.wikipedia.org/wiki/Dorothea_van_Saksen-Coburg_en_Gotha",
+    "ouders": [
+      "Q237318",
+      "Q696614"
+    ],
+    "kinderen": [],
+    "partners": [
+      "Q63507"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q696614",
+    "naam": "Filips van Saksen-Coburg en Gotha",
+    "geslacht": "mannelijk",
+    "geboren": 1844,
+    "overleden": 1921,
+    "wiki": "https://nl.wikipedia.org/wiki/Filips_van_Saksen-Coburg_en_Gotha",
+    "ouders": [
+      "Q237129",
+      "Q651457"
+    ],
+    "kinderen": [
+      "Q2543335",
+      "Q454458"
+    ],
+    "partners": [
+      "Q237318"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q3291736",
+    "naam": "Marie Clotilde Bonaparte",
+    "geslacht": "vrouwelijk",
+    "geboren": 1912,
+    "overleden": 1996,
+    "wiki": "https://nl.wikipedia.org/wiki/Marie_Clotilde_Bonaparte",
+    "ouders": [
+      "Q1918987",
+      "Q261129"
+    ],
+    "kinderen": [
+      "Q75364612",
+      "Q75364615",
+      "Q75364630",
+      "Q75364643",
+      "Q75364658",
+      "Q75364662",
+      "Q75364685",
+      "Q75364688",
+      "Q75364695",
+      "Q75364706"
+    ],
+    "partners": [
+      "Q42330676"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q701093",
+    "naam": "Louis Jérôme Victor Emmanuel Léopold Marie Napoléon",
+    "geslacht": "mannelijk",
+    "geboren": 1914,
+    "overleden": 1997,
+    "wiki": "https://nl.wikipedia.org/wiki/Lodewijk_J%C3%A9r%C3%B4me_Victor_Emanuel_Leopold_Marie_Napoleon",
+    "ouders": [
+      "Q1918987",
+      "Q261129"
+    ],
+    "kinderen": [
+      "Q3191090",
+      "Q704776",
+      "Q75392866",
+      "Q75392872"
+    ],
+    "partners": [
+      "Q303942"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q1918987",
+    "naam": "Napoleon Victor Bonaparte",
+    "geslacht": "mannelijk",
+    "geboren": 1862,
+    "overleden": 1926,
+    "wiki": "https://nl.wikipedia.org/wiki/Napoleon_Victor_Bonaparte",
+    "ouders": [
+      "Q434077",
+      "Q923098"
+    ],
+    "kinderen": [
+      "Q3291736",
+      "Q701093"
+    ],
+    "partners": [
+      "Q261129"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q75293971",
+    "naam": "Lucie Gracieuse Mundutey",
+    "geslacht": "vrouwelijk",
+    "geboren": 1900,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [],
+    "partners": [
+      "Q2756729"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q319764",
+    "naam": "Jozef Anton Johan van Oostenrijk",
+    "geslacht": "mannelijk",
+    "geboren": 1776,
+    "overleden": 1847,
+    "wiki": "https://nl.wikipedia.org/wiki/Jozef_Anton_Johan_van_Oostenrijk",
+    "ouders": [
+      "Q151321",
+      "Q229826"
+    ],
+    "kinderen": [
+      "Q234047",
+      "Q237132",
+      "Q369973",
+      "Q701103",
+      "Q75385627",
+      "Q75385629",
+      "Q75392453",
+      "Q956763"
+    ],
+    "partners": [
+      "Q233471",
+      "Q259902",
+      "Q61103"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q61103",
+    "naam": "Maria Dorothea van Württemberg",
+    "geslacht": "vrouwelijk",
+    "geboren": 1797,
+    "overleden": 1855,
+    "wiki": "https://nl.wikipedia.org/wiki/Maria_Dorothea_van_W%C3%BCrttemberg",
+    "ouders": [
+      "Q213618",
+      "Q261381"
+    ],
+    "kinderen": [
+      "Q234047",
+      "Q237132",
+      "Q369973",
+      "Q75385629",
+      "Q75392453"
+    ],
+    "partners": [
+      "Q319764"
+    ],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q75245059",
+    "naam": "Jules Delacroix",
+    "geslacht": "mannelijk",
+    "geboren": null,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q462124"
+    ],
+    "partners": [],
+    "afstand": 2,
+    "in_periode": true
+  },
+  {
+    "id": "Q152756",
+    "naam": "Frederik VIII van Denemarken",
+    "geslacht": "mannelijk",
+    "geboren": 1843,
+    "overleden": 1912,
+    "wiki": "https://nl.wikipedia.org/wiki/Frederik_VIII_van_Denemarken",
+    "ouders": [],
+    "kinderen": [
+      "Q234033"
+    ],
+    "partners": [
+      "Q232402"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q232402",
+    "naam": "Louise van Zweden",
+    "geslacht": "vrouwelijk",
+    "geboren": 1851,
+    "overleden": 1926,
+    "wiki": "https://nl.wikipedia.org/wiki/Louise_van_Zweden_(1851-1926)",
+    "ouders": [],
+    "kinderen": [
+      "Q234033"
+    ],
+    "partners": [
+      "Q152756"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q1883487",
+    "naam": "Karel van Zweden",
+    "geslacht": "mannelijk",
+    "geboren": 1911,
+    "overleden": 2003,
+    "wiki": "https://nl.wikipedia.org/wiki/Carl_Bernadotte",
+    "ouders": [
+      "Q234033",
+      "Q793616"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q231281",
+    "naam": "Märtha van Zweden",
+    "geslacht": "vrouwelijk",
+    "geboren": 1901,
+    "overleden": 1954,
+    "wiki": "https://nl.wikipedia.org/wiki/M%C3%A4rtha_van_Zweden",
+    "ouders": [
+      "Q234033",
+      "Q793616"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q622833",
+    "naam": "Margaretha van Zweden",
+    "geslacht": "vrouwelijk",
+    "geboren": 1899,
+    "overleden": 1977,
+    "wiki": "https://nl.wikipedia.org/wiki/Margaretha_van_Zweden_(1899-1977)",
+    "ouders": [
+      "Q234033",
+      "Q793616"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q130408",
+    "naam": "Sofie van Nassau",
+    "geslacht": "vrouwelijk",
+    "geboren": 1836,
+    "overleden": 1913,
+    "wiki": "https://nl.wikipedia.org/wiki/Sophia_van_Nassau",
+    "ouders": [],
+    "kinderen": [
+      "Q793616"
+    ],
+    "partners": [
+      "Q52924"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q52924",
+    "naam": "Oscar II van Zweden",
+    "geslacht": "mannelijk",
+    "geboren": 1829,
+    "overleden": 1907,
+    "wiki": "https://nl.wikipedia.org/wiki/Oscar_II_van_Zweden",
+    "ouders": [],
+    "kinderen": [
+      "Q793616"
+    ],
+    "partners": [
+      "Q130408"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q122222124",
+    "naam": "Alix van Oostenrijk-Este",
+    "geslacht": "vrouwelijk",
+    "geboren": 2023,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Alix_van_Oostenrijk-Este",
+    "ouders": [
+      "Q2071496",
+      "Q26210654"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q24185736",
+    "naam": "Anna-Astrid van Oostenrijk-Este",
+    "geslacht": "vrouwelijk",
+    "geboren": 2016,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Anna_Astrid_van_Oostenrijk-Este",
+    "ouders": [
+      "Q2071496",
+      "Q26210654"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q70373340",
+    "naam": "Maximilian van Oostenrijk-Este",
+    "geslacht": "mannelijk",
+    "geboren": 2019,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Maximilian_van_Oostenrijk-Este",
+    "ouders": [
+      "Q2071496",
+      "Q26210654"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q26210654",
+    "naam": "Elisabetta Maria Rosboch von Wolkenstein",
+    "geslacht": "vrouwelijk",
+    "geboren": 1987,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Elisabetta_Rosboch_von_Wolkenstein",
+    "ouders": [],
+    "kinderen": [
+      "Q122222124",
+      "Q24185736",
+      "Q70373340"
+    ],
+    "partners": [
+      "Q2071496"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q141212488",
+    "naam": "Q141212488",
+    "geslacht": "mannelijk",
+    "geboren": 2025,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q116108450",
+      "Q970268"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": false
+  },
+  {
+    "id": "Q116108450",
+    "naam": "Q116108450",
+    "geslacht": "mannelijk",
+    "geboren": null,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q141212488"
+    ],
+    "partners": [
+      "Q970268"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q112108",
+    "naam": "Robert van Oostenrijk-Este",
+    "geslacht": "mannelijk",
+    "geboren": 1915,
+    "overleden": 1996,
+    "wiki": "https://nl.wikipedia.org/wiki/Robert_van_Oostenrijk-Este",
+    "ouders": [],
+    "kinderen": [
+      "Q379479"
+    ],
+    "partners": [
+      "Q765373"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q765373",
+    "naam": "Margherita van Savoye-Aosta",
+    "geslacht": "vrouwelijk",
+    "geboren": 1930,
+    "overleden": 2022,
+    "wiki": "https://nl.wikipedia.org/wiki/Margherita_van_Savoye-Aosta",
+    "ouders": [],
+    "kinderen": [
+      "Q379479"
+    ],
+    "partners": [
+      "Q112108"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q107211179",
+    "naam": "Comtesse Pauline Cornet de Ways-Ruart",
+    "geslacht": "vrouwelijk",
+    "geboren": 1914,
+    "overleden": 1953,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q274797"
+    ],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q2003969",
+    "naam": "François de Selys Longchamps",
+    "geslacht": "mannelijk",
+    "geboren": 1910,
+    "overleden": 1983,
+    "wiki": "https://nl.wikipedia.org/wiki/Fran%C3%A7ois_de_Selys_Longchamps",
+    "ouders": [],
+    "kinderen": [
+      "Q274797"
+    ],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q64155321",
+    "naam": "Jacques Boël",
+    "geslacht": "mannelijk",
+    "geboren": 1929,
+    "overleden": 2022,
+    "wiki": "https://nl.wikipedia.org/wiki/Jacques_Bo%C3%ABl",
+    "ouders": [],
+    "kinderen": [],
+    "partners": [
+      "Q274797"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75311978",
+    "naam": "Michael Anthony Rathborne Cayzer",
+    "geslacht": "mannelijk",
+    "geboren": 1920,
+    "overleden": 1990,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [],
+    "partners": [
+      "Q274797"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q2437035",
+    "naam": "Wendy Van Wanten",
+    "geslacht": "vrouwelijk",
+    "geboren": 1960,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Wendy_Van_Wanten",
+    "ouders": [],
+    "kinderen": [
+      "Q136190810"
+    ],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q110424476",
+    "naam": "Nicholas Coombs",
+    "geslacht": "mannelijk",
+    "geboren": 1938,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q272191"
+    ],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q110424477",
+    "naam": "Nicole Mertens",
+    "geslacht": "vrouwelijk",
+    "geboren": 1951,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q272191"
+    ],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q110421950",
+    "naam": "Maria Rignon, dei Conti Rignon",
+    "geslacht": "vrouwelijk",
+    "geboren": 1858,
+    "overleden": 1950,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q2796565"
+    ],
+    "partners": [
+      "Q75247952"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75247952",
+    "naam": "Augusto Gazelli di Rossana, Conti Gazelli di Rossana",
+    "geslacht": "mannelijk",
+    "geboren": 1855,
+    "overleden": 1937,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q2796565"
+    ],
+    "partners": [
+      "Q110421950"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q76341984",
+    "naam": "Antonello Ruffo di Calabria",
+    "geslacht": "mannelijk",
+    "geboren": 1930,
+    "overleden": 2017,
+    "wiki": null,
+    "ouders": [
+      "Q2796565",
+      "Q916842"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q110421740",
+    "naam": "Don Beniamino Tristano Ruffo di Calabria, 5.Duca di Guardia Lombarda",
+    "geslacht": "mannelijk",
+    "geboren": 1848,
+    "overleden": 1901,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q916842"
+    ],
+    "partners": [
+      "Q2354053"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q2354053",
+    "naam": "Laura Mosselman du Chenoy",
+    "geslacht": "vrouwelijk",
+    "geboren": 1851,
+    "overleden": 1925,
+    "wiki": "https://nl.wikipedia.org/wiki/Laura_Mosselman_du_Chenoy",
+    "ouders": [],
+    "kinderen": [
+      "Q916842"
+    ],
+    "partners": [
+      "Q110421740"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75384277",
+    "naam": "Donna Maria Cristina Ruffo di Calabria, dei duchi Guarda Lombarda",
+    "geslacht": "vrouwelijk",
+    "geboren": null,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q916842"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75499848",
+    "naam": "Fabrizio Ruffo di Calabaria-Santapau",
+    "geslacht": "mannelijk",
+    "geboren": 1922,
+    "overleden": 2005,
+    "wiki": null,
+    "ouders": [
+      "Q916842"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q57799",
+    "naam": "Karel van Baden",
+    "geslacht": "mannelijk",
+    "geboren": 1786,
+    "overleden": 1818,
+    "wiki": "https://nl.wikipedia.org/wiki/Karel_van_Baden",
+    "ouders": [],
+    "kinderen": [
+      "Q257596"
+    ],
+    "partners": [
+      "Q62024"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q62024",
+    "naam": "Stéphanie de Beauharnais",
+    "geslacht": "vrouwelijk",
+    "geboren": 1789,
+    "overleden": 1860,
+    "wiki": "https://nl.wikipedia.org/wiki/St%C3%A9phanie_de_Beauharnais",
+    "ouders": [],
+    "kinderen": [
+      "Q257596"
+    ],
+    "partners": [
+      "Q57799"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q241201",
+    "naam": "Stephanie van Hohenzollern-Sigmaringen",
+    "geslacht": "vrouwelijk",
+    "geboren": 1837,
+    "overleden": 1859,
+    "wiki": "https://nl.wikipedia.org/wiki/Stephanie_van_Hohenzollern-Sigmaringen",
+    "ouders": [
+      "Q257596",
+      "Q58012"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q328525",
+    "naam": "Anton van Hohenzollern-Sigmaringen",
+    "geslacht": "mannelijk",
+    "geboren": 1841,
+    "overleden": 1866,
+    "wiki": "https://nl.wikipedia.org/wiki/Anton_van_Hohenzollern-Sigmaringen",
+    "ouders": [
+      "Q257596",
+      "Q58012"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q553168",
+    "naam": "Leopold van Hohenzollern-Sigmaringen",
+    "geslacht": "mannelijk",
+    "geboren": 1835,
+    "overleden": 1905,
+    "wiki": "https://nl.wikipedia.org/wiki/Leopold_van_Hohenzollern-Sigmaringen",
+    "ouders": [
+      "Q257596",
+      "Q58012"
+    ],
+    "kinderen": [
+      "Q572135"
+    ],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q57146",
+    "naam": "Carol I van Roemenië",
+    "geslacht": "mannelijk",
+    "geboren": 1839,
+    "overleden": 1914,
+    "wiki": "https://nl.wikipedia.org/wiki/Carol_I_van_Roemeni%C3%AB",
+    "ouders": [
+      "Q257596",
+      "Q58012"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q874089",
+    "naam": "Frederik van Hohenzollern-Sigmaringen",
+    "geslacht": "mannelijk",
+    "geboren": 1843,
+    "overleden": 1904,
+    "wiki": "https://nl.wikipedia.org/wiki/Frederik_van_Hohenzollern-Sigmaringen",
+    "ouders": [
+      "Q257596",
+      "Q58012"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q327869",
+    "naam": "Marie Antoinette Murat",
+    "geslacht": "vrouwelijk",
+    "geboren": 1793,
+    "overleden": 1847,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q58012"
+    ],
+    "partners": [
+      "Q675093"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q675093",
+    "naam": "Karel van Hohenzollern-Sigmaringen",
+    "geslacht": "mannelijk",
+    "geboren": 1785,
+    "overleden": 1853,
+    "wiki": "https://nl.wikipedia.org/wiki/Karel_van_Hohenzollern-Sigmaringen",
+    "ouders": [],
+    "kinderen": [
+      "Q58012"
+    ],
+    "partners": [
+      "Q327869"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q1936156",
+    "naam": "Stefanie van Hohenzollern-Sigmaringen",
+    "geslacht": "vrouwelijk",
+    "geboren": 1895,
+    "overleden": 1975,
+    "wiki": null,
+    "ouders": [
+      "Q269400",
+      "Q572135"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q2087529",
+    "naam": "Albert Lodewijk van Hohenzollern-Sigmaringen",
+    "geslacht": "mannelijk",
+    "geboren": 1898,
+    "overleden": 1977,
+    "wiki": "https://nl.wikipedia.org/wiki/Albert_Lodewijk_van_Hohenzollern-Sigmaringen",
+    "ouders": [
+      "Q269400",
+      "Q572135"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q3355240",
+    "naam": "Marie Antoinette van Hohenzollern-Sigmaringen",
+    "geslacht": "vrouwelijk",
+    "geboren": 1896,
+    "overleden": 1965,
+    "wiki": null,
+    "ouders": [
+      "Q269400",
+      "Q572135"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q73268973",
+    "naam": "Henriette de Hohenzollern",
+    "geslacht": "vrouwelijk",
+    "geboren": 1907,
+    "overleden": 1907,
+    "wiki": null,
+    "ouders": [
+      "Q269400",
+      "Q572135"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q572135",
+    "naam": "Karel Anton van Hohenzollern",
+    "geslacht": "mannelijk",
+    "geboren": 1868,
+    "overleden": 1919,
+    "wiki": "https://nl.wikipedia.org/wiki/Karel_Anton_van_Hohenzollern",
+    "ouders": [
+      "Q553168"
+    ],
+    "kinderen": [
+      "Q1936156",
+      "Q2087529",
+      "Q3355240",
+      "Q73268973"
+    ],
+    "partners": [
+      "Q269400"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q2252646",
+    "naam": "Marie Louise van Orléans",
+    "geslacht": "vrouwelijk",
+    "geboren": 1896,
+    "overleden": 1973,
+    "wiki": null,
+    "ouders": [
+      "Q16801",
+      "Q449622"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q2273475",
+    "naam": "Sophie van Orléans",
+    "geslacht": "vrouwelijk",
+    "geboren": 1898,
+    "overleden": 1928,
+    "wiki": null,
+    "ouders": [
+      "Q16801",
+      "Q449622"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q520252",
+    "naam": "Geneviève van Orléans",
+    "geslacht": "vrouwelijk",
+    "geboren": 1901,
+    "overleden": 1983,
+    "wiki": null,
+    "ouders": [
+      "Q16801",
+      "Q449622"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q592361",
+    "naam": "Karel van Orléans",
+    "geslacht": "mannelijk",
+    "geboren": 1905,
+    "overleden": 1970,
+    "wiki": "https://nl.wikipedia.org/wiki/Karel_van_Orl%C3%A9ans_(1905-1970)",
+    "ouders": [
+      "Q16801",
+      "Q449622"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q16801",
+    "naam": "Emanuel van Orléans",
+    "geslacht": "mannelijk",
+    "geboren": 1872,
+    "overleden": 1931,
+    "wiki": "https://nl.wikipedia.org/wiki/Emanuel_van_Orl%C3%A9ans",
+    "ouders": [],
+    "kinderen": [
+      "Q2252646",
+      "Q2273475",
+      "Q520252",
+      "Q592361"
+    ],
+    "partners": [
+      "Q449622"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75238922",
+    "naam": "Alfred Peyrebrune",
+    "geslacht": "mannelijk",
+    "geboren": null,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q75240256"
+    ],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75238921",
+    "naam": "Georges Schaack",
+    "geslacht": "mannelijk",
+    "geboren": null,
+    "overleden": 1977,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [],
+    "partners": [
+      "Q75240256"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75359701",
+    "naam": "Marie Elisabeth Zellinger de Balkany",
+    "geslacht": "vrouwelijk",
+    "geboren": 1972,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q16672989",
+      "Q2117878"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q16672989",
+    "naam": "Robert Zellinger de Balkany",
+    "geslacht": "mannelijk",
+    "geboren": 1931,
+    "overleden": 2015,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q75359701"
+    ],
+    "partners": [
+      "Q2117878"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q125721",
+    "naam": "Emanuel Filibert van Savoye",
+    "geslacht": "mannelijk",
+    "geboren": 1972,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Emanuel_Filibert_van_Savoye_(1972)",
+    "ouders": [
+      "Q367901",
+      "Q439868"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q439868",
+    "naam": "Marina Ricolfi-Doria",
+    "geslacht": "vrouwelijk",
+    "geboren": 1935,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Marina_Doria",
+    "ouders": [],
+    "kinderen": [
+      "Q125721"
+    ],
+    "partners": [
+      "Q367901"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q1781299",
+    "naam": "Dimitri van Joegoslavië",
+    "geslacht": "mannelijk",
+    "geboren": 1958,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q2242035",
+      "Q922418"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q3311222",
+    "naam": "Prince Michael of Yugoslavia (b. 1958)",
+    "geslacht": "mannelijk",
+    "geboren": 1958,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q2242035",
+      "Q922418"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75394707",
+    "naam": "Prince Sergius of Yugoslavia",
+    "geslacht": "mannelijk",
+    "geboren": 1963,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q2242035",
+      "Q922418"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75394713",
+    "naam": "Princess Helene of Yugoslavia",
+    "geslacht": "vrouwelijk",
+    "geboren": 1963,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q2242035",
+      "Q922418"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q2009936",
+    "naam": "Michael van Bourbon-Parma",
+    "geslacht": "mannelijk",
+    "geboren": 1926,
+    "overleden": 2018,
+    "wiki": "https://nl.wikipedia.org/wiki/Michael_van_Bourbon-Parma",
+    "ouders": [],
+    "kinderen": [],
+    "partners": [
+      "Q922418"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q2242035",
+    "naam": "Alexander van Joegoslavië",
+    "geslacht": "mannelijk",
+    "geboren": 1924,
+    "overleden": 2016,
+    "wiki": "https://nl.wikipedia.org/wiki/Alexander_van_Joegoslavi%C3%AB_(1924-2016)",
+    "ouders": [],
+    "kinderen": [
+      "Q1781299",
+      "Q3311222",
+      "Q75394707",
+      "Q75394713"
+    ],
+    "partners": [
+      "Q922418"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75359702",
+    "naam": "Prince Rafaello Humberto Lupo Maria Corvalan-Reyna y de Saboya",
+    "geslacht": "mannelijk",
+    "geboren": 1970,
+    "overleden": 1994,
+    "wiki": null,
+    "ouders": [
+      "Q75359694",
+      "Q933448"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75359704",
+    "naam": "Patrizio Corvalan-Reyna y de Saboya",
+    "geslacht": "vrouwelijk",
+    "geboren": 1971,
+    "overleden": 1971,
+    "wiki": null,
+    "ouders": [
+      "Q75359694",
+      "Q933448"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75359705",
+    "naam": "Azaea Beatrice Corvalan-Reyna y de Saboya",
+    "geslacht": "vrouwelijk",
+    "geboren": 1973,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q75359694",
+      "Q933448"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75359694",
+    "naam": "Luis Rafael Reyna-Corvallán y Dillon",
+    "geslacht": "mannelijk",
+    "geboren": 1939,
+    "overleden": 1999,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q75359702",
+      "Q75359704",
+      "Q75359705"
+    ],
+    "partners": [
+      "Q933448"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q150642",
+    "naam": "Victor Emanuel III van Italië",
+    "geslacht": "mannelijk",
+    "geboren": 1869,
+    "overleden": 1947,
+    "wiki": "https://nl.wikipedia.org/wiki/Victor_Emanuel_III_van_Itali%C3%AB",
+    "ouders": [],
+    "kinderen": [
+      "Q187149"
+    ],
+    "partners": [
+      "Q181530"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q181530",
+    "naam": "Helena van Montenegro",
+    "geslacht": "vrouwelijk",
+    "geboren": 1873,
+    "overleden": 1952,
+    "wiki": "https://nl.wikipedia.org/wiki/Helena_van_Montenegro",
+    "ouders": [],
+    "kinderen": [
+      "Q187149"
+    ],
+    "partners": [
+      "Q150642"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q261811",
+    "naam": "Adelheid van Löwenstein-Wertheim-Rosenberg",
+    "geslacht": "vrouwelijk",
+    "geboren": 1831,
+    "overleden": 1909,
+    "wiki": "https://nl.wikipedia.org/wiki/Adelheid_van_L%C3%B6wenstein-Wertheim-Rosenberg",
+    "ouders": [],
+    "kinderen": [
+      "Q242180"
+    ],
+    "partners": [
+      "Q310790"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q310790",
+    "naam": "Michaël I van Portugal",
+    "geslacht": "mannelijk",
+    "geboren": 1802,
+    "overleden": 1866,
+    "wiki": "https://nl.wikipedia.org/wiki/Micha%C3%ABl_I_van_Portugal",
+    "ouders": [],
+    "kinderen": [
+      "Q242180"
+    ],
+    "partners": [
+      "Q261811"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q469437",
+    "naam": "Sophie Adelheid in Beieren",
+    "geslacht": "vrouwelijk",
+    "geboren": 1875,
+    "overleden": 1957,
+    "wiki": "https://nl.wikipedia.org/wiki/Sophie_Adelheid_in_Beieren",
+    "ouders": [
+      "Q242180",
+      "Q57972"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q543699",
+    "naam": "Frans Jozef in Beieren",
+    "geslacht": "mannelijk",
+    "geboren": 1888,
+    "overleden": 1912,
+    "wiki": "https://nl.wikipedia.org/wiki/Frans_Jozef_in_Beieren",
+    "ouders": [
+      "Q242180",
+      "Q57972"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q568510",
+    "naam": "Lodewijk Willem in Beieren",
+    "geslacht": "mannelijk",
+    "geboren": 1884,
+    "overleden": 1968,
+    "wiki": "https://nl.wikipedia.org/wiki/Lodewijk_Willem_in_Beieren",
+    "ouders": [
+      "Q242180",
+      "Q57972"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q61450",
+    "naam": "Marie Gabriëlle in Beieren",
+    "geslacht": "vrouwelijk",
+    "geboren": 1878,
+    "overleden": 1912,
+    "wiki": "https://nl.wikipedia.org/wiki/Marie_Gabri%C3%ABlle_in_Beieren",
+    "ouders": [
+      "Q242180",
+      "Q57972"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q434826",
+    "naam": "Maximiliaan Jozef in Beieren",
+    "geslacht": "mannelijk",
+    "geboren": 1808,
+    "overleden": 1888,
+    "wiki": "https://nl.wikipedia.org/wiki/Maximiliaan_Jozef_in_Beieren",
+    "ouders": [],
+    "kinderen": [
+      "Q150782",
+      "Q57972"
+    ],
+    "partners": [
+      "Q57531"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q57531",
+    "naam": "Ludovika van Beieren",
+    "geslacht": "vrouwelijk",
+    "geboren": 1808,
+    "overleden": 1892,
+    "wiki": "https://nl.wikipedia.org/wiki/Ludovika_van_Beieren",
+    "ouders": [],
+    "kinderen": [
+      "Q150782",
+      "Q57972"
+    ],
+    "partners": [
+      "Q434826"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q63532",
+    "naam": "Amelie in Beieren",
+    "geslacht": "vrouwelijk",
+    "geboren": 1865,
+    "overleden": 1912,
+    "wiki": "https://nl.wikipedia.org/wiki/Amelie_in_Beieren",
+    "ouders": [
+      "Q57949",
+      "Q57972"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q57949",
+    "naam": "Sophie van Saksen",
+    "geslacht": "vrouwelijk",
+    "geboren": 1845,
+    "overleden": 1867,
+    "wiki": "https://nl.wikipedia.org/wiki/Sophie_van_Saksen",
+    "ouders": [],
+    "kinderen": [
+      "Q63532"
+    ],
+    "partners": [
+      "Q57972"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q135682416",
+    "naam": "Don Gonzalo de Mora y Riera",
+    "geslacht": "mannelijk",
+    "geboren": null,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q75391554"
+    ],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q135682427",
+    "naam": "Doña Maria de la Concepción Fernandez y del Olmo, Condesa de Mora",
+    "geslacht": "vrouwelijk",
+    "geboren": null,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q75391554"
+    ],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q515111",
+    "naam": "Jaime de Mora y Aragón",
+    "geslacht": "mannelijk",
+    "geboren": 1925,
+    "overleden": 1995,
+    "wiki": "https://nl.wikipedia.org/wiki/Jaime_Mora_y_Arag%C3%B3n",
+    "ouders": [
+      "Q75391554",
+      "Q75391555"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75491718",
+    "naam": "Doña María de la Luz de Mora y Aragón",
+    "geslacht": "vrouwelijk",
+    "geboren": null,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q75391554",
+      "Q75391555"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75491746",
+    "naam": "Don Gonzalo de Mora y Aragón",
+    "geslacht": "mannelijk",
+    "geboren": null,
+    "overleden": 2006,
+    "wiki": null,
+    "ouders": [
+      "Q75391554",
+      "Q75391555"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q105709944",
+    "naam": "Cesáreo de Aragón y Barroeta-Aldámar",
+    "geslacht": "mannelijk",
+    "geboren": 1864,
+    "overleden": 1954,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q75391555"
+    ],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q135682435",
+    "naam": "Doña Blanca Carrillo de Albornoz y Elio, Marquesa de Casa Torres",
+    "geslacht": "vrouwelijk",
+    "geboren": null,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q75391555"
+    ],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q18225946",
+    "naam": "Charles d'Udekem d'Acoz",
+    "geslacht": "mannelijk",
+    "geboren": 1885,
+    "overleden": 1968,
+    "wiki": "https://nl.wikipedia.org/wiki/Charles_d%27Udekem_d%27Acoz",
+    "ouders": [],
+    "kinderen": [
+      "Q1883296"
+    ],
+    "partners": [
+      "Q4702090"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q4702090",
+    "naam": "Suzanne van Outryve d'Ydewalle",
+    "geslacht": "vrouwelijk",
+    "geboren": 1898,
+    "overleden": 1983,
+    "wiki": "https://nl.wikipedia.org/wiki/Suzanne_van_Outryve_d%E2%80%99Ydewalle",
+    "ouders": [],
+    "kinderen": [
+      "Q1883296"
+    ],
+    "partners": [
+      "Q18225946"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q76268554",
+    "naam": "Jonkvrouw Marie-Alix Suzanne Ghislaine d'Udekem d'Acoz",
+    "geslacht": "vrouwelijk",
+    "geboren": 1974,
+    "overleden": 1997,
+    "wiki": null,
+    "ouders": [
+      "Q1883296",
+      "Q782582"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q76268556",
+    "naam": "Countess Elisabeth Marie Hedwige Ghislaine d'Udekem d'Acoz",
+    "geslacht": "vrouwelijk",
+    "geboren": 1977,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q1883296",
+      "Q782582"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q76268560",
+    "naam": "Countess Hélène Marie Michele Ghislaine d'Udekem d'Acoz",
+    "geslacht": "vrouwelijk",
+    "geboren": 1979,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q1883296",
+      "Q782582"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q76268566",
+    "naam": "Count Charles-Henri Marie Ghislain d'Udekem d'Acoz",
+    "geslacht": "mannelijk",
+    "geboren": 1985,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q1883296",
+      "Q782582"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75528235",
+    "naam": "Count Leon Komorowski",
+    "geslacht": "mannelijk",
+    "geboren": 1907,
+    "overleden": 1992,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q782582"
+    ],
+    "partners": [
+      "Q8073373"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q8073373",
+    "naam": "Zofia Maria Sapieha-Kodeńska",
+    "geslacht": "vrouwelijk",
+    "geboren": 1919,
+    "overleden": 1997,
+    "wiki": "https://nl.wikipedia.org/wiki/Zofia_Maria_Sapieha-Kodenska",
+    "ouders": [],
+    "kinderen": [
+      "Q782582"
+    ],
+    "partners": [
+      "Q75528235"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q161319",
+    "naam": "Willem van Luxemburg",
+    "geslacht": "mannelijk",
+    "geboren": 1981,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Guillaume_V_van_Luxemburg",
+    "ouders": [
+      "Q16004",
+      "Q230644"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q316797",
+    "naam": "Félix van Luxemburg",
+    "geslacht": "mannelijk",
+    "geboren": 1984,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/F%C3%A9lix_van_Luxemburg",
+    "ouders": [
+      "Q16004",
+      "Q230644"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q618634",
+    "naam": "Louis van Luxemburg",
+    "geslacht": "mannelijk",
+    "geboren": 1986,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Louis_van_Luxemburg",
+    "ouders": [
+      "Q16004",
+      "Q230644"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q619598",
+    "naam": "Alexandra van Luxemburg",
+    "geslacht": "vrouwelijk",
+    "geboren": 1991,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Alexandra_van_Luxemburg",
+    "ouders": [
+      "Q16004",
+      "Q230644"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q619855",
+    "naam": "Sébastien van Luxemburg",
+    "geslacht": "mannelijk",
+    "geboren": 1992,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/S%C3%A9bastien_van_Luxemburg",
+    "ouders": [
+      "Q16004",
+      "Q230644"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q230644",
+    "naam": "Maria Teresa Mestre",
+    "geslacht": "vrouwelijk",
+    "geboren": 1956,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Mar%C3%ADa_Teresa_Mestre",
+    "ouders": [],
+    "kinderen": [
+      "Q161319",
+      "Q316797",
+      "Q618634",
+      "Q619598",
+      "Q619855"
+    ],
+    "partners": [
+      "Q16004"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q2177639",
+    "naam": "Leopold van Liechtenstein",
+    "geslacht": "mannelijk",
+    "geboren": 1984,
+    "overleden": 1984,
+    "wiki": null,
+    "ouders": [
+      "Q1653603",
+      "Q676450"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75359098",
+    "naam": "Maria Anunciata Astrid Josephine Veronica Prinzessin von und zu Liechtenstein",
+    "geslacht": "vrouwelijk",
+    "geboren": 1985,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q1653603",
+      "Q676450"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75359100",
+    "naam": "Marie-Astrid Nora Margarite Veronica Prinzessin von und zu Liechtenstein",
+    "geslacht": "vrouwelijk",
+    "geboren": 1987,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q1653603",
+      "Q676450"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75359102",
+    "naam": "Josef-Emanuel Leopold Marie Prinz von und zu Liechtenstein",
+    "geslacht": "mannelijk",
+    "geboren": 1989,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q1653603",
+      "Q676450"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q676450",
+    "naam": "Nicolaas van Liechtenstein",
+    "geslacht": "mannelijk",
+    "geboren": 1947,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Nicolaas_van_Liechtenstein",
+    "ouders": [],
+    "kinderen": [
+      "Q2177639",
+      "Q75359098",
+      "Q75359100",
+      "Q75359102"
+    ],
+    "partners": [
+      "Q1653603"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q2451434",
+    "naam": "Marie Christine van Oostenrijk",
+    "geslacht": "vrouwelijk",
+    "geboren": 1983,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q1657677",
+      "Q2786898"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75286933",
+    "naam": "Imre Emmanuel Erzherzog von Österreich",
+    "geslacht": "mannelijk",
+    "geboren": 1985,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q1657677",
+      "Q2786898"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75286934",
+    "naam": "Christoph Henri Erzherzog von Österreich",
+    "geslacht": "mannelijk",
+    "geboren": 1988,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q1657677",
+      "Q2786898"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75286936",
+    "naam": "Alexander Hector Erzherzog von Österreich",
+    "geslacht": "mannelijk",
+    "geboren": 1990,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q1657677",
+      "Q2786898"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75286939",
+    "naam": "Gabriela Erzherzogin von Österreich",
+    "geslacht": "vrouwelijk",
+    "geboren": 1994,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q1657677",
+      "Q2786898"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q2786898",
+    "naam": "Carl Christian van Oostenrijk",
+    "geslacht": "mannelijk",
+    "geboren": 1954,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Carl_Christian_de_Habsbourg_Lorraine",
+    "ouders": [],
+    "kinderen": [
+      "Q2451434",
+      "Q75286933",
+      "Q75286934",
+      "Q75286936",
+      "Q75286939"
+    ],
+    "partners": [
+      "Q1657677"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q16231428",
+    "naam": "Marie-Gabrielle Cecile Charlotte Sophia de Nassau, Princess de Nassau",
+    "geslacht": "vrouwelijk",
+    "geboren": 1986,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q2188802",
+      "Q33109705"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q26727169",
+    "naam": "Prince Constantin of Nassau",
+    "geslacht": "mannelijk",
+    "geboren": 1988,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q2188802",
+      "Q33109705"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q26785721",
+    "naam": "Prince Carl-Johan of Nassau",
+    "geslacht": "mannelijk",
+    "geboren": 1992,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q2188802",
+      "Q33109705"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q26815141",
+    "naam": "Prince Wenceslas of Nassau",
+    "geslacht": "mannelijk",
+    "geboren": 1990,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q2188802",
+      "Q33109705"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q33109705",
+    "naam": "Hélène Vestur",
+    "geslacht": "vrouwelijk",
+    "geboren": 1958,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q16231428",
+      "Q26727169",
+      "Q26785721",
+      "Q26815141"
+    ],
+    "partners": [
+      "Q2188802"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q76323743",
+    "naam": "Diane de Guerre",
+    "geslacht": "vrouwelijk",
+    "geboren": 1962,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [],
+    "partners": [
+      "Q2188802"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75445622",
+    "naam": "Prince Paul-Louis Jean Marie Guillaume de Nassau",
+    "geslacht": "mannelijk",
+    "geboren": 1998,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q2001499",
+      "Q646338"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75445624",
+    "naam": "Prince Léopold Guillaume Marie Joseph de Nassau",
+    "geslacht": "mannelijk",
+    "geboren": 2000,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q2001499",
+      "Q646338"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75445626",
+    "naam": "Princess Charlotte Wilhelmine Maria da Gloria de Nassau",
+    "geslacht": "vrouwelijk",
+    "geboren": 2000,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q2001499",
+      "Q646338"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75445628",
+    "naam": "Prince Jean André Guillaume Marie Gabriel Marc d'Aviano de Nassau",
+    "geslacht": "mannelijk",
+    "geboren": 2004,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q2001499",
+      "Q646338"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q2001499",
+    "naam": "Sibilla Weiller",
+    "geslacht": "vrouwelijk",
+    "geboren": 1968,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Sibilla_Weiller",
+    "ouders": [],
+    "kinderen": [
+      "Q75445622",
+      "Q75445624",
+      "Q75445626",
+      "Q75445628"
+    ],
+    "partners": [
+      "Q646338"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q155608",
+    "naam": "Charlotte van Luxemburg",
+    "geslacht": "vrouwelijk",
+    "geboren": 1896,
+    "overleden": 1985,
+    "wiki": "https://nl.wikipedia.org/wiki/Charlotte_van_Luxemburg",
+    "ouders": [],
+    "kinderen": [
+      "Q15988"
+    ],
+    "partners": [
+      "Q445045"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q445045",
+    "naam": "Felix van Bourbon-Parma",
+    "geslacht": "mannelijk",
+    "geboren": 1893,
+    "overleden": 1970,
+    "wiki": "https://nl.wikipedia.org/wiki/Felix_van_Bourbon-Parma",
+    "ouders": [],
+    "kinderen": [
+      "Q15988"
+    ],
+    "partners": [
+      "Q155608"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q124617520",
+    "naam": "Laetitia Spetschinsky",
+    "geslacht": "vrouwelijk",
+    "geboren": 1976,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q135874168",
+      "Q2489332"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q135874168",
+    "naam": "Serge Spetschinsky",
+    "geslacht": "mannelijk",
+    "geboren": 1951,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q124617520"
+    ],
+    "partners": [
+      "Q2489332"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q56752787",
+    "naam": "Robert Verdun",
+    "geslacht": "mannelijk",
+    "geboren": 1911,
+    "overleden": 2001,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [],
+    "partners": [
+      "Q455891"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q370107",
+    "naam": "Sofie Antoinette van Brunswijk-Wolfenbüttel",
+    "geslacht": "vrouwelijk",
+    "geboren": 1724,
+    "overleden": 1802,
+    "wiki": "https://nl.wikipedia.org/wiki/Sofie_Antoinette_van_Brunswijk-Wolfenb%C3%BCttel",
+    "ouders": [],
+    "kinderen": [
+      "Q455554"
+    ],
+    "partners": [
+      "Q61431"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q61431",
+    "naam": "Ernst Frederik van Saksen-Coburg-Saalfeld",
+    "geslacht": "mannelijk",
+    "geboren": 1724,
+    "overleden": 1800,
+    "wiki": "https://nl.wikipedia.org/wiki/Ernst_Frederik_van_Saksen-Coburg-Saalfeld",
+    "ouders": [],
+    "kinderen": [
+      "Q455554"
+    ],
+    "partners": [
+      "Q370107"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q58067",
+    "naam": "Victoria van Saksen-Coburg-Saalfeld",
+    "geslacht": "vrouwelijk",
+    "geboren": 1786,
+    "overleden": 1861,
+    "wiki": "https://nl.wikipedia.org/wiki/Victoire_van_Saksen-Coburg-Saalfeld",
+    "ouders": [
+      "Q455554",
+      "Q61489"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q58770",
+    "naam": "Ernst I van Saksen-Coburg en Gotha",
+    "geslacht": "mannelijk",
+    "geboren": 1784,
+    "overleden": 1844,
+    "wiki": "https://nl.wikipedia.org/wiki/Ernst_I_van_Saksen-Coburg_en_Gotha",
+    "ouders": [
+      "Q455554",
+      "Q61489"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q60601",
+    "naam": "Juliana van Saksen-Coburg-Saalfeld",
+    "geslacht": "vrouwelijk",
+    "geboren": 1781,
+    "overleden": 1860,
+    "wiki": "https://nl.wikipedia.org/wiki/Juliana_van_Saksen-Coburg-Saalfeld",
+    "ouders": [
+      "Q455554",
+      "Q61489"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q62996",
+    "naam": "Antoinette van Saksen-Coburg-Saalfeld",
+    "geslacht": "vrouwelijk",
+    "geboren": 1779,
+    "overleden": 1824,
+    "wiki": "https://nl.wikipedia.org/wiki/Antoinette_van_Saksen-Coburg-Saalfeld",
+    "ouders": [
+      "Q455554",
+      "Q61489"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q63000",
+    "naam": "Ferdinand George August van Saksen-Coburg-Saalfeld-Koháry",
+    "geslacht": "mannelijk",
+    "geboren": 1785,
+    "overleden": 1851,
+    "wiki": "https://nl.wikipedia.org/wiki/Ferdinand_George_August_van_Saksen-Coburg-Saalfeld-Koh%C3%A1ry",
+    "ouders": [
+      "Q455554",
+      "Q61489"
+    ],
+    "kinderen": [
+      "Q651457"
+    ],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q71680",
+    "naam": "Sophie van Saksen-Coburg-Saalfeld",
+    "geslacht": "vrouwelijk",
+    "geboren": 1778,
+    "overleden": 1835,
+    "wiki": "https://nl.wikipedia.org/wiki/Sophie_van_Saksen-Coburg-Saalfeld",
+    "ouders": [
+      "Q455554",
+      "Q61489"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75383778",
+    "naam": "Marianne Charlotte Prinzessin von Sachsen-Coburg-Saalfeld",
+    "geslacht": "vrouwelijk",
+    "geboren": 1788,
+    "overleden": 1794,
+    "wiki": null,
+    "ouders": [
+      "Q455554",
+      "Q61489"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75383784",
+    "naam": "Maximilian Prinz von Sachsen-Coburg",
+    "geslacht": "mannelijk",
+    "geboren": 1792,
+    "overleden": 1793,
+    "wiki": null,
+    "ouders": [
+      "Q455554",
+      "Q61489"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q442517",
+    "naam": "Sophia van Saksen-Hildburghausen",
+    "geslacht": "vrouwelijk",
+    "geboren": 1760,
+    "overleden": 1776,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [],
+    "partners": [
+      "Q455554"
+    ],
+    "afstand": 3,
+    "in_periode": false
+  },
+  {
+    "id": "Q2291709",
+    "naam": "Caroline Ernestine van Erbach-Schönberg",
+    "geslacht": "vrouwelijk",
+    "geboren": 1727,
+    "overleden": 1796,
+    "wiki": "https://nl.wikipedia.org/wiki/Caroline_Ernestine_van_Erbach-Sch%C3%B6nberg",
+    "ouders": [],
+    "kinderen": [
+      "Q61489"
+    ],
+    "partners": [
+      "Q571460"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q571460",
+    "naam": "Hendrik XXIV van Reuss-Ebersdorf",
+    "geslacht": "mannelijk",
+    "geboren": 1724,
+    "overleden": 1779,
+    "wiki": "https://nl.wikipedia.org/wiki/Hendrik_XXIV_van_Reuss-Ebersdorf",
+    "ouders": [],
+    "kinderen": [
+      "Q61489"
+    ],
+    "partners": [
+      "Q2291709"
+    ],
+    "afstand": 3,
+    "in_periode": false
+  },
+  {
+    "id": "Q84192",
+    "naam": "Maximiliaan van Mexico",
+    "geslacht": "mannelijk",
+    "geboren": 1832,
+    "overleden": 1867,
+    "wiki": "https://nl.wikipedia.org/wiki/Maximiliaan_van_Mexico",
+    "ouders": [],
+    "kinderen": [],
+    "partners": [
+      "Q154971"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q2263152",
+    "naam": "Arcadie Claret",
+    "geslacht": "vrouwelijk",
+    "geboren": 1826,
+    "overleden": 1897,
+    "wiki": "https://nl.wikipedia.org/wiki/Arcadie_Claret",
+    "ouders": [],
+    "kinderen": [
+      "Q2865434",
+      "Q3102082"
+    ],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q130995173",
+    "naam": "Anna Lydia Harris",
+    "geslacht": "vrouwelijk",
+    "geboren": 1862,
+    "overleden": 1944,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [],
+    "partners": [
+      "Q2865434"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q2178007",
+    "naam": "Heinrich-Georg von Eppinghoven",
+    "geslacht": "mannelijk",
+    "geboren": 1892,
+    "overleden": 1988,
+    "wiki": "https://nl.wikipedia.org/wiki/Heinrich-Georg_von_Eppinghoven",
+    "ouders": [
+      "Q3102082"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q127318",
+    "naam": "George III van het Verenigd Koninkrijk",
+    "geslacht": "mannelijk",
+    "geboren": 1738,
+    "overleden": 1820,
+    "wiki": "https://nl.wikipedia.org/wiki/George_III_van_het_Verenigd_Koninkrijk",
+    "ouders": [],
+    "kinderen": [
+      "Q130586",
+      "Q132440"
+    ],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q130586",
+    "naam": "George IV",
+    "geslacht": "mannelijk",
+    "geboren": 1762,
+    "overleden": 1830,
+    "wiki": "https://nl.wikipedia.org/wiki/George_IV_van_het_Verenigd_Koninkrijk",
+    "ouders": [
+      "Q127318"
+    ],
+    "kinderen": [
+      "Q132440"
+    ],
+    "partners": [
+      "Q167433"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q167433",
+    "naam": "Caroline van Brunswijk",
+    "geslacht": "vrouwelijk",
+    "geboren": 1768,
+    "overleden": 1821,
+    "wiki": "https://nl.wikipedia.org/wiki/Caroline_van_Brunswijk",
+    "ouders": [],
+    "kinderen": [
+      "Q132440"
+    ],
+    "partners": [
+      "Q130586"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q158229",
+    "naam": "Maria Carolina van Oostenrijk",
+    "geslacht": "vrouwelijk",
+    "geboren": 1752,
+    "overleden": 1814,
+    "wiki": "https://nl.wikipedia.org/wiki/Maria_Carolina_van_Oostenrijk_(1752-1814)",
+    "ouders": [],
+    "kinderen": [
+      "Q231457"
+    ],
+    "partners": [
+      "Q312325"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q312325",
+    "naam": "Ferdinand I der Beide Siciliën",
+    "geslacht": "mannelijk",
+    "geboren": 1751,
+    "overleden": 1825,
+    "wiki": "https://nl.wikipedia.org/wiki/Ferdinand_I_der_Beide_Sicili%C3%ABn",
+    "ouders": [],
+    "kinderen": [
+      "Q231457"
+    ],
+    "partners": [
+      "Q158229"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q237129",
+    "naam": "Clementine van Orléans",
+    "geslacht": "vrouwelijk",
+    "geboren": 1817,
+    "overleden": 1907,
+    "wiki": "https://nl.wikipedia.org/wiki/Clementine_van_Orl%C3%A9ans",
+    "ouders": [
+      "Q231457",
+      "Q7771"
+    ],
+    "kinderen": [
+      "Q696614"
+    ],
+    "partners": [
+      "Q651457"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q240277",
+    "naam": "Maria van Orléans",
+    "geslacht": "vrouwelijk",
+    "geboren": 1813,
+    "overleden": 1839,
+    "wiki": "https://nl.wikipedia.org/wiki/Maria_van_Orl%C3%A9ans_(1813-1839)",
+    "ouders": [
+      "Q231457",
+      "Q7771"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q2679779",
+    "naam": "Francisca van Orléans",
+    "geslacht": "vrouwelijk",
+    "geboren": 1816,
+    "overleden": 1818,
+    "wiki": null,
+    "ouders": [
+      "Q231457",
+      "Q7771"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q2960519",
+    "naam": "Karel Ferdinand van Orléans",
+    "geslacht": "mannelijk",
+    "geboren": 1820,
+    "overleden": 1828,
+    "wiki": null,
+    "ouders": [
+      "Q231457",
+      "Q7771"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q454297",
+    "naam": "Lodewijk van Orléans",
+    "geslacht": "mannelijk",
+    "geboren": 1814,
+    "overleden": 1896,
+    "wiki": "https://nl.wikipedia.org/wiki/Lodewijk_van_Orl%C3%A9ans_(1814-1896)",
+    "ouders": [
+      "Q231457",
+      "Q7771"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q454337",
+    "naam": "Frans van Orléans",
+    "geslacht": "mannelijk",
+    "geboren": 1818,
+    "overleden": 1900,
+    "wiki": "https://nl.wikipedia.org/wiki/Frans_van_Orl%C3%A9ans",
+    "ouders": [
+      "Q231457",
+      "Q7771"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q458688",
+    "naam": "Ferdinand Filips van Orléans",
+    "geslacht": "mannelijk",
+    "geboren": 1810,
+    "overleden": 1842,
+    "wiki": "https://nl.wikipedia.org/wiki/Ferdinand_Filips_van_Orl%C3%A9ans",
+    "ouders": [
+      "Q231457",
+      "Q7771"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q550766",
+    "naam": "Anton van Orléans-Montpensier",
+    "geslacht": "mannelijk",
+    "geboren": 1824,
+    "overleden": 1890,
+    "wiki": "https://nl.wikipedia.org/wiki/Anton_van_Orl%C3%A9ans_(1824-1890)",
+    "ouders": [
+      "Q231457",
+      "Q7771"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q712502",
+    "naam": "Hendrik van Orléans",
+    "geslacht": "mannelijk",
+    "geboren": 1822,
+    "overleden": 1897,
+    "wiki": "https://nl.wikipedia.org/wiki/Hendrik_van_Orl%C3%A9ans_(1822-1897)",
+    "ouders": [
+      "Q231457",
+      "Q7771"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q233888",
+    "naam": "Louise Marie Adélaïde van Bourbon",
+    "geslacht": "vrouwelijk",
+    "geboren": 1753,
+    "overleden": 1821,
+    "wiki": "https://nl.wikipedia.org/wiki/Louise_Marie_Ad%C3%A9la%C3%AFde_van_Bourbon",
+    "ouders": [],
+    "kinderen": [
+      "Q7771"
+    ],
+    "partners": [
+      "Q311637"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q311637",
+    "naam": "Lodewijk Filips II van Orléans",
+    "geslacht": "mannelijk",
+    "geboren": 1747,
+    "overleden": 1793,
+    "wiki": "https://nl.wikipedia.org/wiki/Lodewijk_Filips_II_van_Orl%C3%A9ans",
+    "ouders": [],
+    "kinderen": [
+      "Q7771"
+    ],
+    "partners": [
+      "Q233888"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q3027839",
+    "naam": "Stéphanie van Windisch-Graetz",
+    "geslacht": "vrouwelijk",
+    "geboren": 1909,
+    "overleden": 2005,
+    "wiki": "https://nl.wikipedia.org/wiki/Stephanie_zu_Windisch-Graetz_(1909-2005)",
+    "ouders": [
+      "Q669500",
+      "Q93390"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75293827",
+    "naam": "Franz Josef Marie Otto Antonius Ignatius Oktavianus Prinz zu Windisch-Grätz",
+    "geslacht": "mannelijk",
+    "geboren": 1904,
+    "overleden": 1981,
+    "wiki": null,
+    "ouders": [
+      "Q669500",
+      "Q93390"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75293912",
+    "naam": "Ernst Veriand Maria Otto Antonius Expeditus Anselmus Prinz zu Windisch-Grätz",
+    "geslacht": "mannelijk",
+    "geboren": 1905,
+    "overleden": 1952,
+    "wiki": null,
+    "ouders": [
+      "Q669500",
+      "Q93390"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75293917",
+    "naam": "Rudolf Johann Maria Otto Joseph Anton Andrej Prinz zu Windisch-Grätz",
+    "geslacht": "mannelijk",
+    "geboren": 1907,
+    "overleden": 1930,
+    "wiki": null,
+    "ouders": [
+      "Q669500",
+      "Q93390"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q1819792",
+    "naam": "Leopold Petznek",
+    "geslacht": "mannelijk",
+    "geboren": 1881,
+    "overleden": 1956,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [],
+    "partners": [
+      "Q93390"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q669500",
+    "naam": "Otto Weriand zu Windisch-Graetz",
+    "geslacht": "mannelijk",
+    "geboren": 1873,
+    "overleden": 1952,
+    "wiki": "https://nl.wikipedia.org/wiki/Otto_zu_Windisch-Graetz",
+    "ouders": [],
+    "kinderen": [
+      "Q3027839",
+      "Q75293827",
+      "Q75293912",
+      "Q75293917"
+    ],
+    "partners": [
+      "Q93390"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q150782",
+    "naam": "Elisabeth in Beieren",
+    "geslacht": "vrouwelijk",
+    "geboren": 1837,
+    "overleden": 1898,
+    "wiki": "https://nl.wikipedia.org/wiki/Elisabeth_in_Beieren_(1837-1898)",
+    "ouders": [
+      "Q434826",
+      "Q57531"
+    ],
+    "kinderen": [
+      "Q152923"
+    ],
+    "partners": [
+      "Q51056"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q51056",
+    "naam": "Frans Jozef I van Oostenrijk",
+    "geslacht": "mannelijk",
+    "geboren": 1830,
+    "overleden": 1916,
+    "wiki": "https://nl.wikipedia.org/wiki/Frans_Jozef_I_van_Oostenrijk",
+    "ouders": [],
+    "kinderen": [
+      "Q152923"
+    ],
+    "partners": [
+      "Q150782"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q136675955",
+    "naam": "Ödön Lónyay",
+    "geslacht": "mannelijk",
+    "geboren": 1834,
+    "overleden": 1885,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q771657"
+    ],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q7931146",
+    "naam": "Vilma Pázmándy",
+    "geslacht": "vrouwelijk",
+    "geboren": 1839,
+    "overleden": 1919,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q771657"
+    ],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q63507",
+    "naam": "Ernst Günther van Sleeswijk-Holstein-Sonderburg-Augustenburg",
+    "geslacht": "mannelijk",
+    "geboren": 1863,
+    "overleden": 1921,
+    "wiki": "https://nl.wikipedia.org/wiki/Ernst_G%C3%BCnther_van_Sleeswijk-Holstein-Sonderburg-Augustenburg",
+    "ouders": [],
+    "kinderen": [],
+    "partners": [
+      "Q454458"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q651457",
+    "naam": "August van Saksen-Coburg en Gotha",
+    "geslacht": "mannelijk",
+    "geboren": 1818,
+    "overleden": 1881,
+    "wiki": "https://nl.wikipedia.org/wiki/August_van_Saksen-Coburg_en_Gotha",
+    "ouders": [
+      "Q63000"
+    ],
+    "kinderen": [
+      "Q696614"
+    ],
+    "partners": [
+      "Q237129"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75364612",
+    "naam": "Napoleon Serge de Witt",
+    "geslacht": "mannelijk",
+    "geboren": 1942,
+    "overleden": 1942,
+    "wiki": null,
+    "ouders": [
+      "Q3291736",
+      "Q42330676"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75364615",
+    "naam": "Baudoin de Witt",
+    "geslacht": "mannelijk",
+    "geboren": 1947,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q3291736",
+      "Q42330676"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75364630",
+    "naam": "Jean Jerome de Witt",
+    "geslacht": "mannelijk",
+    "geboren": 1950,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q3291736",
+      "Q42330676"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75364643",
+    "naam": "Vladimir de Witt",
+    "geslacht": "mannelijk",
+    "geboren": 1952,
+    "overleden": 2024,
+    "wiki": null,
+    "ouders": [
+      "Q3291736",
+      "Q42330676"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75364658",
+    "naam": "Marie Eugenie de Witt",
+    "geslacht": "vrouwelijk",
+    "geboren": 1939,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q3291736",
+      "Q42330676"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75364662",
+    "naam": "Helene de Witt",
+    "geslacht": "vrouwelijk",
+    "geboren": 1941,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q3291736",
+      "Q42330676"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75364685",
+    "naam": "Yolande de Witt",
+    "geslacht": "vrouwelijk",
+    "geboren": 1943,
+    "overleden": 1945,
+    "wiki": null,
+    "ouders": [
+      "Q3291736",
+      "Q42330676"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75364688",
+    "naam": "Vera de Witt",
+    "geslacht": "vrouwelijk",
+    "geboren": 1945,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q3291736",
+      "Q42330676"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75364695",
+    "naam": "Isabelle de Witt",
+    "geslacht": "vrouwelijk",
+    "geboren": 1949,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q3291736",
+      "Q42330676"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75364706",
+    "naam": "Anne de Witt",
+    "geslacht": "vrouwelijk",
+    "geboren": 1953,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q3291736",
+      "Q42330676"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q42330676",
+    "naam": "Serge de Witt",
+    "geslacht": "mannelijk",
+    "geboren": 1891,
+    "overleden": 1990,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q75364612",
+      "Q75364615",
+      "Q75364630",
+      "Q75364643",
+      "Q75364658",
+      "Q75364662",
+      "Q75364685",
+      "Q75364688",
+      "Q75364695",
+      "Q75364706"
+    ],
+    "partners": [
+      "Q3291736"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q3191090",
+    "naam": "Prince Jérôme Napoléon",
+    "geslacht": "mannelijk",
+    "geboren": 1957,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q303942",
+      "Q701093"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q704776",
+    "naam": "Charles Napoléon",
+    "geslacht": "mannelijk",
+    "geboren": 1950,
+    "overleden": null,
+    "wiki": "https://nl.wikipedia.org/wiki/Charles_Bonaparte",
+    "ouders": [
+      "Q303942",
+      "Q701093"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75392866",
+    "naam": "Catherine Elisabeth Alberique Marie Bonaparte, Princesse Napoléon",
+    "geslacht": "vrouwelijk",
+    "geboren": 1950,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q303942",
+      "Q701093"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75392872",
+    "naam": "Laure Clementine Genevieve Bonaparte, Princesse Napoléon",
+    "geslacht": "vrouwelijk",
+    "geboren": 1952,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [
+      "Q303942",
+      "Q701093"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q303942",
+    "naam": "Alix, Princess Napoleon",
+    "geslacht": "vrouwelijk",
+    "geboren": 1926,
+    "overleden": null,
+    "wiki": null,
+    "ouders": [],
+    "kinderen": [
+      "Q3191090",
+      "Q704776",
+      "Q75392866",
+      "Q75392872"
+    ],
+    "partners": [
+      "Q701093"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q434077",
+    "naam": "Napoleon Jozef Karel Paul Bonaparte",
+    "geslacht": "mannelijk",
+    "geboren": 1822,
+    "overleden": 1891,
+    "wiki": "https://nl.wikipedia.org/wiki/Napoleon_Jozef_Karel_Paul_Bonaparte",
+    "ouders": [],
+    "kinderen": [
+      "Q1918987"
+    ],
+    "partners": [
+      "Q923098"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q923098",
+    "naam": "Maria Clothilde van Savoye",
+    "geslacht": "vrouwelijk",
+    "geboren": 1843,
+    "overleden": 1911,
+    "wiki": "https://nl.wikipedia.org/wiki/Maria_Clothilde_van_Savoye",
+    "ouders": [],
+    "kinderen": [
+      "Q1918987"
+    ],
+    "partners": [
+      "Q434077"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q151321",
+    "naam": "Keizer Leopold II",
+    "geslacht": "mannelijk",
+    "geboren": 1747,
+    "overleden": 1792,
+    "wiki": "https://nl.wikipedia.org/wiki/Keizer_Leopold_II",
+    "ouders": [],
+    "kinderen": [
+      "Q319764"
+    ],
+    "partners": [
+      "Q229826"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q229826",
+    "naam": "Marie Louise van Spanje",
+    "geslacht": "vrouwelijk",
+    "geboren": 1745,
+    "overleden": 1792,
+    "wiki": "https://nl.wikipedia.org/wiki/Marie_Louise_van_Bourbon",
+    "ouders": [],
+    "kinderen": [
+      "Q319764"
+    ],
+    "partners": [
+      "Q151321"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q237132",
+    "naam": "Elisabeth Francisca Maria van Oostenrijk",
+    "geslacht": "vrouwelijk",
+    "geboren": 1831,
+    "overleden": 1903,
+    "wiki": "https://nl.wikipedia.org/wiki/Elisabeth_Francisca_Maria_van_Oostenrijk",
+    "ouders": [
+      "Q319764",
+      "Q61103"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q369973",
+    "naam": "Jozef Karel Lodewijk van Oostenrijk",
+    "geslacht": "mannelijk",
+    "geboren": 1833,
+    "overleden": 1905,
+    "wiki": "https://nl.wikipedia.org/wiki/Jozef_Karel_Lodewijk_van_Oostenrijk",
+    "ouders": [
+      "Q319764",
+      "Q61103"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q701103",
+    "naam": "Archduke Stephen, Palatine of Hungary",
+    "geslacht": "mannelijk",
+    "geboren": 1817,
+    "overleden": 1867,
+    "wiki": null,
+    "ouders": [
+      "Q259902",
+      "Q319764"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75385627",
+    "naam": "Alexandrine Erzherzogin von Österreich",
+    "geslacht": "vrouwelijk",
+    "geboren": 1801,
+    "overleden": 1801,
+    "wiki": null,
+    "ouders": [
+      "Q233471",
+      "Q319764"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75385629",
+    "naam": "Alexander Erzherzog von Österreich",
+    "geslacht": "mannelijk",
+    "geboren": 1825,
+    "overleden": 1837,
+    "wiki": null,
+    "ouders": [
+      "Q319764",
+      "Q61103"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q75392453",
+    "naam": "Elisabeth Erzherzogin von Österreich",
+    "geslacht": "vrouwelijk",
+    "geboren": 1820,
+    "overleden": 1820,
+    "wiki": null,
+    "ouders": [
+      "Q319764",
+      "Q61103"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q956763",
+    "naam": "Archduchess Hermine of Austria",
+    "geslacht": "vrouwelijk",
+    "geboren": 1817,
+    "overleden": 1842,
+    "wiki": null,
+    "ouders": [
+      "Q259902",
+      "Q319764"
+    ],
+    "kinderen": [],
+    "partners": [],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q233471",
+    "naam": "Alexandra Paulowna van Rusland",
+    "geslacht": "vrouwelijk",
+    "geboren": 1783,
+    "overleden": 1801,
+    "wiki": "https://nl.wikipedia.org/wiki/Alexandra_Paulowna_van_Rusland",
+    "ouders": [],
+    "kinderen": [
+      "Q75385627"
+    ],
+    "partners": [
+      "Q319764"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q259902",
+    "naam": "Hermine van Anhalt-Bernburg-Schaumburg-Hoym",
+    "geslacht": "vrouwelijk",
+    "geboren": 1797,
+    "overleden": 1817,
+    "wiki": "https://nl.wikipedia.org/wiki/Hermine_van_Anhalt-Bernburg-Schaumburg-Hoym",
+    "ouders": [],
+    "kinderen": [
+      "Q701103",
+      "Q956763"
+    ],
+    "partners": [
+      "Q319764"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q213618",
+    "naam": "Lodewijk van Württemberg",
+    "geslacht": "mannelijk",
+    "geboren": 1756,
+    "overleden": 1817,
+    "wiki": "https://nl.wikipedia.org/wiki/Lodewijk_van_W%C3%BCrttemberg",
+    "ouders": [],
+    "kinderen": [
+      "Q61103"
+    ],
+    "partners": [
+      "Q261381"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  },
+  {
+    "id": "Q261381",
+    "naam": "Henriëtte van Nassau-Weilburg",
+    "geslacht": "vrouwelijk",
+    "geboren": 1780,
+    "overleden": 1857,
+    "wiki": "https://nl.wikipedia.org/wiki/Henri%C3%ABtte_van_Nassau-Weilburg_(1780-1857)",
+    "ouders": [],
+    "kinderen": [
+      "Q61103"
+    ],
+    "partners": [
+      "Q213618"
+    ],
+    "afstand": 3,
+    "in_periode": true
+  }
+]
