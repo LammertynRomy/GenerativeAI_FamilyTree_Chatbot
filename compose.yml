@@ -1,0 +1,34 @@
+# Alles starten:  docker compose up
+# Later komen hier de services verhalen (Wikipedia-MCP), agent/ollama en app (Streamlit) bij.
+
+services:
+  # De stamboom-MCP-server (stap 3), bereikbaar op http://localhost:8000/mcp
+  # en voor andere containers op http://stamboom:8000/mcp
+  stamboom:
+    build: .
+    command: python stamboom/server.py
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # De projectmap wordt in de container gekoppeld: codewijzigingen zijn meteen
+      # zichtbaar, enkel herstarten is nodig (docker compose restart stamboom).
+      - .:/app
+
+  # MCP Inspector om de tools zonder taalmodel te testen: open http://localhost:6274
+  # De verbinding met de stamboomserver staat al ingesteld (http://stamboom:8000/mcp;
+  # "stamboom" is de servicenaam, die Docker binnen het compose-netwerk vertaalt naar de container).
+  inspector:
+    image: node:22-slim
+    command: npx -y @modelcontextprotocol/inspector@2.11.0 --transport http --server-url http://stamboom:8000/mcp
+    environment:
+      # In een container moet de Inspector op alle interfaces luisteren, anders kan de
+      # browser er niet bij. Veilig omdat de poorten hieronder enkel aan 127.0.0.1
+      # (je eigen laptop) gekoppeld zijn, niet aan het netwerk.
+      HOST: 0.0.0.0
+      DANGEROUSLY_BIND_ALL_INTERFACES: "true"
+      # Geen inlogtoken nodig, om dezelfde reden.
+      DANGEROUSLY_OMIT_AUTH: "true"
+    ports:
+      - "127.0.0.1:6274:6274"   # webinterface (praat zelf met de MCP-server)
+    depends_on:
+      - stamboom
