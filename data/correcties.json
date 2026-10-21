@@ -1,0 +1,12 @@
+{
+  "verwijder_personen": ["Q141212488"],
+  "namen": {
+    "Q136190810": "Clément Vandenkerckhove",
+    "Q116108450": "William Isvy"
+  },
+  "geslacht": {},
+  "voeg_ouder_toe": [],
+  "verwijder_ouder": [["Q127318", "Q132440"]],
+  "voeg_partner_toe": [],
+  "verwijder_partner": []
+}
