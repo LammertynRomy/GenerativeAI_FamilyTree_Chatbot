@@ -1,0 +1,5 @@
+networkx==3.7
+requests==2.34.2
+# mcp 2.x hernoemt FastMCP; langchain-mcp-adapters (stap 7) vraagt mcp<2
+mcp==1.30.0
+pytest==9.1.1
