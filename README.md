@@ -15,6 +15,7 @@ docker compose up          # bouwt de image de eerste keer en start alles
 |---|---|
 | Stamboom-MCP-server | http://localhost:8000/mcp |
 | MCP Inspector (tools testen zonder taalmodel) | http://localhost:6274 |
+| Postgres met pgvector (gebruiker/wachtwoord/database: `stamboom`) | localhost:5432 |
 
 In de Inspector: **Connect**, daarna tabblad **Tools** → `zoek_persoon` met bv. "Boudewijn",
 de ID kopiëren en gebruiken in `ouders`, `kinderen`, `partner` of `broers_zussen`.
@@ -33,8 +34,24 @@ docker compose run --rm stamboom python stamboom/stap1_wikidata.py
 docker compose run --rm stamboom python stamboom/stap2_graaf.py
 ```
 
+## Postgres en RAG (stap 5)
+
+```bash
+docker compose up -d                                                   # start ook Postgres
+docker compose run --rm stamboom python stamboom/naar_postgres.py      # 5a: stamboom.json -> personen, relaties
+docker compose run --rm stamboom python verhalen/wikipedia_ophalen.py  # 5b: artikels -> data/wiki/ (één keer)
+docker compose run --rm stamboom python verhalen/rag.py                # 5c: opknippen + embeddings -> stukken
+docker compose run --rm stamboom python verhalen/rag.py "Waarom deed Leopold III troonsafstand?"
+docker compose run --rm stamboom python verhalen/rag.py --test         # 10 testvragen (tests/rag_vragen.csv)
+
+STAMBOOM_BRON=db docker compose up -d     # stamboomserver laadt de graaf uit Postgres i.p.v. JSON
+docker compose down -v                    # alles stoppen én de database wissen
+```
+
 ## Mappen
 
-- `data/`: personen.json (stap 1), stamboom.json (de graaf, stap 2), correcties.json
-- `stamboom/`: ophalen uit Wikidata, graaf bouwen, MCP-server
+- `data/`: personen.json (stap 1), stamboom.json (de graaf, stap 2), correcties.json, wiki/ (stap 5)
+- `db/`: schema.sql met de tabellen personen, relaties en stukken
+- `stamboom/`: ophalen uit Wikidata, graaf bouwen, MCP-server, naar Postgres
+- `verhalen/`: Wikipedia ophalen, opknippen, embeddings en hybride zoeken (RAG)
 - `tests/`: pytest-tests

@@ -34,13 +34,20 @@ from relaties import bepaal_relatie
 from stap2_graaf import kinderen as _kinderen, ouders as _ouders, partners as _partners
 
 # ---------- graaf inladen (één keer, bij het opstarten) ----------
-# Het pad hangt af van de plaats van dit bestand, niet van de map waarin je de server start.
-PAD = Path(__file__).resolve().parent.parent / "data" / "stamboom.json"
-G = nx.node_link_graph(json.loads(PAD.read_text(encoding="utf-8")), edges="edges")
-
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("stamboom")
-log.info("Graaf geladen: %d personen, %d bogen", G.number_of_nodes(), G.number_of_edges())
+
+if os.getenv("STAMBOOM_BRON", "json") == "db":
+    # stap 5: dezelfde graaf, maar uit Postgres (gevuld door naar_postgres.py)
+    from naar_postgres import lees_graaf
+    G = lees_graaf()
+    BRON = "Postgres"
+else:
+    # Het pad hangt af van de plaats van dit bestand, niet van de map waarin je de server start.
+    PAD = Path(__file__).resolve().parent.parent / "data" / "stamboom.json"
+    G = nx.node_link_graph(json.loads(PAD.read_text(encoding="utf-8")), edges="edges")
+    BRON = PAD.name
+log.info("Graaf geladen uit %s: %d personen, %d bogen", BRON, G.number_of_nodes(), G.number_of_edges())
 
 # host 0.0.0.0: luisteren op alle netwerkkaarten, zodat andere containers erbij kunnen.
 mcp = FastMCP("stamboom", host="0.0.0.0", port=8000)

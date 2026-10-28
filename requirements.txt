@@ -3,3 +3,8 @@ requests==2.34.2
 # mcp 2.x hernoemt FastMCP; langchain-mcp-adapters (stap 7) vraagt mcp<2
 mcp==1.30.0
 pytest==9.1.1
+# stap 5: Postgres met pgvector en RAG
+psycopg[binary]==3.3.6
+pgvector==0.5.1
+# torch wordt in de Dockerfile apart geïnstalleerd (CPU-versie, veel kleiner)
+sentence-transformers==6.2.0
