@@ -13,6 +13,38 @@ services:
       # De projectmap wordt in de container gekoppeld: codewijzigingen zijn meteen
       # zichtbaar, enkel herstarten is nodig (docker compose restart stamboom).
       - .:/app
+    environment:
+      # Adres van de database; "db" is de servicenaam hieronder.
+      DATABASE_URL: postgresql://stamboom:stamboom@db:5432/stamboom
+      # Zet op "db" om de graaf uit Postgres te laden i.p.v. uit data/stamboom.json (stap 5).
+      STAMBOOM_BRON: ${STAMBOOM_BRON:-json}
+      # Het embeddingmodel (stap 5) wordt in .cache/ in de projectmap bewaard,
+      # zodat het maar één keer gedownload wordt, ook met "docker compose run --rm".
+      HF_HOME: /app/.cache/huggingface
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Postgres met de pgvector-extensie (stap 5), bereikbaar op localhost:5432
+  # en voor andere containers op db:5432. De tabellen komen uit db/schema.sql.
+  db:
+    image: pgvector/pgvector:0.8.7-pg17
+    environment:
+      POSTGRES_USER: stamboom
+      POSTGRES_PASSWORD: stamboom   # enkel lokaal bereikbaar (127.0.0.1), dus geen geheim
+      POSTGRES_DB: stamboom
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+      # De gegevens blijven bewaard in een Docker-volume, ook na docker compose down.
+      # Alles wissen: docker compose down -v
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stamboom -d stamboom"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
 
   # MCP Inspector om de tools zonder taalmodel te testen: open http://localhost:6274
   # De verbinding met de stamboomserver staat al ingesteld (http://stamboom:8000/mcp;
@@ -32,3 +64,6 @@ services:
       - "127.0.0.1:6274:6274"   # webinterface (praat zelf met de MCP-server)
     depends_on:
       - stamboom
+
+volumes:
+  pgdata:
