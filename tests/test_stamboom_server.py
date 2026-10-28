@@ -5,6 +5,8 @@ dus we kunnen ze hier rechtstreeks aanroepen, zonder MCP en zonder taalmodel.
 
 Draaien:  docker compose run --rm stamboom pytest -v
 """
+import pytest
+
 import server
 
 BOUDEWIJN, LEOPOLD_III, ALBERT_II = "Q12976", "Q12973", "Q3911"
@@ -66,6 +68,37 @@ def test_broers_zussen_vol_en_half():
 def test_naam_in_plaats_van_id():
     # Een eenduidige naam mag ook, voor een taalmodel dat zoek_persoon overslaat.
     assert ids(server.partner("Boudewijn I")["partners"]) == [FABIOLA]
+
+
+FILIP, PAOLA, LILIAN = "Q155004", "Q31129", "Q81179"
+
+
+@pytest.mark.parametrize("x, y, term, omgekeerd", [
+    (FILIP, BOUDEWIJN, "oom", "neef"),
+    (FILIP, LEOPOLD_III, "grootvader", "kleinzoon"),
+    (BOUDEWIJN, ALBERT_II, "broer", "broer"),
+    (BOUDEWIJN, ALEXANDER, "halfbroer", "halfbroer"),
+    (BOUDEWIJN, PAOLA, "schoonzus", "schoonbroer"),
+    (BOUDEWIJN, LILIAN, "stiefmoeder", "stiefzoon"),
+    (BOUDEWIJN, FABIOLA, "echtgenote", "echtgenoot"),
+])
+def test_vind_relatie(x, y, term, omgekeerd):
+    uit = server.vind_relatie(x, y)
+    assert uit["relatie"]["term"] == term
+    assert uit["omgekeerd"]["term"] == omgekeerd
+    assert uit["pad"][0]["id"] == x and uit["pad"][-1]["id"] == y
+    assert uit["bron"]
+
+
+def test_vind_relatie_neef_toelichting():
+    uit = server.vind_relatie(BOUDEWIJN, FILIP)
+    assert uit["relatie"]["zin"].startswith("Filip van België is de neef van Boudewijn I van België")
+    assert "toelichting" in uit
+
+
+def test_vind_relatie_fouten():
+    assert "melding" in server.vind_relatie(BOUDEWIJN, BOUDEWIJN)
+    assert "fout" in server.vind_relatie(BOUDEWIJN, "Q0")
 
 
 def test_onbekende_id():

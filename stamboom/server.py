@@ -30,6 +30,7 @@ from pathlib import Path
 import networkx as nx
 from mcp.server.fastmcp import FastMCP
 
+from relaties import bepaal_relatie
 from stap2_graaf import kinderen as _kinderen, ouders as _ouders, partners as _partners
 
 # ---------- graaf inladen (één keer, bij het opstarten) ----------
@@ -240,6 +241,32 @@ def broers_zussen(persoon_id: str) -> dict:
         bron.append(f"{naam(q)} en {naam(s)} delen ouder(s) "
                     f"{' en '.join(naam(o) for o in via)} ({WIKIDATA})")
     return {"persoon": info(q, wiki=True), "broers_zussen": lijst, "bron": bron}
+
+
+@mcp.tool()
+def vind_relatie(persoon_x: str, persoon_y: str) -> dict:
+    """Bepaalt hoe twee personen familie van elkaar zijn, ook bij verre of aangetrouwde familie.
+
+    Gebruik dit voor vragen als "Hoe is X familie van Y?", "Is X de oom van Y?",
+    of voor relaties als grootvader, neef, oudoom, schoonzus, stiefmoeder.
+    Gebruik eerst zoek_persoon om beide ID's te vinden.
+
+    Het resultaat geeft beide richtingen:
+    - "relatie": wat persoon_y is voor persoon_x (veld "zin" is een kant-en-klare zin),
+    - "omgekeerd": wat persoon_x is voor persoon_y.
+    Kies de zin die bij de vraag past. "andere_relaties" bevat extra manieren waarop
+    ze familie zijn, en "pad" de personen ertussen. Vermeld de "toelichting" als die er is.
+    """
+    x, fout = persoon(persoon_x)
+    if fout:
+        return fout
+    y, fout = persoon(persoon_y)
+    if fout:
+        return fout
+    uit = bepaal_relatie(G, x, y)
+    uit["x"], uit["y"] = info(x, wiki=True), info(y, wiki=True)
+    uit["bron"] = [f"{regel} ({WIKIDATA})" for regel in uit.get("bron", [])]
+    return uit
 
 
 if __name__ == "__main__":

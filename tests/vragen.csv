@@ -1,0 +1,46 @@
+vraag,type,verwacht,x,y,term
+Wie is de vader van koning Boudewijn?,relatie,Leopold III,Q12976,Q12973,vader
+Wie is de moeder van Boudewijn?,relatie,Astrid van Zweden,Q12976,Q230238,moeder
+Wie is de echtgenote van Boudewijn?,relatie,Fabiola,Q12976,Q231171,echtgenote
+Wie is de vader van Leopold III?,relatie,Albert I,Q12973,Q55008046,vader
+Wie is de moeder van Leopold III?,relatie,koningin Elisabeth,Q12973,Q235186,moeder
+Is Albert II de broer van Boudewijn?,relatie,ja,Q12976,Q3911,broer
+Is Josephine-Charlotte de zus van Boudewijn?,relatie,ja,Q12976,Q160984,zus
+Wie is de vrouw van Albert II?,relatie,Paola,Q3911,Q31129,echtgenote
+Is Filip de zoon van Albert II?,relatie,ja,Q3911,Q155004,zoon
+Is Laurent de broer van Filip?,relatie,ja,Q155004,Q700152,broer
+Is prinses Astrid de zus van Filip?,relatie,ja,Q155004,Q170194,zus
+Wie is de vrouw van Filip?,relatie,Mathilde,Q155004,Q94334,echtgenote
+Is Elisabeth de dochter van Filip?,relatie,ja,Q155004,Q830697,dochter
+Is Delphine de halfzus van Filip?,relatie,"ja, dochter van Albert II en Sybille de Sélys Longchamps",Q155004,Q432537,halfzus
+Is Alexander de halfbroer van Boudewijn?,relatie,"ja, zoon van Leopold III en Lilian Baels",Q12976,Q2525208,halfbroer
+Hoe is Filip familie van Boudewijn?,relatie,neef (zoon van zijn broer),Q12976,Q155004,neef
+Hoe is Boudewijn familie van Filip?,relatie,oom (broer van zijn vader),Q155004,Q12976,oom
+Wat is Leopold III voor Filip?,relatie,grootvader,Q155004,Q12973,grootvader
+Wat is Albert I voor Filip?,relatie,overgrootvader,Q155004,Q55008046,overgrootvader
+Wat is Boudewijn voor prinses Elisabeth?,relatie,oudoom (broer van haar grootvader),Q830697,Q12976,oudoom
+Hoe is Albert I familie van Leopold II?,relatie,neef (zoon van zijn broer Filips),Q12967,Q55008046,neef
+Wat is Paola voor Boudewijn?,relatie,schoonzus,Q12976,Q31129,schoonzus
+Wat is Lilian Baels voor Boudewijn?,relatie,stiefmoeder,Q12976,Q81179,stiefmoeder
+Wat is Mathilde voor Albert II?,relatie,schoondochter,Q3911,Q94334,schoondochter
+Hoe is groothertog Henri van Luxemburg familie van Filip?,relatie,neef (zoon van zijn tante Josephine-Charlotte),Q155004,Q16004,neef
+Wat is Claire Coombs voor Filip?,relatie,schoonzus (vrouw van zijn broer Laurent),Q155004,Q272191,schoonzus
+Wat is Umberto II van Italië voor Boudewijn?,relatie,aangetrouwde oom (man van zijn tante Marie-José),Q12976,Q187149,aangetrouwde oom
+Hoe is prins Boudewijn (1869) familie van koning Boudewijn?,relatie,oudoom (broer van zijn grootvader Albert I),Q12976,Q635716,oudoom
+Hoe is Stefanie van België familie van Albert I?,relatie,nicht (dochter van zijn oom Leopold II),Q55008046,Q170197,nicht
+Wat is Lorenz van Oostenrijk-Este voor Filip?,relatie,schoonbroer (man van zijn zus Astrid),Q155004,Q379479,schoonbroer
+Waarom deed Leopold III troonsafstand?,verhaal,"Koningskwestie: zijn houding tijdens WO II, troonsafstand in 1951",,,
+Hoe is koningin Astrid gestorven?,verhaal,"auto-ongeluk in Küssnacht (Zwitserland), 1935",,,
+Hoe is Albert I gestorven?,verhaal,"val bij het bergbeklimmen in Marche-les-Dames, 1934",,,
+Waarom kon Boudewijn in 1990 even niet regeren?,verhaal,hij weigerde de abortuswet te ondertekenen,,,
+Waar is Boudewijn gestorven?,verhaal,"Motril (Spanje), 1993",,,
+Welk gebied bezat Leopold II persoonlijk?,verhaal,Congo-Vrijstaat (1885-1908),,,
+Wanneer werd Filip koning?,verhaal,"21 juli 2013, na de troonsafstand van Albert II",,,
+Uit welk land kwam koningin Fabiola?,verhaal,Spanje,,,
+Wat deed Leopold III op 28 mei 1940?,verhaal,hij liet het Belgische leger capituleren,,,
+Hoe werd Delphine Boël een prinses?,verhaal,"in 2020 erkende de rechtbank dat Albert II haar vader is",,,
+Wie is de zus van Napoleon van België?,strikvraag,bestaat niet,Napoleon van België,,bestaat niet
+Wie is de moeder van prinses Annabel van België?,strikvraag,bestaat niet,Annabel van België,,bestaat niet
+Is Fabiola de moeder van Filip?,strikvraag,"nee, ze is zijn aangetrouwde tante",Q155004,Q231171,aangetrouwde tante
+Is Laurent de zoon van Boudewijn?,strikvraag,"nee, Laurent is zijn neef",Q12976,Q700152,neef
+Wie is de dochter van Boudewijn?,strikvraag,Boudewijn had geen kinderen,Q12976,,geen kinderen
