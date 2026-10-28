@@ -18,6 +18,7 @@ docker compose up          # bouwt de image de eerste keer en start alles
 
 In de Inspector: **Connect**, daarna tabblad **Tools** → `zoek_persoon` met bv. "Boudewijn",
 de ID kopiëren en gebruiken in `ouders`, `kinderen`, `partner` of `broers_zussen`.
+`vind_relatie` neemt twee ID's en zegt hoe die personen familie zijn (in beide richtingen).
 
 ## Handige commando's
 
