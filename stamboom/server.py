@@ -21,11 +21,12 @@ Gebruik:
 """
 import logging
 import os
+from typing import Literal
 
 from mcp.server.fastmcp import FastMCP
 
 from personen import kies_persoon, kies_uit, laad_graaf, opmerking_keuze, zoek
-from relaties import bepaal_relatie
+from relaties import SOORTEN, bepaal_relatie, familieleden as _familieleden
 from stap2_graaf import kinderen as _kinderen, ouders as _ouders, partners as _partners
 
 # ---------- graaf inladen (één keer, bij het opstarten) ----------
@@ -66,6 +67,30 @@ def naam(q):
 def op_leeftijd(personen):
     """Sorteert op geboortejaar; personen zonder geboortejaar achteraan."""
     return sorted(personen, key=lambda q: G.nodes[q].get("geboren") or 9999)
+
+
+def jaren(q):
+    # voluit "geboren ..." : met "1960-" las het model het geboortejaar als trouwjaar
+    d = G.nodes[q]
+    tekst = f"geboren {d['geboren']}" if d.get("geboren") else "geboortejaar onbekend"
+    return tekst + (f", overleden {d['overleden']}" if d.get("overleden") else "")
+
+
+def opsomming(delen):
+    """["a", "b", "c"] -> "a, b en c" """
+    return delen[0] if len(delen) == 1 else ", ".join(delen[:-1]) + f" en {delen[-1]}"
+
+
+def lijst_zin(q, wat, personen, rollen):
+    """Een kant-en-klare zin, bv. "Filip van België heeft 3 broers en zussen: Astrid (zus, geboren 1962), ..."
+
+    Een klein taalmodel neemt zo'n zin betrouwbaar over, maar haalt de rollen door elkaar
+    als het zelf een lijst moet samenstellen (het noemde zus Astrid een broer).
+    """
+    if not personen:
+        return f"Over {naam(q)} staan geen {wat} in de stamboom."
+    delen = [f"{naam(p)} ({r}, {jaren(p)})" for p, r in zip(personen, rollen)]
+    return f"{naam(q)} heeft {len(personen)} {wat}: {opsomming(delen)}."
 
 
 def _persoon(id_of_naam):
@@ -116,25 +141,74 @@ def ouders(persoon: str) -> dict:
     if fout:
         return fout
     lijst = _ouders(G, q)
-    return met_opmerking({"persoon": info(q, wiki=True),
-                          "ouders": [{**info(o), "rol": rol(o, "vader", "moeder", "ouder")} for o in lijst],
+    rollen = [rol(o, "vader", "moeder", "ouder") for o in lijst]
+    return met_opmerking({"samenvatting": lijst_zin(q, "ouders in de stamboom", lijst, rollen),
+                          "persoon": info(q, wiki=True),
+                          "ouders": [{**info(o), "rol": r} for o, r in zip(lijst, rollen)],
                           "bron": [f"{naam(o)} is ouder van {naam(q)} ({WIKIDATA})" for o in lijst]}, opm)
 
 
 @mcp.tool()
-def kinderen(persoon: str) -> dict:
-    """Geeft alle kinderen (zonen en dochters) van een persoon, van oud naar jong.
+def kinderen(persoon: str, met: str = "") -> dict:
+    """Geeft alle kinderen (zonen en dochters) van een persoon, van oud naar jong, met bij
+    elk kind de andere ouder.
 
     persoon: een naam zoals in de vraag (bv. "Filip", "koning Boudewijn") of een ID
     (bv. "Q12976"). Geef de naam letterlijk door: vul hem niet zelf aan.
+    met (optioneel): de andere ouder, voor vragen als "Welke kinderen had Leopold I met
+    Louise Marie?". Dan komen enkel hun gemeenschappelijke kinderen terug.
     """
     q, fout, opm = _persoon(persoon)
     if fout:
         return fout
     lijst = op_leeftijd(_kinderen(G, q))
-    return met_opmerking({"persoon": info(q, wiki=True),
-                          "kinderen": [{**info(k), "rol": rol(k, "zoon", "dochter", "kind")} for k in lijst],
-                          "bron": [f"{naam(q)} is ouder van {naam(k)} ({WIKIDATA})" for k in lijst]}, opm)
+    andere = None
+    if met.strip():
+        # Eerst zoeken tussen de partners en de andere ouders van zijn of haar kinderen:
+        # "Louise Marie" past op 4 personen, maar maar op één partner van Leopold I.
+        kring = set(_partners(G, q)) | {o for k in lijst for o in _ouders(G, k)} - {q}
+        gevonden, scores = zoek(G, met)
+        in_kring = [g for g in gevonden if g in kring]
+        if in_kring and sum(scores[g] == scores[in_kring[0]] for g in in_kring) == 1:
+            andere, fout, opm_met = in_kring[0], None, None
+        else:
+            andere, fout, opm_met = _persoon(met)
+        if fout or andere not in kring:
+            # Geen (eenduidige) andere ouder: dan alle kinderen, met bij elk zijn andere ouder.
+            # Een fout teruggeven liet het model besluiten dat er geen kinderen waren.
+            opm_met = (f"'{met}' is geen andere ouder van kinderen van {naam(q)}; "
+                       "hieronder staan alle kinderen met hun andere ouder.")
+            andere = None
+        opm = " ".join(o for o in (opm, opm_met) if o) or None
+        if andere:
+            lijst = [k for k in lijst if andere in _ouders(G, k)]
+
+    def andere_ouder(k):
+        return [o for o in _ouders(G, k) if o != q]
+
+    rollen = []
+    for k in lijst:
+        r = rol(k, "zoon", "dochter", "kind")
+        if not andere and andere_ouder(k):
+            # "met wie" staat erbij: anders verzon het model de andere ouder
+            r += " van " + " en ".join(naam(o) for o in andere_ouder(k))
+        rollen.append(r)
+    if andere:
+        if lijst:
+            delen = [f"{naam(k)} ({r}, {jaren(k)})" for k, r in zip(lijst, rollen)]
+            zin = (f"{naam(q)} en {naam(andere)} hebben {len(lijst)} kinderen samen: "
+                   f"{opsomming(delen)}.")
+        else:
+            zin = f"{naam(q)} en {naam(andere)} hebben geen gemeenschappelijke kinderen in de stamboom."
+    else:
+        zin = lijst_zin(q, "kinderen", lijst, rollen)
+    return met_opmerking({"samenvatting": zin,
+                          "persoon": info(q, wiki=True),
+                          "kinderen": [{**info(k), "rol": rol(k, "zoon", "dochter", "kind"),
+                                        "andere_ouder": [info(o) for o in andere_ouder(k)]}
+                                       for k in lijst],
+                          "bron": [f"{naam(o)} is ouder van {naam(k)} ({WIKIDATA})"
+                                   for k in lijst for o in _ouders(G, k)]}, opm)
 
 
 @mcp.tool()
@@ -148,9 +222,14 @@ def partner(persoon: str) -> dict:
     if fout:
         return fout
     lijst = op_leeftijd(_partners(G, q))
-    return met_opmerking({"persoon": info(q, wiki=True),
-                          "partners": [{**info(p), "rol": rol(p, "echtgenoot", "echtgenote", "partner")}
-                                       for p in lijst],
+    rollen = [rol(p, "echtgenoot", "echtgenote", "partner") for p in lijst]
+    zin = lijst_zin(q, "partners", lijst, rollen)
+    if len(lijst) > 1:
+        zin += (" Volgorde op geboortejaar van de partner; trouwdata staan niet in de stamboom,"
+                " maar wie vroeger overleed, was meestal de eerste.")
+    return met_opmerking({"samenvatting": zin,
+                          "persoon": info(q, wiki=True),
+                          "partners": [{**info(p), "rol": r} for p, r in zip(lijst, rollen)],
                           "bron": [f"{naam(q)} is partner van {naam(p)} ({WIKIDATA})" for p in lijst]}, opm)
 
 
@@ -186,7 +265,37 @@ def broers_zussen(persoon: str) -> dict:
                       "gedeelde_ouders": [info(o) for o in via]})
         bron.append(f"{naam(q)} en {naam(s)} delen ouder(s) "
                     f"{' en '.join(naam(o) for o in via)} ({WIKIDATA})")
-    return met_opmerking({"persoon": info(q, wiki=True), "broers_zussen": lijst, "bron": bron}, opm)
+    zin = lijst_zin(q, "broers en zussen", [s["id"] for s in lijst], [s["rol"] for s in lijst])
+    return met_opmerking({"samenvatting": zin, "persoon": info(q, wiki=True),
+                          "broers_zussen": lijst, "bron": bron}, opm)
+
+
+Soort = Literal[tuple(SOORTEN)]
+
+
+@mcp.tool()
+def familieleden(persoon: str, soort: Soort) -> dict:
+    """Geeft alle familieleden van één soort: grootouders, overgrootouders, kleinkinderen,
+    achterkleinkinderen, ooms en tantes, neven en nichten, schoonouders, schoonkinderen,
+    schoonbroers en schoonzussen, stiefouders of stiefkinderen.
+
+    Gebruik dit bv. voor "Wie zijn de grootouders van X?" of "Wie is de schoonvader van X?"
+    (soort "schoonouders"). Voor ouders, kinderen, partners en broers/zussen zijn er aparte tools.
+
+    persoon: een naam zoals in de vraag (bv. "Filip", "koning Boudewijn") of een ID
+    (bv. "Q12976"). Geef de naam letterlijk door: vul hem niet zelf aan.
+    """
+    q, fout, opm = _persoon(persoon)
+    if fout:
+        return fout
+    gevonden = _familieleden(G, q, soort)
+    bron = list(dict.fromkeys(f"{regel} ({WIKIDATA})" for f in gevonden for regel in f["bron"]))
+    return met_opmerking({
+        "samenvatting": lijst_zin(q, soort, [f["id"] for f in gevonden], [f["term"] for f in gevonden]),
+        "persoon": info(q, wiki=True),
+        "familieleden": [{**info(f["id"]), "rol": f["term"], "uitleg": f["uitleg"],
+                          "via": [p["naam"] for p in f["pad"][1:-1]]} for f in gevonden],
+        "bron": bron}, opm)
 
 
 @mcp.tool()
