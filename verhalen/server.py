@@ -123,17 +123,20 @@ def zoek_in_verhalen(vraag: str, persoon: str = "") -> dict:
     (bv. "Waarom deed Leopold III troonsafstand?", "Hoe is koningin Astrid gestorven?").
     NIET voor familierelaties: daarvoor zijn de stamboomtools.
 
-    persoon (optioneel): een naam of ID (bv. "Astrid van Zweden" of "Q230238") om enkel
-    in het artikel over die persoon te zoeken. Laat leeg bij gebeurtenissen of bij twijfel.
+    persoon (optioneel): de naam zoals in de vraag (bv. "Mathilde") of een ID, om enkel in het
+    artikel over die persoon te zoeken. Laat leeg bij gebeurtenissen of bij twijfel.
     Geeft de best passende stukken tekst terug, elk met de Wikipedia-URL als bron en een
     "relevantie" van 0 tot 1. Staat er een "melding", dan past geen enkel stuk goed.
     """
-    persoon_id, info = None, None
+    persoon_id, info, opmerking = None, None, None
     if persoon.strip():
-        persoon_id, fout = kies_persoon(G, persoon)
+        persoon_id, fout, opmerking = kies_persoon(G, persoon)
         if fout:
-            return fout
-        info = kort(G, persoon_id)
+            # Niet eenduidig of onbekend (bv. "Mathilde van Belgie"): dan zoeken we gewoon in
+            # alle bronnen. De vraag zelf bevat de naam meestal toch al.
+            opmerking = f"'{persoon}' is niet eenduidig gevonden; gezocht in alle bronnen."
+        else:
+            info = kort(G, persoon_id)
     try:
         stukken = rag.zoek(vraag, persoon_id=persoon_id)
     except psycopg.OperationalError as e:
@@ -155,6 +158,8 @@ def zoek_in_verhalen(vraag: str, persoon: str = "") -> dict:
         if stukken[0]["rerank_score"] < rag.RERANK_DREMPEL:
             uit["melding"] = ("Geen enkel stuk past echt goed bij de vraag: het antwoord staat "
                               "waarschijnlijk niet in de bronnen. Zeg eerlijk dat je het niet weet.")
+    if opmerking:
+        uit["opmerking"] = opmerking
     return uit
 
 

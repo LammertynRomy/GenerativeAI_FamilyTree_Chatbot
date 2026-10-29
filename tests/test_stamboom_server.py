@@ -17,11 +17,21 @@ def ids(lijst):
     return [p["id"] for p in lijst]
 
 
-def test_zoek_dubbelzinnig():
+def test_zoek_bekendste_bij_gelijke_naam():
+    # twee Boudewijns, maar de koning is veel bekender (artikel 8x langer): die wordt gekozen
     uit = server.zoek_persoon("Boudewijn")
-    assert BOUDEWIJN in ids(uit["kandidaten"])
+    assert uit["kandidaten"][0]["id"] == BOUDEWIJN
     assert len(uit["kandidaten"]) >= 2
+    assert uit["dubbelzinnig"] is False
+    assert "Boudewijn van België" in uit["opmerking"]
+
+
+def test_zoek_dubbelzinnig():
+    # meerdere Astrids, geen enkele duidelijk bekender: de agent moet vragen wie bedoeld wordt
+    uit = server.zoek_persoon("Astrid")
+    assert "Q230238" in ids(uit["kandidaten"])
     assert uit["dubbelzinnig"] is True
+    assert "opmerking" not in uit
 
 
 def test_zoek_met_rangnummer():
@@ -103,4 +113,48 @@ def test_vind_relatie_fouten():
 
 def test_onbekende_id():
     assert "fout" in server.ouders("Q0")
-    assert "kandidaten" in server.ouders("Boudewijn")  # dubbelzinnig: lijst teruggeven
+    assert "kandidaten" in server.ouders("Astrid")  # dubbelzinnig: lijst teruggeven
+
+
+def test_naam_met_gekozen_persoon():
+    # een tool met een naam die de bekendste kiest, zegt dat erbij
+    uit = server.ouders("koning Boudewijn")
+    assert uit["persoon"]["id"] == BOUDEWIJN
+    assert "opgevat als Boudewijn I van België" in uit["opmerking"]
+
+
+def test_vind_relatie_met_namen():
+    uit = server.vind_relatie("Filip", "Boudewijn")
+    assert uit["relatie"]["term"] == "oom"
+    assert "opmerking" in uit
+
+
+@pytest.mark.parametrize("persoon, soort, verwacht", [
+    ("Boudewijn", "grootouders", {"Q55008046", "Q235186"}),     # Albert I en Elisabeth (o.a.)
+    ("Mathilde", "schoonouders", {"Q3911", "Q31129"}),           # Albert II en Paola
+    ("Filip", "ooms en tantes", {BOUDEWIJN, FABIOLA}),           # oom en aangetrouwde tante
+])
+def test_familieleden(persoon, soort, verwacht):
+    uit = server.familieleden(persoon, soort)
+    assert verwacht <= set(ids(uit["familieleden"]))
+    assert uit["samenvatting"].startswith(uit["persoon"]["naam"])
+
+
+def test_samenvatting_met_juiste_rollen():
+    zin = server.broers_zussen("Filip")["samenvatting"]
+    assert "Astrid van Saksen-Coburg (zus" in zin and "Delphine van Saksen-Coburg (halfzus" in zin
+    assert "trouwdata staan niet in de stamboom" in server.partner("Leopold I")["samenvatting"]
+
+
+def test_kinderen_met_andere_ouder():
+    # "Louise Marie" past op 4 personen, maar op maar één partner van Leopold I
+    uit = server.kinderen("Leopold I", met="Louise Marie")
+    assert len(uit["kinderen"]) == 4
+    assert uit["samenvatting"].startswith("Leopold I van België en Louise Marie van Orléans hebben 4 kinderen")
+
+
+def test_kinderen_met_onbekende_ouder_geeft_alle_kinderen():
+    uit = server.kinderen("Leopold I", met="Georg en Arthur")
+    assert len(uit["kinderen"]) == 7
+    assert "Arcadie Claret" in uit["samenvatting"]
+    assert "geen andere ouder" in uit["opmerking"]

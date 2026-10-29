@@ -1,5 +1,6 @@
 # Alles starten:  docker compose up
-# Later komen hier de agent en de app (Streamlit) bij.
+# Chatten met de agent (stap 7):  docker compose run --rm agent
+# Later komt hier de app (Streamlit) bij.
 
 services:
   # De stamboom-MCP-server (stap 3), bereikbaar op http://localhost:8000/mcp
@@ -44,6 +45,30 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  # De agent (stap 7): een chat in de terminal. Start niet mee met "docker compose up"
+  # (profiel "agent"), maar met:  docker compose run --rm agent
+  # Ollama draait NIET in Docker maar gewoon op de laptop: zo gebruikt het de GPU.
+  # Containers bereiken de laptop via host.docker.internal.
+  agent:
+    build: .
+    profiles: ["agent"]
+    command: python agent/agent.py
+    stdin_open: true
+    tty: true
+    volumes:
+      - .:/app
+    environment:
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
+      STAMBOOM_URL: http://stamboom:8000/mcp
+      VERHALEN_URL: http://verhalen:8001/mcp
+    extra_hosts:
+      # op Docker Desktop (Windows/Mac) bestaat dit al; op Linux is deze regel nodig
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - stamboom
+      - verhalen
 
   # Postgres met de pgvector-extensie (stap 5), bereikbaar op localhost:5432
   # en voor andere containers op db:5432. De tabellen komen uit db/schema.sql.

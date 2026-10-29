@@ -8,11 +8,20 @@ import json
 import os
 import re
 import unicodedata
+from functools import cache
 from pathlib import Path
+from urllib.parse import unquote
 
 import networkx as nx
 
 PAD = Path(__file__).resolve().parent.parent / "data" / "stamboom.json"
+WIKI = Path(__file__).resolve().parent.parent / "data" / "wiki"
+
+# Zijn meerdere personen even goed (bv. "Boudewijn"), dan kiezen we de bekendste als die
+# duidelijk bekender is: een Wikipedia-artikel dat minstens zoveel keer langer is.
+# Gemeten: "Boudewijn" 8,4 (de koning tegenover zijn oudoom, duidelijk), "Elisabeth" 2,6
+# (Sisi tegenover koningin Elisabeth), "Charlotte" 3,2, "Astrid" 1,2: daar moet de agent vragen.
+DUIDELIJK_BEKENDER = 5
 
 
 def laad_graaf():
@@ -77,32 +86,80 @@ def score(G, zoekwoorden, q):
     return round(60 * sum(per_woord) / len(per_woord))
 
 
+@cache
+def _artikellengtes():
+    """{Wikipedia-URL in kleine letters: lengte van het artikel} uit data/wiki/."""
+    lengtes = {}
+    for pad in WIKI.glob("*.json"):
+        artikel = json.loads(pad.read_text(encoding="utf-8"))
+        lengtes[unquote(artikel["url"]).lower()] = len(artikel["tekst"])
+    return lengtes
+
+
+def bekendheid(G, q):
+    """Hoe bekend is een persoon? De lengte van zijn of haar Wikipedia-artikel (0 zonder artikel)."""
+    return _artikellengtes().get(unquote(G.nodes[q].get("wiki") or "").lower(), 0)
+
+
 def zoek(G, tekst):
-    """Alle personen met een score > 0, best passend eerst. Geeft (lijst, scores) terug."""
+    """Alle personen met een score > 0, best passend eerst; bij gelijke score de bekendste eerst.
+
+    Geeft (lijst, scores) terug.
+    """
     zoekwoorden = woorden(tekst)
     scores = {q: score(G, zoekwoorden, q) for q in G}
     return sorted((q for q, s in scores.items() if s > 0),
-                  key=lambda q: (-scores[q], G.nodes[q].get("geboren") or 9999)), scores
+                  key=lambda q: (-scores[q], -bekendheid(G, q),
+                                 G.nodes[q].get("geboren") or 9999)), scores
+
+
+def kies_uit(G, gevonden, scores):
+    """Kiest uit de zoekresultaten. Geeft (gekozen id of None, lijst van even goede kandidaten).
+
+    Eén beste kandidaat: die. Meerdere even goede: de bekendste als die duidelijk bekender is
+    (DUIDELIJK_BEKENDER), anders None (dan moet er gevraagd worden wie bedoeld wordt).
+    """
+    beste = [q for q in gevonden if scores[q] == scores[gevonden[0]]] if gevonden else []
+    if len(beste) == 1:
+        return beste[0], beste
+    if len(beste) > 1 and bekendheid(G, beste[0]) >= DUIDELIJK_BEKENDER * max(bekendheid(G, beste[1]), 1):
+        return beste[0], beste
+    return None, beste
+
+
+def opmerking_keuze(G, gekozen, beste, tekst):
+    """De uitleg bij een gekozen persoon als er nog andere kandidaten waren, anders None."""
+    andere = [q for q in beste if q != gekozen]
+    if not andere:
+        return None
+    namen = ", ".join(f"{G.nodes[q]['naam']} ({G.nodes[q].get('geboren') or '?'})" for q in andere[:3])
+    return (f"'{tekst}' is opgevat als {G.nodes[gekozen]['naam']} ({G.nodes[gekozen].get('geboren') or '?'}), "
+            f"de bekendste met die naam. Er is ook: {namen}.")
 
 
 def kies_persoon(G, id_of_naam):
-    """Zet een Wikidata-ID (of een naam die op precies één persoon past) om naar een ID.
+    """Zet een Wikidata-ID of een naam om naar een ID.
 
-    Geeft (id, None) terug, of (None, foutmelding met de kandidaten). Het model hoort
-    eerst zoek_persoon te gebruiken, maar een klein model geeft soms toch een naam door.
+    Geeft (id, None, opmerking) terug, of (None, foutmelding met de kandidaten, None).
+    opmerking is niet None als er meerdere personen met die naam zijn en de bekendste
+    gekozen werd ("'Boudewijn' is opgevat als Boudewijn I van België ...").
     """
     tekst = id_of_naam.strip()
     if re.fullmatch(r"Q\d+", tekst):
         if tekst in G:
-            return tekst, None
+            return tekst, None, None
         return None, {"fout": f"Geen persoon met ID {tekst} in de stamboom. "
-                              "Gebruik zoek_persoon om de juiste ID te vinden."}
+                              "Gebruik zoek_persoon om de juiste ID te vinden."}, None
     gevonden, scores = zoek(G, tekst)
-    beste = [q for q in gevonden if scores[q] == scores[gevonden[0]]] if gevonden else []
-    if len(beste) == 1:
-        return beste[0], None
     if not gevonden:
-        return None, {"fout": f"Niemand gevonden voor '{tekst}': deze persoon zit niet in de stamboom."}
-    return None, {"fout": f"'{tekst}' is geen eenduidige persoon. Kies een van de kandidaten "
-                          "en geef de ID (bv. Q12976) door.",
-                  "kandidaten": [kort(G, q) for q in gevonden[:10]]}
+        return None, {"fout": f"Niemand gevonden voor '{tekst}': deze persoon zit niet in de stamboom."}, None
+    gekozen, beste = kies_uit(G, gevonden, scores)
+    if gekozen:
+        return gekozen, None, opmerking_keuze(G, gekozen, beste, tekst)
+    # Een kant-en-klare terugvraag: een klein taalmodel neemt die betrouwbaar over, terwijl
+    # het bij "vraag wie bedoeld wordt" zelf gegevens over de kandidaten begon te verzinnen.
+    opties = [f"{G.nodes[q]['naam']} ({G.nodes[q].get('geboren') or '?'})" for q in beste[:4]]
+    keuzes = ", ".join(opties[:-1]) + f" of {opties[-1]}"
+    return None, {"fout": f"'{tekst}' is geen eenduidige persoon.",
+                  "vraag_aan_gebruiker": f"Welke {tekst} bedoel je: {keuzes}?",
+                  "kandidaten": [kort(G, q) for q in gevonden[:10]]}, None

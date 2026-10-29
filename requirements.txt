@@ -8,3 +8,8 @@ psycopg[binary]==3.3.6
 pgvector==0.5.1
 # torch wordt in de Dockerfile apart geïnstalleerd (CPU-versie, veel kleiner)
 sentence-transformers==6.2.0
+# stap 7: de agent (Ollama + beide MCP-servers)
+langchain==1.4.7
+langgraph==1.2.18
+langchain-ollama==1.1.0
+langchain-mcp-adapters==0.3.2
