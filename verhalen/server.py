@@ -3,13 +3,18 @@
 Net zoals de stamboomserver biedt deze server tools aan, maar dan voor de verhalen:
 wat iemand deed, hoe iemand stierf, wat de Koningskwestie was ...
 
-Drie tools, van eerste keus naar vangnet:
-- zoek_in_verhalen(vraag, persoon): RAG, hybride zoeken in Postgres (stap 5).
-  Snel, werkt offline en geeft enkel de paar stukken tekst die bij de vraag passen.
-- zoek_artikel(zoekterm): zoekt live artikeltitels op Wikipedia, voor wat niet in de database zit.
-- lees_artikel(titel, sectie): leest een artikel (lokaal uit data/wiki/ als het er staat,
-  anders live), maar enkel de inleiding of één sectie: een volledig artikel past niet
-  in het geheugen (contextvenster) van een klein taalmodel.
+Twee tools:
+- zoek_in_verhalen(vraag, persoon): RAG, hybride zoeken in Postgres met reranker (stap 5).
+  Geeft enkel de paar stukken tekst die bij de vraag passen.
+- lees_artikel(titel, sectie): leest de inleiding of één sectie van een artikel, voor als
+  een stuk te weinig context geeft. Een volledig artikel past niet in het geheugen
+  (contextvenster) van een klein taalmodel.
+
+Bewust een gesloten verzameling: beide tools gebruiken enkel de artikels in data/wiki/
+(opgehaald in stap 5b), niets live van internet. Zo blijft de chatbot bij zijn onderwerp,
+komt er geen onbekende tekst in de prompt, werkt hij offline en zijn de resultaten
+reproduceerbaar. Ontbreekt er een onderwerp, voeg het dan toe aan GEBEURTENISSEN in
+wikipedia_ophalen.py en bouw de database opnieuw.
 
 Elk resultaat heeft een "bron" met de Wikipedia-URL.
 
@@ -22,12 +27,10 @@ Gebruik:
 import json
 import logging
 import os
-import re
 import sys
 from pathlib import Path
 
 import psycopg
-import requests
 from mcp.server.fastmcp import FastMCP
 
 HOOFDMAP = Path(__file__).resolve().parent.parent
@@ -36,7 +39,6 @@ sys.path.insert(0, str(HOOFDMAP / "stamboom"))
 
 import rag  # noqa: E402
 from personen import kies_persoon, kort, laad_graaf  # noqa: E402
-from wikipedia_ophalen import HEADERS, WIKI_API, bestandsnaam, haal_artikel  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("verhalen")
@@ -47,31 +49,34 @@ G, _ = laad_graaf()
 mcp = FastMCP("verhalen", host="0.0.0.0", port=8001)
 
 MAX_TEKENS = 4000          # zoveel tekst geeft lees_artikel hoogstens terug
-WIKI_URL = "https://nl.wikipedia.org/wiki/"
 
 
 # ---------- hulpfuncties (geen tools) ----------
-def url(titel):
-    return WIKI_URL + titel.replace(" ", "_")
+def gelijk(a, b):
+    return a.strip().lower() == b.strip().lower()
+
+
+def artikel_index():
+    """{titel in kleine letters: pad} voor alle artikels in data/wiki/.
+
+    Op de echte titel uit het bestand én op de bestandsnaam, want de agent geeft de titel
+    door die hij in zoek_in_verhalen zag, en die kan na een doorverwijzing verschillen.
+    """
+    index = {}
+    for pad in rag.WIKI.glob("*.json"):
+        index[pad.stem.replace("_", " ").lower()] = pad
+        index[json.loads(pad.read_text(encoding="utf-8"))["titel"].lower()] = pad
+    return index
+
+
+ARTIKELS = artikel_index()
+log.info("%d artikels in %s", len({*ARTIKELS.values()}), rag.WIKI)
 
 
 def artikel(titel):
-    """Haalt een artikel lokaal uit data/wiki/, of anders live van Wikipedia.
-
-    Geeft (artikel, herkomst) terug, of (None, None) als het niet bestaat.
-    """
-    bestand = rag.WIKI / bestandsnaam(titel)
-    if bestand.exists():
-        return json.loads(bestand.read_text(encoding="utf-8")), "lokaal (data/wiki)"
-    gevonden = haal_artikel(titel)
-    if gevonden is None:
-        return None, None
-    echte_titel, tekst = gevonden
-    return {"titel": echte_titel, "url": url(echte_titel), "tekst": tekst}, "live (Wikipedia)"
-
-
-def gelijk(a, b):
-    return a.strip().lower() == b.strip().lower()
+    """Het artikel uit data/wiki/, of None als het er niet in staat."""
+    pad = ARTIKELS.get(titel.strip().lower())
+    return json.loads(pad.read_text(encoding="utf-8")) if pad else None
 
 
 def sectienamen(alle):
@@ -133,12 +138,11 @@ def zoek_in_verhalen(vraag: str, persoon: str = "") -> dict:
         stukken = rag.zoek(vraag, persoon_id=persoon_id)
     except psycopg.OperationalError as e:
         log.error("Database niet bereikbaar: %s", e)
-        return {"fout": "De database met verhalen is niet bereikbaar. Gebruik zoek_artikel en lees_artikel."}
+        return {"fout": "De database met verhalen is niet bereikbaar. Zeg dat je het nu niet kunt opzoeken."}
     if not stukken:
         over = f" over {info['naam']}" if info else ""
         return {"vraag": vraag, "persoon": info, "stukken": [],
-                "melding": f"Niets gevonden{over} in de database. "
-                           "Probeer zoek_artikel en daarna lees_artikel."}
+                "melding": f"Niets gevonden{over} in de bronnen. Zeg eerlijk dat je het niet weet."}
     uit = {"vraag": vraag, "persoon": info,
            "stukken": [{"titel": s["titel"], "sectie": s["sectie"], "tekst": s["tekst"],
                         "bron": s["url"]} for s in stukken],
@@ -150,49 +154,22 @@ def zoek_in_verhalen(vraag: str, persoon: str = "") -> dict:
             stuk["relevantie"] = round(s["rerank_score"], 2)
         if stukken[0]["rerank_score"] < rag.RERANK_DREMPEL:
             uit["melding"] = ("Geen enkel stuk past echt goed bij de vraag: het antwoord staat "
-                              "waarschijnlijk niet in de database. Zeg dat eerlijk, of probeer "
-                              "zoek_artikel en lees_artikel.")
+                              "waarschijnlijk niet in de bronnen. Zeg eerlijk dat je het niet weet.")
     return uit
 
 
 @mcp.tool()
-def zoek_artikel(zoekterm: str) -> dict:
-    """Zoekt artikeltitels op de Nederlandstalige Wikipedia (live, internet nodig).
-
-    Gebruik dit enkel als zoek_in_verhalen niets bruikbaars vindt, bv. voor een onderwerp
-    buiten de familie. Lees daarna het gevonden artikel met lees_artikel.
-    """
-    try:
-        r = requests.get(WIKI_API, headers=HEADERS, timeout=15, params={
-            "action": "query", "list": "search", "srsearch": zoekterm, "srlimit": 5,
-            "srprop": "snippet", "format": "json", "formatversion": 2})
-        r.raise_for_status()
-    except requests.RequestException as e:
-        log.error("Wikipedia niet bereikbaar: %s", e)
-        return {"fout": "Wikipedia is niet bereikbaar (geen internet?)."}
-    lokaal = {p.stem for p in rag.WIKI.glob("*.json")}
-    resultaten = [{"titel": h["title"],
-                   # het fragment bevat HTML-opmaak rond de zoekwoorden: die weghalen
-                   "fragment": re.sub(r"<[^>]+>", "", h.get("snippet", "")),
-                   "in_database": bestandsnaam(h["title"])[:-5] in lokaal,
-                   "bron": url(h["title"])}
-                  for h in r.json()["query"]["search"]]
-    if not resultaten:
-        return {"artikels": [], "melding": f"Geen artikels gevonden voor '{zoekterm}'."}
-    return {"artikels": resultaten, "bron": [a["bron"] for a in resultaten]}
-
-
-@mcp.tool()
 def lees_artikel(titel: str, sectie: str = "") -> dict:
-    """Leest een Wikipedia-artikel: zonder sectie de inleiding plus de lijst met secties,
-    met sectie (bv. "Koningskwestie") enkel die sectie.
+    """Leest meer uit een artikel dat zoek_in_verhalen vond, als een stuk te weinig context geeft.
 
-    Gebruik eerst zoek_artikel om de juiste titel te vinden. Lees liever één sectie dan
-    het hele artikel: lange teksten worden ingekort.
+    titel: de titel zoals in het resultaat van zoek_in_verhalen (bv. "Leopold III van België").
+    sectie (optioneel): bv. "Koningskwestie" of "Troonsafstand". Zonder sectie krijg je de
+    inleiding plus de lijst met secties. Lees liever één sectie: lange teksten worden ingekort.
     """
-    gevonden, herkomst = artikel(titel)
+    gevonden = artikel(titel)
     if gevonden is None:
-        return {"fout": f"Geen artikel '{titel}' gevonden. Zoek de juiste titel met zoek_artikel."}
+        return {"fout": f"Geen artikel '{titel}' in de bronnen. Gebruik zoek_in_verhalen; "
+                        "lees_artikel werkt enkel met titels uit die resultaten."}
     alle = rag.secties(gevonden["tekst"])
     namen = sectienamen(alle)
 
@@ -209,8 +186,7 @@ def lees_artikel(titel: str, sectie: str = "") -> dict:
     ingekort = len(tekst) > MAX_TEKENS
     uit = {"titel": gevonden["titel"], "sectie": gekozen_naam,
            "tekst": tekst[:MAX_TEKENS] + (" [...]" if ingekort else ""),
-           "ingekort": ingekort, "secties": namen, "herkomst": herkomst,
-           "bron": gevonden["url"]}
+           "ingekort": ingekort, "secties": namen, "bron": gevonden["url"]}
     if ingekort:
         sub = [n.split(" > ")[-1] for n, _ in gekozen if n != gekozen_naam]
         uit["melding"] = ("De tekst is ingekort. Vraag een kleinere sectie op"

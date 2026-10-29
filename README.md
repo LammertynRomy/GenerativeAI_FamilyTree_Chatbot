@@ -24,8 +24,10 @@ de ID kopiëren en gebruiken in `ouders`, `kinderen`, `partner` of `broers_zusse
 
 De Inspector toont beide servers (uit `inspector/servers.json`): zet met de schakelaar
 de server aan die je wilt testen, `stamboom` of `verhalen`.
-`zoek_in_verhalen` zoekt in de database (optioneel enkel over één persoon), `zoek_artikel`
-zoekt live titels op Wikipedia en `lees_artikel` geeft de inleiding of één sectie van een artikel.
+`zoek_in_verhalen` zoekt in de database (optioneel enkel over één persoon) en `lees_artikel`
+geeft de inleiding of één sectie van een gevonden artikel. Beide gebruiken enkel de artikels in
+`data/wiki/`, niets live: ontbreekt een onderwerp, voeg het dan toe aan `GEBEURTENISSEN` in
+`verhalen/wikipedia_ophalen.py` en draai stap 5b en 5c opnieuw.
 De database moet daarvoor gevuld zijn (zie stap 5 hieronder).
 
 ## Handige commando's

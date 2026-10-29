@@ -5,16 +5,16 @@ via zijn pad onder de naam verhalen_server, anders zou "import server" de verkee
 
 - lees_artikel en de naamcontrole werken met de lokale bestanden in data/wiki/.
 - zoek_in_verhalen heeft de gevulde database nodig (stap 5), anders worden die tests overgeslagen.
-- zoek_artikel heeft internet nodig, anders wordt die test overgeslagen.
 
 Draaien:  docker compose run --rm verhalen pytest tests/test_verhalen_server.py -v
 """
 import importlib.util
 from pathlib import Path
 
+import asyncio
+
 import psycopg
 import pytest
-import requests
 
 PAD = Path(__file__).resolve().parent.parent / "verhalen" / "server.py"
 spec = importlib.util.spec_from_file_location("verhalen_server", PAD)
@@ -40,7 +40,6 @@ met_database = pytest.mark.skipif(not database_gevuld(),
 def test_lees_artikel_inleiding_en_secties():
     uit = verhalen.lees_artikel("Leopold III van België")
     assert uit["sectie"] == "Inleiding"
-    assert uit["herkomst"].startswith("lokaal")
     assert "Koningskwestie" in uit["secties"]
     assert uit["bron"].startswith("https://nl.wikipedia.org/wiki/")
 
@@ -104,13 +103,16 @@ def test_zoek_in_verhalen_over_een_persoon():
     assert {s["titel"] for s in uit["stukken"]} == {"Astrid van Zweden"}
 
 
-# ---------- zoek_artikel (internet) ----------
-def test_zoek_artikel():
-    try:
-        requests.head("https://nl.wikipedia.org", timeout=5)
-    except requests.RequestException:
-        pytest.skip("geen internet")
-    uit = verhalen.zoek_artikel("Verdrag van Versailles")
-    assert uit["artikels"]
-    assert uit["artikels"][0]["bron"].startswith("https://nl.wikipedia.org/wiki/")
-    assert "<" not in uit["artikels"][0]["fragment"]
+# ---------- gesloten verzameling ----------
+def test_enkel_twee_tools():
+    tools = asyncio.run(verhalen.mcp.list_tools())
+    assert sorted(t.name for t in tools) == ["lees_artikel", "zoek_in_verhalen"]
+
+
+def test_lees_artikel_titel_zonder_hoofdletters():
+    assert verhalen.lees_artikel("leopold iii van belgië")["titel"] == "Leopold III van België"
+
+
+def test_lees_artikel_buiten_de_bronnen():
+    # bestaat op Wikipedia, maar zit niet in data/wiki/: wordt niet live opgehaald
+    assert "fout" in verhalen.lees_artikel("Ronde van Frankrijk 1969")
