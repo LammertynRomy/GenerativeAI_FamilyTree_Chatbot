@@ -184,7 +184,9 @@ WOORDEN_OF = False
 ZOEK_SQL = """
 WITH betekenis AS (   -- de stukken die qua betekenis het dichtst bij de vraag liggen
     SELECT id, row_number() OVER (ORDER BY embedding <=> %(vector)s) AS rang
-    FROM stukken ORDER BY embedding <=> %(vector)s LIMIT %(kandidaten)s
+    FROM stukken
+    WHERE %(persoon)s::text IS NULL OR persoon_id = %(persoon)s   -- optioneel: enkel over één persoon
+    ORDER BY embedding <=> %(vector)s LIMIT %(kandidaten)s
 ),
 vraag AS (
     SELECT CASE WHEN %(of)s
@@ -194,7 +196,8 @@ vraag AS (
 woorden AS (          -- de stukken met de meeste woorden uit de vraag (Nederlandse woordstammen)
     SELECT id, row_number() OVER (ORDER BY ts_rank_cd(zoektekst, q) DESC, id) AS rang
     FROM stukken, vraag
-    WHERE zoektekst @@ q ORDER BY ts_rank_cd(zoektekst, q) DESC, id LIMIT %(kandidaten)s
+    WHERE zoektekst @@ q AND (%(persoon)s::text IS NULL OR persoon_id = %(persoon)s)
+    ORDER BY ts_rank_cd(zoektekst, q) DESC, id LIMIT %(kandidaten)s
 )
 -- Reciprocal Rank Fusion: hoog in één van beide lijsten telt, hoog in allebei telt het meest
 SELECT s.id, s.titel, s.sectie, s.url, s.persoon_id, s.tekst, b.rang, w.rang,
@@ -205,14 +208,21 @@ ORDER BY score DESC, id LIMIT %(top)s
 """
 
 
-def zoek(vraag, top=TOP, conn=None, of=WOORDEN_OF):
-    """De `top` beste stukken voor een vraag, met hun plaats in beide zoeklijsten."""
+def zoek(vraag, top=TOP, conn=None, of=WOORDEN_OF, persoon_id=None):
+    """De `top` beste stukken voor een vraag, met hun plaats in beide zoeklijsten.
+
+    Met persoon_id enkel in de stukken over die persoon (zijn of haar eigen artikel).
+    """
     eigen = conn is None
     conn = conn or verbind()
     try:
+        # De HNSW-index zoekt eerst de dichtste buren en filtert pas daarna. Met een filter
+        # op één persoon blijft er dan soms niets over. Een iteratieve scan (pgvector 0.8)
+        # zoekt verder tot er genoeg stukken door de filter komen.
+        conn.execute("SET hnsw.iterative_scan = relaxed_order")
         rijen = conn.execute(ZOEK_SQL, {"vector": embed([vraag], "query")[0], "vraag": vraag,
                                         "of": of, "kandidaten": KANDIDATEN, "k": RRF_K,
-                                        "top": top}).fetchall()
+                                        "top": top, "persoon": persoon_id}).fetchall()
     finally:
         if eigen:
             conn.close()
