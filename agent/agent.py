@@ -21,6 +21,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 
 from langchain.agents import create_agent
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
@@ -152,22 +153,113 @@ def samenvatting(berichten):
     return list(aanroepen.values()), bronnen, personen
 
 
+# ---------- namencontrole (guardrail) ----------
+# Een klein model verzint namen en jaartallen als geen tool precies bij de vraag past
+# (bv. twee kinderen die niet bestaan). Deze controle hangt niet af van de soort vraag:
+# elke naam en elk jaartal in het antwoord moet in de vraag of in een toolresultaat staan.
+# Echte namen in een verkeerde rol (bv. de moeder als "eerste partner") vangt ze niet op.
+
+# Woorden met een hoofdletter die geen naam zijn (meestal aan het begin van een zin).
+GEEN_NAAM = set("""de het een en of maar ook niet geen wel ja nee dus zo als toen na voor
+in op met van uit over bij tot door sinds tijdens volgens omdat want waar wanneer hoe waarom wat
+wie welke welk hij zij ze hem haar hun zijn ik je jij u we wij mijn onze er dit dat deze die daar
+hier helaas sorry bedankt verder bovendien daarnaast later samen eerst daarna opmerking bron
+let kies alle beide koning koningin prins prinses keizer keizerin graaf gravin hertog hertogin""".split())
+# Woorden die de agent mag gebruiken zonder dat ze in een toolresultaat staan (bv. in "Ik
+# beantwoord enkel vragen over de Belgische koninklijke familie"). "België" staat hier bewust
+# niet bij: na een tool staat het al in de namen, en zonder tool antwoordde het model eens
+# "Fabiola kwam uit België".
+ALTIJD_GOED = {"belgische", "belgisch", "koninklijke", "nederlands", "wikidata", "wikipedia",
+               "stamboom"}
+ROMEINS = re.compile(r"^[ivxl]+$")
+
+
+def normaal(tekst):
+    """Kleine letters zonder accenten (Adelaïde -> adelaide)."""
+    tekst = unicodedata.normalize("NFKD", tekst.lower())
+    return "".join(c for c in tekst if not unicodedata.combining(c))
+
+
+def bekende_tekst(vragen, berichten):
+    """Alle woorden en jaartallen die de agent mag noemen: uit de vragen en de toolresultaten."""
+    stukken = list(vragen)
+    for m in berichten:
+        if isinstance(m, ToolMessage):
+            stukken.append(json.dumps(als_json(m.content), ensure_ascii=False))
+    tekst = normaal(" ".join(stukken))
+    return set(re.findall(r"[a-z]+", tekst)), set(re.findall(r"\b1\d{3}\b|\b20\d{2}\b", tekst))
+
+
+def namen_in(antwoord):
+    """De woorden met een hoofdletter die een naam kunnen zijn.
+
+    Aan het begin van een zin heeft elk woord een hoofdletter ("Kies", "Daarom"); daar telt
+    een woord enkel als het volgende woord (eventueel na "van", "de" ...) ook een hoofdletter
+    heeft ("Isabella van Spanje", "Leopold II"). Midden in een zin is elk woord met een
+    hoofdletter een naam.
+    """
+    for m in re.finditer(r"[A-ZÀ-Ý][\wÀ-ÿ'’-]*", antwoord):
+        if m.start() and (antwoord[m.start() - 1].isalnum() or antwoord[m.start() - 1] in "-'’"):
+            continue                                   # midden in een woord
+        voor = antwoord[:m.start()].rstrip(" \t*-\"'“„(#>")
+        zinsbegin = not voor or voor[-1] in ".!?\n"   # na ":" volgt meestal een opsomming
+        volgende = re.match(r"\s+(?:(?:van|von|de|der|den)\s+)?(\S)", antwoord[m.end():])
+        if not zinsbegin or (volgende and volgende.group(1).isupper()):
+            yield m.group()
+
+
+def onbekend_in(antwoord, woorden, jaren):
+    """De namen en jaartallen uit het antwoord die nergens in de vraag of de tools staan."""
+    onbekend = []
+    for naam in namen_in(antwoord):
+        delen = [d for d in re.findall(r"[a-z]+", normaal(naam))
+                 if len(d) > 1 and not ROMEINS.match(d) and d not in GEEN_NAAM | ALTIJD_GOED]
+        if any(d not in woorden for d in delen) and naam not in onbekend:
+            onbekend.append(naam)
+    onbekend += [j for j in dict.fromkeys(re.findall(r"\b1\d{3}\b|\b20\d{2}\b", antwoord)) if j not in jaren]
+    return onbekend
+
+
+CORRECTIE = """Je antwoord noemt {namen}, maar dat staat niet in de toolresultaten.{geen_tools} Antwoord opnieuw op de vraag "{vraag}".
+Gebruik ALLEEN informatie uit de tools; roep zo nodig eerst de juiste tool aan. Staat het antwoord niet in de toolresultaten, zeg dan eerlijk dat je het niet weet."""
+GEEN_TOOLS = (" Je hebt geen enkele tool gebruikt: roep eerst een stamboomtool aan (familie) of "
+              "zoek_in_verhalen (iemands leven, gebeurtenissen).")
+WEET_HET_NIET = ("Ik vind hierover geen betrouwbaar antwoord in de stamboom of de verhalen. "
+                 "Probeer de vraag anders te stellen.")
+
+
 # ---------- een vraag stellen ----------
 async def vraag(agent, tekst, geschiedenis=None):
     """Stelt een vraag aan de agent. geschiedenis: het gesprek tot nu toe (of None).
 
     De agent zelf krijgt enkel de (herschreven) vraag, zonder geschiedenis: zie herschrijf().
+    Daarna de namencontrole: noemt het antwoord namen of jaartallen die niet uit de vraag of
+    de tools komen, dan krijgt het model één nieuwe kans met die feedback. Lukt dat ook niet,
+    dan zegt de agent eerlijk dat hij het niet weet.
     Geeft een dict terug met het antwoord, de herschreven vraag, de gebruikte tools, de
-    bronnen, de personen om te laten oplichten, de duur en het gesprek voor de volgende beurt.
+    bronnen, de personen om te laten oplichten, de controle, de duur en het gesprek voor de
+    volgende beurt.
     """
     vorige = list(geschiedenis or [])
     start = time.time()
     zelfstandig = await herschrijf(tekst, vorige)
     uit = await agent.ainvoke({"messages": [HumanMessage(zelfstandig)]})
+    controle = {"eerst_onbekend": onbekend_in(uit["messages"][-1].content,
+                                              *bekende_tekst([tekst, zelfstandig], uit["messages"])),
+                "opnieuw": False, "onbekend": []}
+    if controle["eerst_onbekend"]:
+        controle["opnieuw"] = True
+        zonder_tools = not any(isinstance(m, ToolMessage) for m in uit["messages"])
+        correctie = CORRECTIE.format(namen=", ".join(controle["eerst_onbekend"]), vraag=zelfstandig,
+                                     geen_tools=GEEN_TOOLS if zonder_tools else "")
+        uit = await agent.ainvoke({"messages": uit["messages"] + [HumanMessage(correctie)]})
+        # de correctie zelf telt niet als bekende tekst: daar staan de verzonnen namen in
+        controle["onbekend"] = onbekend_in(uit["messages"][-1].content,
+                                           *bekende_tekst([tekst, zelfstandig], uit["messages"]))
     tools, bronnen, personen = samenvatting(uit["messages"])
-    antwoord = uit["messages"][-1].content
+    antwoord = WEET_HET_NIET if controle["onbekend"] else uit["messages"][-1].content
     return {"antwoord": antwoord, "herschreven": zelfstandig if zelfstandig != tekst else None,
-            "tools": tools, "bronnen": bronnen, "personen": personen,
+            "tools": tools, "bronnen": bronnen, "personen": personen, "controle": controle,
             "seconden": round(time.time() - start, 1),
             "berichten": (vorige + [HumanMessage(tekst), AIMessage(antwoord)])[-2 * GEHEUGEN_BEURTEN:]}
 
@@ -184,6 +276,11 @@ def toon(resultaat):
           f"{', '.join(t['tool'] for t in resultaat['tools']) or 'geen'})")
     for b in resultaat["bronnen"]:
         print(f"  bron: {b}")
+    c = resultaat["controle"]
+    if c["opnieuw"]:
+        print(f"  namencontrole: eerst niet in de tools: {', '.join(c['eerst_onbekend'])}; "
+              + (f"ook na een nieuwe poging niet ({', '.join(c['onbekend'])}): geweigerd"
+                 if c["onbekend"] else "verbeterd na een nieuwe poging"))
 
 
 async def main():

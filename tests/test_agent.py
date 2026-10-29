@@ -66,3 +66,41 @@ def test_tekstblokken_als_inhoud():
     # langchain-mcp-adapters kan de inhoud als lijst met tekstblokken teruggeven
     assert agent.als_json([{"type": "text", "text": '{"a": 1}'}]) == {"a": 1}
     assert agent.als_json("geen json") == "geen json"
+
+
+# ---------- namencontrole ----------
+def gekend(vraag, resultaat):
+    return agent.bekende_tekst([vraag], [ToolMessage(json.dumps(resultaat), tool_call_id="1")])
+
+
+def test_verzonnen_kinderen_worden_gevonden():
+    # het echte geval: vind_relatie zei enkel dat ze getrouwd waren, het model verzon de kinderen
+    vraag = "had leopold I kinderen met Louise Marie"
+    resultaat = {"relatie": {"zin": "Louise Marie van Orléans is de echtgenote van Leopold I van België."}}
+    antwoord = ("Ja, Leopold I van België en Louise Marie van Orléans hadden twee kinderen: "
+                "Marie-Adelaïde (1834) en Isabella.")
+    assert agent.onbekend_in(antwoord, *gekend(vraag, resultaat)) == ["Marie-Adelaïde", "Isabella", "1834"]
+
+
+def test_juist_antwoord_is_in_orde():
+    vraag = "Wie is de vader van koning Boudewijn?"
+    resultaat = {"samenvatting": "Boudewijn I van België heeft 2 ouders: Leopold III van België "
+                                 "(vader, geboren 1901, overleden 1983) en Astrid van Zweden (moeder)."}
+    antwoord = "De vader van Boudewijn I van België is Leopold III van België (geboren 1901)."
+    assert agent.onbekend_in(antwoord, *gekend(vraag, resultaat)) == []
+
+
+def test_accenten_en_weigering():
+    # accenten mogen verschillen; een vriendelijke weigering bevat geen verzonnen namen
+    woorden, jaren = gekend("Wie is Fabiola?", {"naam": "Fabiola de Mora y Aragon"})
+    assert agent.onbekend_in("Fabiola de Mora y Aragón.", woorden, jaren) == []
+    assert agent.onbekend_in("Daar kan ik niet bij helpen. Ik beantwoord enkel vragen over de "
+                             "Belgische koninklijke familie.", woorden, jaren) == []
+
+
+def test_woord_aan_zinsbegin_is_geen_naam():
+    # "Kies" en "Daarom" zijn geen namen; "Isabella van Spanje" aan het zinsbegin wel
+    woorden, jaren = gekend("Wie zijn de ouders van Astrid?", {"vraag_aan_gebruiker": "Welke Astrid bedoel je?"})
+    assert agent.onbekend_in("Welke Astrid bedoel je? Kies een van de twee. Daarom vraag ik het.",
+                             woorden, jaren) == []
+    assert agent.onbekend_in("Isabella van Spanje is haar moeder.", woorden, jaren) == ["Isabella", "Spanje"]

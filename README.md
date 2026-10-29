@@ -85,6 +85,15 @@ Modelkeuze (17 testvragen, zelfde prompt en tools):
 - `granite4:3b`: roept de tools netjes aan, maar verzint er feiten bij.
 - `qwen3:8b`: alle toolaanroepen correct, geen verzonnen feiten. Standaard.
 
+### Namencontrole
+Na elk antwoord kijkt de agent na of elke naam en elk jaartal in het antwoord ook in de vraag
+of in een toolresultaat staat. Zo niet, dan krijgt het model één nieuwe poging met die
+feedback; lukt dat ook niet, dan zegt de agent dat hij het niet weet. Dit vangt verzonnen
+personen en jaartallen op, ook bij vraagsoorten waar we niet aan dachten (bv. de verzonnen
+kinderen bij "had Leopold I kinderen met Louise Marie"). Niet opgevangen: een echte naam in
+een verkeerde rol. Gemeten op de vragen uit `tests/vragen.csv` (64, zonder de vervolgvraag): 2 keer een
+nieuwe poging, geen terecht antwoord geweigerd.
+
 ## Mappen
 
 - `data/`: personen.json (stap 1), stamboom.json (de graaf, stap 2), correcties.json, wiki/ (stap 5)
