@@ -49,11 +49,19 @@ docker compose run --rm stamboom python stamboom/naar_postgres.py      # 5a: sta
 docker compose run --rm stamboom python verhalen/wikipedia_ophalen.py  # 5b: artikels -> data/wiki/ (één keer)
 docker compose run --rm stamboom python verhalen/rag.py                # 5c: opknippen + embeddings -> stukken
 docker compose run --rm stamboom python verhalen/rag.py "Waarom deed Leopold III troonsafstand?"
-docker compose run --rm stamboom python verhalen/rag.py --test         # 10 testvragen (tests/rag_vragen.csv)
+docker compose run --rm stamboom python verhalen/rag.py --test         # 20 testvragen (tests/rag_vragen.csv), met en zonder reranker
 
 STAMBOOM_BRON=db docker compose up -d     # stamboomserver laadt de graaf uit Postgres i.p.v. JSON
+RERANKER=uit docker compose up -d         # zoeken zonder reranker (sneller, minder geheugen)
 docker compose down -v                    # alles stoppen én de database wissen
 ```
+
+### Reranker
+
+Na het hybride zoeken herrangschikt een cross-encoder (`BAAI/bge-reranker-v2-m3`) de kandidaten:
+hij leest vraag en stuk samen en geeft een score van 0 tot 1. Eerst 10 kandidaten (~3,5 s);
+is het beste stuk onzeker (score < 0,5), dan telkens 10 extra, tot 30. Op de 20 testvragen:
+18/20 zonder reranker, 20/20 met. De eerste start downloadt het model (~2 GB, in `.cache/`).
 
 ## Mappen
 

@@ -50,3 +50,47 @@ def test_lange_alinea_op_zinsgrenzen():
     alinea = " ".join(f"Zin {i} eindigt hier." for i in range(150))
     for stuk in knip(alinea):
         assert stuk.endswith("hier.")
+
+
+# ---------- adaptieve reranker (met een nep-reranker, zonder model) ----------
+import rag  # noqa: E402
+
+
+class NepReranker:
+    """Geeft elk stuk de score uit zijn tekst ("0.9" -> 0.9) en telt hoeveel stukken gescoord werden."""
+    def __init__(self):
+        self.gescoord = 0
+
+    def predict(self, paren, batch_size=None):
+        self.gescoord += len(paren)
+        return [float(p[1].split("\n")[1]) for p in paren]
+
+
+def stukken(scores):
+    return [{"titel": "T", "sectie": "S", "tekst": str(s)} for s in scores]
+
+
+def test_makkelijke_vraag_scoort_enkel_eerste_ronde(monkeypatch):
+    nep = NepReranker()
+    monkeypatch.setattr(rag, "reranker", lambda: nep)
+    uit = rag.herrangschik("vraag", stukken([0.2, 0.95] + [0.1] * 28))
+    assert nep.gescoord == rag.RERANK_KANDIDATEN
+    assert uit[0]["rerank_score"] == 0.95 and uit[0]["rang_rrf"] == 2
+
+
+def test_moeilijke_vraag_zoekt_verder(monkeypatch):
+    nep = NepReranker()
+    monkeypatch.setattr(rag, "reranker", lambda: nep)
+    scores = [0.1] * 30
+    scores[12] = 0.9                       # het goede stuk staat op plaats 13 na RRF
+    uit = rag.herrangschik("vraag", stukken(scores))
+    assert nep.gescoord == 2 * rag.RERANK_KANDIDATEN
+    assert uit[0]["rang_rrf"] == 13
+
+
+def test_niets_goed_stopt_bij_maximum(monkeypatch):
+    nep = NepReranker()
+    monkeypatch.setattr(rag, "reranker", lambda: nep)
+    uit = rag.herrangschik("vraag", stukken([0.1] * 40))
+    assert nep.gescoord == rag.RERANK_MAX
+    assert uit[0]["rerank_score"] < rag.RERANK_DREMPEL

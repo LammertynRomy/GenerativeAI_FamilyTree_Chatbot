@@ -120,7 +120,8 @@ def zoek_in_verhalen(vraag: str, persoon: str = "") -> dict:
 
     persoon (optioneel): een naam of ID (bv. "Astrid van Zweden" of "Q230238") om enkel
     in het artikel over die persoon te zoeken. Laat leeg bij gebeurtenissen of bij twijfel.
-    Geeft de best passende stukken tekst terug, elk met de Wikipedia-URL als bron.
+    Geeft de best passende stukken tekst terug, elk met de Wikipedia-URL als bron en een
+    "relevantie" van 0 tot 1. Staat er een "melding", dan past geen enkel stuk goed.
     """
     persoon_id, info = None, None
     if persoon.strip():
@@ -138,10 +139,20 @@ def zoek_in_verhalen(vraag: str, persoon: str = "") -> dict:
         return {"vraag": vraag, "persoon": info, "stukken": [],
                 "melding": f"Niets gevonden{over} in de database. "
                            "Probeer zoek_artikel en daarna lees_artikel."}
-    return {"vraag": vraag, "persoon": info,
-            "stukken": [{"titel": s["titel"], "sectie": s["sectie"], "tekst": s["tekst"],
-                         "bron": s["url"]} for s in stukken],
-            "bron": list(dict.fromkeys(s["url"] for s in stukken))}
+    uit = {"vraag": vraag, "persoon": info,
+           "stukken": [{"titel": s["titel"], "sectie": s["sectie"], "tekst": s["tekst"],
+                        "bron": s["url"]} for s in stukken],
+           "bron": list(dict.fromkeys(s["url"] for s in stukken))}
+    # De reranker zegt hoe goed het beste stuk bij de vraag past (0 tot 1). Is dat zelfs
+    # na het uitbreiden laag, dan staat het antwoord er waarschijnlijk niet in.
+    if "rerank_score" in stukken[0]:
+        for stuk, s in zip(uit["stukken"], stukken):
+            stuk["relevantie"] = round(s["rerank_score"], 2)
+        if stukken[0]["rerank_score"] < rag.RERANK_DREMPEL:
+            uit["melding"] = ("Geen enkel stuk past echt goed bij de vraag: het antwoord staat "
+                              "waarschijnlijk niet in de database. Zeg dat eerlijk, of probeer "
+                              "zoek_artikel en lees_artikel.")
+    return uit
 
 
 @mcp.tool()
@@ -208,8 +219,13 @@ def lees_artikel(titel: str, sectie: str = "") -> dict:
 
 
 if __name__ == "__main__":
-    # Het embeddingmodel meteen laden, anders duurt de eerste zoekvraag lang.
+    # De modellen meteen laden, anders duurt de eerste zoekvraag lang.
     log.info("Embeddingmodel %s laden ...", rag.MODEL)
     rag.model()
+    if rag.RERANK_AAN:
+        log.info("Reranker %s laden (de eerste keer ~2 GB downloaden) ...", rag.RERANKER)
+        rag.reranker()
+    else:
+        log.info("Reranker staat uit (RERANKER=uit)")
     log.info("Klaar")
     mcp.run(transport=os.getenv("MCP_TRANSPORT", "streamable-http"))

@@ -11,6 +11,9 @@ Zoeken (met een vraag): hybride, in één SQL-query (zie ZOEK_SQL):
     - op woorden:   de 20 stukken met de meeste woorden uit de vraag (Nederlandse woordstammen);
     - Reciprocal Rank Fusion (RRF) voegt beide lijsten samen: hoog in één lijst telt,
       hoog in allebei telt het meest.
+Daarna herrangschikken (reranker): de beste RERANK_KANDIDATEN stukken van RRF gaan naar een
+cross-encoder, die vraag en stuk SAMEN leest en per paar een score geeft. Dat is nauwkeuriger
+dan embeddings vergelijken, maar te traag voor alle stukken: daarom pas na het hybride zoeken.
 
 Gebruik:
     docker compose run --rm stamboom python verhalen/rag.py                 # opbouwen
@@ -40,6 +43,19 @@ STUK_TEKENS = 800         # streefgrootte van een stuk
 KANDIDATEN = 20           # zoveel stukken per zoekmethode gaan naar de samenvoeging
 RRF_K = 60                # gebruikelijke constante voor Reciprocal Rank Fusion
 TOP = 4                   # zoveel stukken geeft zoek() terug
+
+# Reranker: meertalige cross-encoder. Uitzetten met RERANKER=uit (bv. in compose.yml).
+# Gemeten op tests/rag_vragen.csv (20 vragen): zonder reranker 18/20 in de top 4, met 20/20.
+RERANKER = os.getenv("RERANKER", "BAAI/bge-reranker-v2-m3")
+RERANK_AAN = RERANKER.lower() not in ("", "uit", "0", "false")
+# Adaptief: eerst RERANK_KANDIDATEN stukken (~3,5 s op CPU). Is het beste stuk dan nog
+# onzeker (score < RERANK_DREMPEL), dan telkens RERANK_KANDIDATEN extra, tot RERANK_MAX.
+# Zo kost een makkelijke vraag weinig tijd, en wordt een moeilijke toch gevonden.
+# Gemeten (40 vragen, ook in kleine letters): bij de enige mislukte vraag was de beste
+# score 0,07; bij de geslaagde vragen telkens 0,80 of hoger. 0,5 ligt daar veilig tussen.
+RERANK_KANDIDATEN = 10
+RERANK_MAX = 30
+RERANK_DREMPEL = 0.5
 
 # Secties zonder lopende tekst (lijsten met bronnen, links ...): niet opnemen.
 OVERSLAAN = {"referenties", "bronnen", "noten", "externe links", "externe link", "zie ook",
@@ -137,6 +153,35 @@ def passage(stuk):
     return f"{stuk['titel']} - {stuk['sectie']}\n{stuk['tekst']}"
 
 
+# ---------- reranker ----------
+@cache
+def reranker():
+    from sentence_transformers import CrossEncoder
+    # max_length 512 tokens: ruim genoeg voor een vraag plus een stuk van ~800 tekens
+    return CrossEncoder(RERANKER, max_length=512)
+
+
+def herrangschik(vraag, stukken):
+    """Geeft de stukken een rerank_score (0 tot 1) en sorteert erop, adaptief.
+
+    De stukken komen binnen in de volgorde van het hybride zoeken (RRF). Eerst worden de
+    eerste RERANK_KANDIDATEN gescoord; is het beste stuk onzeker, dan de volgende
+    RERANK_KANDIDATEN erbij, tot RERANK_MAX. Enkel de gescoorde stukken komen terug.
+    """
+    for rang, s in enumerate(stukken, 1):
+        s["rang_rrf"] = rang
+    gescoord = 0
+    while gescoord < min(len(stukken), RERANK_MAX):
+        nieuw = stukken[gescoord:gescoord + RERANK_KANDIDATEN]
+        scores = reranker().predict([(vraag, passage(s)) for s in nieuw], batch_size=len(nieuw))
+        for s, score in zip(nieuw, scores):
+            s["rerank_score"] = float(score)
+        gescoord += len(nieuw)
+        if max(s["rerank_score"] for s in stukken[:gescoord]) >= RERANK_DREMPEL:
+            break
+    return sorted(stukken[:gescoord], key=lambda s: -s["rerank_score"])
+
+
 # ---------- database ----------
 def verbind():
     conn = psycopg.connect(DATABASE_URL)
@@ -177,8 +222,8 @@ def bouw():
 # Woordenzoektocht: plainto_tsquery maakt van de vraag "woord1 & woord2 & ...": een stuk
 # moet dan ALLE woorden (stammen, zonder stopwoorden) bevatten. Met WOORDEN_OF = True
 # wordt dat "woord1 | woord2 | ...": elk stuk met minstens één woord telt mee.
-# Gemeten met --test: EN 9/10 (meestal op #1), OF 8/10. EN vindt minder stukken, maar
-# wel de juiste, en RRF duwt die dan naar boven. Daarom staat EN standaard.
+# Gemeten met --test (20 vragen, zonder reranker): EN 18/20, OF 15/20. EN vindt minder
+# stukken, maar wel de juiste, en RRF duwt die dan naar boven. Daarom staat EN standaard.
 WOORDEN_OF = False
 
 ZOEK_SQL = """
@@ -208,11 +253,14 @@ ORDER BY score DESC, id LIMIT %(top)s
 """
 
 
-def zoek(vraag, top=TOP, conn=None, of=WOORDEN_OF, persoon_id=None):
+def zoek(vraag, top=TOP, conn=None, of=WOORDEN_OF, persoon_id=None, rerank=RERANK_AAN):
     """De `top` beste stukken voor een vraag, met hun plaats in beide zoeklijsten.
 
     Met persoon_id enkel in de stukken over die persoon (zijn of haar eigen artikel).
+    Met rerank haalt het hybride zoeken RERANK_MAX kandidaten op (snel), en kiest de
+    reranker daaruit de `top` beste (zie herrangschik: meestal zijn 10 al genoeg).
     """
+    aantal = max(top, RERANK_MAX) if rerank else top
     eigen = conn is None
     conn = conn or verbind()
     try:
@@ -222,21 +270,29 @@ def zoek(vraag, top=TOP, conn=None, of=WOORDEN_OF, persoon_id=None):
         conn.execute("SET hnsw.iterative_scan = relaxed_order")
         rijen = conn.execute(ZOEK_SQL, {"vector": embed([vraag], "query")[0], "vraag": vraag,
                                         "of": of, "kandidaten": KANDIDATEN, "k": RRF_K,
-                                        "top": top, "persoon": persoon_id}).fetchall()
+                                        "top": aantal, "persoon": persoon_id}).fetchall()
     finally:
         if eigen:
             conn.close()
     sleutels = ("id", "titel", "sectie", "url", "persoon_id", "tekst",
                 "rang_betekenis", "rang_woorden", "score")
-    return [dict(zip(sleutels, r)) for r in rijen]
+    stukken = [dict(zip(sleutels, r)) for r in rijen]
+    if rerank:
+        stukken = herrangschik(vraag, stukken)
+    return stukken[:top]
 
 
 def toon(vraag):
-    print(f"\nVraag: {vraag}\n")
-    for i, s in enumerate(zoek(vraag), 1):
+    print(f"\nVraag: {vraag}   (reranker: {RERANKER if RERANK_AAN else 'uit'})\n")
+    stukken = zoek(vraag)
+    if stukken and "rerank_score" in stukken[0]:
+        print(f"Beste rerankerscore {stukken[0]['rerank_score']:.3f} (drempel {RERANK_DREMPEL})\n")
+    for i, s in enumerate(stukken, 1):
         betekenis = s["rang_betekenis"] or "-"
         woorden = s["rang_woorden"] or "-"
-        print(f"{i}. {s['titel']} > {s['sectie']}   (score {s['score']:.4f}; "
+        rerank = (f"reranker {s['rerank_score']:.3f}, plaats na RRF: {s['rang_rrf']}; "
+                  if "rerank_score" in s else "")
+        print(f"{i}. {s['titel']} > {s['sectie']}   ({rerank}RRF {s['score']:.4f}; "
               f"plaats op betekenis: {betekenis}, op woorden: {woorden})")
         print("   " + s["tekst"][:300].replace("\n", " ") + ("..." if len(s["tekst"]) > 300 else ""))
         print()
@@ -252,12 +308,16 @@ def is_juist(stuk, verwacht):
 def test():
     with TESTVRAGEN.open(encoding="utf-8") as f:
         vragen = list(csv.DictReader(f))
+    opstellingen = [(False, False, "woorden met EN (plainto_tsquery), zonder reranker"),
+                    (True, False, "woorden met OF (meeste woorden), zonder reranker")]
+    if RERANK_AAN:
+        opstellingen.append((False, True, f"woorden met EN, met reranker {RERANKER}"))
     with verbind() as conn:
-        for of, naam in ((False, "EN (plainto_tsquery)"), (True, "OF (meeste woorden)")):
-            print(f"\n=== Zoeken op woorden met {naam} ===")
+        for of, rerank, naam in opstellingen:
+            print(f"\n=== {naam} ===")
             juist = 0
             for v in vragen:
-                top = zoek(v["vraag"], conn=conn, of=of)
+                top = zoek(v["vraag"], conn=conn, of=of, rerank=rerank)
                 plaats = next((i for i, s in enumerate(top, 1) if is_juist(s, v)), None)
                 juist += plaats is not None
                 print(f"{'OK ' if plaats else 'NEE'} {f'#{plaats}' if plaats else '  '}  {v['vraag']}")
