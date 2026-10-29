@@ -14,18 +14,27 @@ docker compose up          # bouwt de image de eerste keer en start alles
 | Wat | Adres |
 |---|---|
 | Stamboom-MCP-server | http://localhost:8000/mcp |
+| Verhalen-MCP-server (Wikipedia en RAG) | http://localhost:8001/mcp |
 | MCP Inspector (tools testen zonder taalmodel) | http://localhost:6274 |
 | Postgres met pgvector (gebruiker/wachtwoord/database: `stamboom`) | localhost:5432 |
 
-In de Inspector: **Connect**, daarna tabblad **Tools** → `zoek_persoon` met bv. "Boudewijn",
+In de Inspector: zet `stamboom` aan, daarna tabblad **Tools** → `zoek_persoon` met bv. "Boudewijn",
 de ID kopiëren en gebruiken in `ouders`, `kinderen`, `partner` of `broers_zussen`.
 `vind_relatie` neemt twee ID's en zegt hoe die personen familie zijn (in beide richtingen).
+
+De Inspector toont beide servers (uit `inspector/servers.json`): zet met de schakelaar
+de server aan die je wilt testen, `stamboom` of `verhalen`.
+`zoek_in_verhalen` zoekt in de database (optioneel enkel over één persoon) en `lees_artikel`
+geeft de inleiding of één sectie van een gevonden artikel. Beide gebruiken enkel de artikels in
+`data/wiki/`, niets live: ontbreekt een onderwerp, voeg het dan toe aan `GEBEURTENISSEN` in
+`verhalen/wikipedia_ophalen.py` en draai stap 5b en 5c opnieuw.
+De database moet daarvoor gevuld zijn (zie stap 5 hieronder).
 
 ## Handige commando's
 
 ```bash
 docker compose run --rm stamboom pytest -v    # tests draaien
-docker compose restart stamboom               # na een codewijziging in stamboom/server.py
+docker compose restart stamboom verhalen      # na een codewijziging in een server
 docker compose build                          # na een wijziging in requirements.txt
 docker compose down                           # alles stoppen
 
@@ -42,16 +51,24 @@ docker compose run --rm stamboom python stamboom/naar_postgres.py      # 5a: sta
 docker compose run --rm stamboom python verhalen/wikipedia_ophalen.py  # 5b: artikels -> data/wiki/ (één keer)
 docker compose run --rm stamboom python verhalen/rag.py                # 5c: opknippen + embeddings -> stukken
 docker compose run --rm stamboom python verhalen/rag.py "Waarom deed Leopold III troonsafstand?"
-docker compose run --rm stamboom python verhalen/rag.py --test         # 10 testvragen (tests/rag_vragen.csv)
+docker compose run --rm stamboom python verhalen/rag.py --test         # 20 testvragen (tests/rag_vragen.csv), met en zonder reranker
 
 STAMBOOM_BRON=db docker compose up -d     # stamboomserver laadt de graaf uit Postgres i.p.v. JSON
+RERANKER=uit docker compose up -d         # zoeken zonder reranker (sneller, minder geheugen)
 docker compose down -v                    # alles stoppen én de database wissen
 ```
+
+### Reranker
+
+Na het hybride zoeken herrangschikt een cross-encoder (`BAAI/bge-reranker-v2-m3`) de kandidaten:
+hij leest vraag en stuk samen en geeft een score van 0 tot 1. Eerst 10 kandidaten (~3,5 s);
+is het beste stuk onzeker (score < 0,5), dan telkens 10 extra, tot 30. Op de 20 testvragen:
+18/20 zonder reranker, 20/20 met. De eerste start downloadt het model (~2 GB, in `.cache/`).
 
 ## Mappen
 
 - `data/`: personen.json (stap 1), stamboom.json (de graaf, stap 2), correcties.json, wiki/ (stap 5)
 - `db/`: schema.sql met de tabellen personen, relaties en stukken
-- `stamboom/`: ophalen uit Wikidata, graaf bouwen, MCP-server, naar Postgres
-- `verhalen/`: Wikipedia ophalen, opknippen, embeddings en hybride zoeken (RAG)
+- `stamboom/`: ophalen uit Wikidata, graaf bouwen, MCP-server, naar Postgres, personen op naam zoeken
+- `verhalen/`: Wikipedia ophalen, opknippen, embeddings en hybride zoeken (RAG), MCP-server
 - `tests/`: pytest-tests

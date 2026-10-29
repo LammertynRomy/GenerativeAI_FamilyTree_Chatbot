@@ -1,5 +1,5 @@
 # Alles starten:  docker compose up
-# Later komen hier de services verhalen (Wikipedia-MCP), agent/ollama en app (Streamlit) bij.
+# Later komen hier de agent en de app (Streamlit) bij.
 
 services:
   # De stamboom-MCP-server (stap 3), bereikbaar op http://localhost:8000/mcp
@@ -21,6 +21,26 @@ services:
       # Het embeddingmodel (stap 5) wordt in .cache/ in de projectmap bewaard,
       # zodat het maar één keer gedownload wordt, ook met "docker compose run --rm".
       HF_HOME: /app/.cache/huggingface
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # De verhalen-MCP-server (stap 6: Wikipedia en RAG), bereikbaar op http://localhost:8001/mcp
+  # en voor andere containers op http://verhalen:8001/mcp. Zelfde image als stamboom.
+  verhalen:
+    build: .
+    command: python verhalen/server.py
+    ports:
+      - "127.0.0.1:8001:8001"
+    volumes:
+      - .:/app
+    environment:
+      DATABASE_URL: postgresql://stamboom:stamboom@db:5432/stamboom
+      STAMBOOM_BRON: ${STAMBOOM_BRON:-json}
+      HF_HOME: /app/.cache/huggingface
+      # Reranker na het hybride zoeken (~1,2 GB geheugen, ~3 s per zoekvraag).
+      # Uitzetten: RERANKER=uit docker compose up
+      RERANKER: ${RERANKER:-BAAI/bge-reranker-v2-m3}
     depends_on:
       db:
         condition: service_healthy
@@ -47,11 +67,14 @@ services:
       retries: 30
 
   # MCP Inspector om de tools zonder taalmodel te testen: open http://localhost:6274
-  # De verbinding met de stamboomserver staat al ingesteld (http://stamboom:8000/mcp;
-  # "stamboom" is de servicenaam, die Docker binnen het compose-netwerk vertaalt naar de container).
+  # Beide servers staan in inspector/servers.json (http://stamboom:8000/mcp en
+  # http://verhalen:8001/mcp; "stamboom" en "verhalen" zijn servicenamen, die Docker binnen
+  # het compose-netwerk vertaalt naar de container). Zet in de lijst de server aan die je wilt testen.
   inspector:
     image: node:22-slim
-    command: npx -y @modelcontextprotocol/inspector@2.11.0 --transport http --server-url http://stamboom:8000/mcp
+    command: npx -y @modelcontextprotocol/inspector@2.11.0 --config /config/servers.json
+    volumes:
+      - ./inspector/servers.json:/config/servers.json:ro
     environment:
       # In een container moet de Inspector op alle interfaces luisteren, anders kan de
       # browser er niet bij. Veilig omdat de poorten hieronder enkel aan 127.0.0.1
@@ -64,6 +87,7 @@ services:
       - "127.0.0.1:6274:6274"   # webinterface (praat zelf met de MCP-server)
     depends_on:
       - stamboom
+      - verhalen
 
 volumes:
   pgdata:

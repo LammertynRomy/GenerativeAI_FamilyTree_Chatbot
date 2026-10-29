@@ -19,17 +19,12 @@ Gebruik:
     docker compose up                       # server + MCP Inspector
     python stamboom/server.py               # lokaal, zonder Docker
 """
-import difflib
-import json
 import logging
 import os
-import re
-import unicodedata
-from pathlib import Path
 
-import networkx as nx
 from mcp.server.fastmcp import FastMCP
 
+from personen import kies_persoon, laad_graaf, zoek
 from relaties import bepaal_relatie
 from stap2_graaf import kinderen as _kinderen, ouders as _ouders, partners as _partners
 
@@ -37,16 +32,8 @@ from stap2_graaf import kinderen as _kinderen, ouders as _ouders, partners as _p
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("stamboom")
 
-if os.getenv("STAMBOOM_BRON", "json") == "db":
-    # stap 5: dezelfde graaf, maar uit Postgres (gevuld door naar_postgres.py)
-    from naar_postgres import lees_graaf
-    G = lees_graaf()
-    BRON = "Postgres"
-else:
-    # Het pad hangt af van de plaats van dit bestand, niet van de map waarin je de server start.
-    PAD = Path(__file__).resolve().parent.parent / "data" / "stamboom.json"
-    G = nx.node_link_graph(json.loads(PAD.read_text(encoding="utf-8")), edges="edges")
-    BRON = PAD.name
+# uit data/stamboom.json, of met STAMBOOM_BRON=db uit Postgres (stap 5)
+G, BRON = laad_graaf()
 log.info("Graaf geladen uit %s: %d personen, %d bogen", BRON, G.number_of_nodes(), G.number_of_edges())
 
 # host 0.0.0.0: luisteren op alle netwerkkaarten, zodat andere containers erbij kunnen.
@@ -81,77 +68,9 @@ def op_leeftijd(personen):
     return sorted(personen, key=lambda q: G.nodes[q].get("geboren") or 9999)
 
 
-RANGNUMMER = re.compile(r"^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$")
-VULWOORDEN = {"van", "de", "der", "den", "von", "und", "zu", "y", "of", "en",
-              "koning", "koningin", "prins", "prinses", "keizer", "keizerin",
-              "hertog", "hertogin", "graaf", "gravin", "aartshertog", "aartshertogin"}
-
-
-def woorden(tekst):
-    """Maakt van een naam een lijst vergelijkbare woorden.
-
-    "Koning Boudewijn I van België" -> ["boudewijn", "i", "belgie"]
-    Kleine letters, accenten weg (ë -> e), leestekens weg en vulwoorden weg.
-    """
-    tekst = unicodedata.normalize("NFKD", tekst.lower())
-    tekst = "".join(c for c in tekst if not unicodedata.combining(c))
-    return [w for w in re.findall(r"[a-z0-9]+", tekst) if w not in VULWOORDEN]
-
-
-def score(zoekwoorden, q):
-    """Hoe goed past persoon q bij de zoekwoorden? 0 = niet, 100 = exact.
-
-    - 100: precies dezelfde woorden.
-    - 80 (+10 als ook het rangnummer klopt): alle naamwoorden komen voor.
-      "Boudewijn" past zo op elke Boudewijn; "Boudewijn I" krijgt bij
-      Boudewijn I een bonus en komt dus bovenaan.
-    - tot 60: schrijffouten. Per zoekwoord het best gelijkende woord in de naam
-      (difflib). Elk zoekwoord moet minstens 0,75 gelijken, anders telt de persoon
-      niet mee: zo vindt "Napoleon van België" niet zomaar iedereen die Napoleon heet.
-    """
-    naamwoorden = woorden(naam(q))
-    if zoekwoorden == naamwoorden:
-        return 100
-    kern = [w for w in zoekwoorden if not RANGNUMMER.match(w)]
-    rangen = [w for w in zoekwoorden if RANGNUMMER.match(w)]
-    if kern and all(w in naamwoorden for w in kern):
-        return 90 if rangen and all(r in naamwoorden for r in rangen) else 80
-    if not kern or not naamwoorden:
-        return 0
-    per_woord = [max(difflib.SequenceMatcher(None, w, n).ratio() for n in naamwoorden)
-                 for w in kern]
-    if min(per_woord) < 0.75:
-        return 0
-    return round(60 * sum(per_woord) / len(per_woord))
-
-
-def zoek(tekst):
-    """Alle personen met een score > 0, best passend eerst."""
-    zoekwoorden = woorden(tekst)
-    scores = {q: score(zoekwoorden, q) for q in G}
-    return sorted((q for q, s in scores.items() if s > 0),
-                  key=lambda q: (-scores[q], G.nodes[q].get("geboren") or 9999)), scores
-
-
 def persoon(id_of_naam):
-    """Zet een Wikidata-ID (of een naam die op precies één persoon past) om naar een ID.
-
-    Geeft (id, None) terug, of (None, foutmelding). Het model hoort eerst
-    zoek_persoon te gebruiken, maar een klein model geeft soms toch een naam door.
-    """
-    tekst = id_of_naam.strip()
-    if re.fullmatch(r"Q\d+", tekst):
-        if tekst in G:
-            return tekst, None
-        return None, {"fout": f"Geen persoon met ID {tekst} in de stamboom. "
-                              "Gebruik zoek_persoon om de juiste ID te vinden."}
-    gevonden, scores = zoek(tekst)
-    beste = [q for q in gevonden if scores[q] == scores[gevonden[0]]] if gevonden else []
-    if len(beste) == 1:
-        return beste[0], None
-    return None, {"fout": f"'{tekst}' is geen eenduidige persoon. Gebruik eerst zoek_persoon "
-                          "en geef daarna de ID (bv. Q12976) door.",
-                  "kandidaten": [info(q) for q in gevonden[:10]]}
+    """Q-ID of eenduidige naam -> (id, None), anders (None, foutmelding). Zie personen.py."""
+    return kies_persoon(G, id_of_naam)
 
 
 # ---------- tools ----------
@@ -167,7 +86,7 @@ def zoek_persoon(naam: str) -> dict:
     ("Boudewijn", "koning Albert", "Fabiola"). Als "dubbelzinnig" true is, passen
     meerdere personen even goed: kies met het geboortejaar of vraag de gebruiker wie bedoeld wordt.
     """
-    gevonden, scores = zoek(naam)
+    gevonden, scores = zoek(G, naam)
     if not gevonden:
         return {"kandidaten": [], "dubbelzinnig": False,
                 "melding": f"Niemand gevonden voor '{naam}'. Deze persoon zit niet in de stamboom.",

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "stamboom": {
+      "type": "streamable-http",
+      "url": "http://stamboom:8000/mcp"
+    },
+    "verhalen": {
+      "type": "streamable-http",
+      "url": "http://verhalen:8001/mcp"
+    }
+  }
+}
