@@ -17,11 +17,21 @@ def ids(lijst):
     return [p["id"] for p in lijst]
 
 
-def test_zoek_dubbelzinnig():
+def test_zoek_bekendste_bij_gelijke_naam():
+    # twee Boudewijns, maar de koning is veel bekender (artikel 8x langer): die wordt gekozen
     uit = server.zoek_persoon("Boudewijn")
-    assert BOUDEWIJN in ids(uit["kandidaten"])
+    assert uit["kandidaten"][0]["id"] == BOUDEWIJN
     assert len(uit["kandidaten"]) >= 2
+    assert uit["dubbelzinnig"] is False
+    assert "Boudewijn van België" in uit["opmerking"]
+
+
+def test_zoek_dubbelzinnig():
+    # meerdere Astrids, geen enkele duidelijk bekender: de agent moet vragen wie bedoeld wordt
+    uit = server.zoek_persoon("Astrid")
+    assert "Q230238" in ids(uit["kandidaten"])
     assert uit["dubbelzinnig"] is True
+    assert "opmerking" not in uit
 
 
 def test_zoek_met_rangnummer():
@@ -103,4 +113,17 @@ def test_vind_relatie_fouten():
 
 def test_onbekende_id():
     assert "fout" in server.ouders("Q0")
-    assert "kandidaten" in server.ouders("Boudewijn")  # dubbelzinnig: lijst teruggeven
+    assert "kandidaten" in server.ouders("Astrid")  # dubbelzinnig: lijst teruggeven
+
+
+def test_naam_met_gekozen_persoon():
+    # een tool met een naam die de bekendste kiest, zegt dat erbij
+    uit = server.ouders("koning Boudewijn")
+    assert uit["persoon"]["id"] == BOUDEWIJN
+    assert "opgevat als Boudewijn I van België" in uit["opmerking"]
+
+
+def test_vind_relatie_met_namen():
+    uit = server.vind_relatie("Filip", "Boudewijn")
+    assert uit["relatie"]["term"] == "oom"
+    assert "opmerking" in uit

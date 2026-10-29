@@ -77,13 +77,21 @@ def test_lees_artikel_onbekende_sectie():
 
 
 # ---------- naam van de persoon ----------
-def test_dubbelzinnige_persoon_geeft_kandidaten():
+# Een persoon die niet (eenduidig) gevonden wordt, geeft geen fout: dan wordt er in alle
+# bronnen gezocht, met een opmerking. Die tests hebben de database nodig.
+@met_database
+def test_dubbelzinnige_persoon_zoekt_overal():
     uit = verhalen.zoek_in_verhalen("Hoe is ze gestorven?", persoon="Astrid")
-    assert ASTRID in [k["id"] for k in uit["kandidaten"]]
+    assert uit["persoon"] is None
+    assert "gezocht in alle bronnen" in uit["opmerking"]
 
 
-def test_onbekende_persoon():
-    assert "fout" in verhalen.zoek_in_verhalen("Wie was hij?", persoon="Napoleon van België")
+@met_database
+def test_onbekende_persoon_zoekt_overal():
+    # "Mathilde van Belgie" bestaat niet zo in de stamboom (ze heet Mathilde d'Udekem d'Acoz)
+    uit = verhalen.zoek_in_verhalen("Wat heeft koningin Mathilde gestudeerd?", persoon="Mathilde van Belgie")
+    assert "gezocht in alle bronnen" in uit["opmerking"]
+    assert "studeerde" in uit["stukken"][0]["tekst"]
 
 
 # ---------- zoek_in_verhalen (database) ----------

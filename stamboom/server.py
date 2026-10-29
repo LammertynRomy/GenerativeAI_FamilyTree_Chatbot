@@ -24,7 +24,7 @@ import os
 
 from mcp.server.fastmcp import FastMCP
 
-from personen import kies_persoon, laad_graaf, zoek
+from personen import kies_persoon, kies_uit, laad_graaf, opmerking_keuze, zoek
 from relaties import bepaal_relatie
 from stap2_graaf import kinderen as _kinderen, ouders as _ouders, partners as _partners
 
@@ -68,9 +68,17 @@ def op_leeftijd(personen):
     return sorted(personen, key=lambda q: G.nodes[q].get("geboren") or 9999)
 
 
-def persoon(id_of_naam):
-    """Q-ID of eenduidige naam -> (id, None), anders (None, foutmelding). Zie personen.py."""
+def _persoon(id_of_naam):
+    """Naam of Q-ID -> (id, None, opmerking), of (None, foutmelding, None). Zie personen.py."""
     return kies_persoon(G, id_of_naam)
+
+
+def met_opmerking(uit, *opmerkingen):
+    """Voegt de opmerking(en) over een gekozen persoon toe ("'Boudewijn' is opgevat als ...")."""
+    opmerkingen = [o for o in opmerkingen if o]
+    if opmerkingen:
+        uit["opmerking"] = " ".join(opmerkingen)
+    return uit
 
 
 # ---------- tools ----------
@@ -79,72 +87,84 @@ def persoon(id_of_naam):
 
 @mcp.tool()
 def zoek_persoon(naam: str) -> dict:
-    """Zoekt een persoon in de stamboom op naam en geeft zijn of haar ID terug.
+    """Zoekt een persoon in de stamboom op naam. Enkel nodig als je wilt weten wie er met een
+    naam bedoeld kan worden; de andere tools aanvaarden zelf ook een naam.
 
-    Gebruik deze tool ALTIJD eerst: de andere tools hebben een ID nodig (bv. "Q12976").
-    Werkt ook met een deel van de naam, zonder rangnummer of met kleine schrijffouten
-    ("Boudewijn", "koning Albert", "Fabiola"). Als "dubbelzinnig" true is, passen
-    meerdere personen even goed: kies met het geboortejaar of vraag de gebruiker wie bedoeld wordt.
+    Werkt ook met een deel van de naam, zonder rangnummer of met kleine schrijffouten.
+    Is "dubbelzinnig" true, dan passen meerdere personen even goed: vraag de gebruiker wie
+    bedoeld wordt. Is er een "opmerking", vermeld die dan in je antwoord.
     """
     gevonden, scores = zoek(G, naam)
     if not gevonden:
         return {"kandidaten": [], "dubbelzinnig": False,
                 "melding": f"Niemand gevonden voor '{naam}'. Deze persoon zit niet in de stamboom.",
                 "bron": WIKIDATA}
-    beste = scores[gevonden[0]]
-    return {"kandidaten": [{**info(q), "score": scores[q]} for q in gevonden[:10]],
-            "dubbelzinnig": sum(1 for q in gevonden if scores[q] == beste) > 1,
-            "bron": WIKIDATA}
+    gekozen, beste = kies_uit(G, gevonden, scores)
+    uit = {"kandidaten": [{**info(q), "score": scores[q]} for q in gevonden[:10]],
+           "dubbelzinnig": gekozen is None, "bron": WIKIDATA}
+    return met_opmerking(uit, gekozen and opmerking_keuze(G, gekozen, beste, naam))
 
 
 @mcp.tool()
-def ouders(persoon_id: str) -> dict:
-    """Geeft de vader en moeder van een persoon. Gebruik eerst zoek_persoon om de ID te vinden."""
-    q, fout = persoon(persoon_id)
+def ouders(persoon: str) -> dict:
+    """Geeft de vader en moeder van een persoon.
+
+    persoon: een naam zoals in de vraag (bv. "Filip", "koning Boudewijn") of een ID
+    (bv. "Q12976"). Geef de naam letterlijk door: vul hem niet zelf aan.
+    """
+    q, fout, opm = _persoon(persoon)
     if fout:
         return fout
     lijst = _ouders(G, q)
-    return {"persoon": info(q, wiki=True),
-            "ouders": [{**info(o), "rol": rol(o, "vader", "moeder", "ouder")} for o in lijst],
-            "bron": [f"{naam(o)} is ouder van {naam(q)} ({WIKIDATA})" for o in lijst]}
+    return met_opmerking({"persoon": info(q, wiki=True),
+                          "ouders": [{**info(o), "rol": rol(o, "vader", "moeder", "ouder")} for o in lijst],
+                          "bron": [f"{naam(o)} is ouder van {naam(q)} ({WIKIDATA})" for o in lijst]}, opm)
 
 
 @mcp.tool()
-def kinderen(persoon_id: str) -> dict:
+def kinderen(persoon: str) -> dict:
     """Geeft alle kinderen (zonen en dochters) van een persoon, van oud naar jong.
 
-    Gebruik eerst zoek_persoon om de ID te vinden.
+    persoon: een naam zoals in de vraag (bv. "Filip", "koning Boudewijn") of een ID
+    (bv. "Q12976"). Geef de naam letterlijk door: vul hem niet zelf aan.
     """
-    q, fout = persoon(persoon_id)
+    q, fout, opm = _persoon(persoon)
     if fout:
         return fout
     lijst = op_leeftijd(_kinderen(G, q))
-    return {"persoon": info(q, wiki=True),
-            "kinderen": [{**info(k), "rol": rol(k, "zoon", "dochter", "kind")} for k in lijst],
-            "bron": [f"{naam(q)} is ouder van {naam(k)} ({WIKIDATA})" for k in lijst]}
+    return met_opmerking({"persoon": info(q, wiki=True),
+                          "kinderen": [{**info(k), "rol": rol(k, "zoon", "dochter", "kind")} for k in lijst],
+                          "bron": [f"{naam(q)} is ouder van {naam(k)} ({WIKIDATA})" for k in lijst]}, opm)
 
 
 @mcp.tool()
-def partner(persoon_id: str) -> dict:
-    """Geeft de echtgeno(o)t(e) of partner(s) van een persoon. Gebruik eerst zoek_persoon om de ID te vinden."""
-    q, fout = persoon(persoon_id)
+def partner(persoon: str) -> dict:
+    """Geeft de echtgeno(o)t(e) of partner(s) van een persoon.
+
+    persoon: een naam zoals in de vraag (bv. "Filip", "koning Boudewijn") of een ID
+    (bv. "Q12976"). Geef de naam letterlijk door: vul hem niet zelf aan.
+    """
+    q, fout, opm = _persoon(persoon)
     if fout:
         return fout
     lijst = op_leeftijd(_partners(G, q))
-    return {"persoon": info(q, wiki=True),
-            "partners": [{**info(p), "rol": rol(p, "echtgenoot", "echtgenote", "partner")}
-                         for p in lijst],
-            "bron": [f"{naam(q)} is partner van {naam(p)} ({WIKIDATA})" for p in lijst]}
+    return met_opmerking({"persoon": info(q, wiki=True),
+                          "partners": [{**info(p), "rol": rol(p, "echtgenoot", "echtgenote", "partner")}
+                                       for p in lijst],
+                          "bron": [f"{naam(q)} is partner van {naam(p)} ({WIKIDATA})" for p in lijst]}, opm)
 
 
 @mcp.tool()
-def broers_zussen(persoon_id: str) -> dict:
+def broers_zussen(persoon: str) -> dict:
     """Geeft alle broers en zussen van een persoon: iedereen met minstens één gedeelde ouder.
 
     Per broer of zus staat erbij of het een volle broer/zus is (beide ouders gedeeld)
-    of een halfbroer/halfzus (één ouder gedeeld). Gebruik eerst zoek_persoon om de ID te vinden.
+    of een halfbroer/halfzus (één ouder gedeeld).
+
+    persoon: een naam zoals in de vraag (bv. "Filip", "koning Boudewijn") of een ID
+    (bv. "Q12976"). Geef de naam letterlijk door: vul hem niet zelf aan.
     """
-    q, fout = persoon(persoon_id)
+    q, fout, opm = _persoon(persoon)
     if fout:
         return fout
     ouders_q = set(_ouders(G, q))
@@ -166,33 +186,45 @@ def broers_zussen(persoon_id: str) -> dict:
                       "gedeelde_ouders": [info(o) for o in via]})
         bron.append(f"{naam(q)} en {naam(s)} delen ouder(s) "
                     f"{' en '.join(naam(o) for o in via)} ({WIKIDATA})")
-    return {"persoon": info(q, wiki=True), "broers_zussen": lijst, "bron": bron}
+    return met_opmerking({"persoon": info(q, wiki=True), "broers_zussen": lijst, "bron": bron}, opm)
 
 
 @mcp.tool()
 def vind_relatie(persoon_x: str, persoon_y: str) -> dict:
     """Bepaalt hoe twee personen familie van elkaar zijn, ook bij verre of aangetrouwde familie.
 
-    Gebruik dit voor vragen als "Hoe is X familie van Y?", "Is X de oom van Y?",
-    of voor relaties als grootvader, neef, oudoom, schoonzus, stiefmoeder.
-    Gebruik eerst zoek_persoon om beide ID's te vinden.
+    Gebruik dit voor vragen als "Hoe is X familie van Y?", "Wat is X voor Y?", "Is X de oom
+    van Y?", of voor relaties als grootvader, neef, oudoom, schoonzus, stiefmoeder.
 
-    Het resultaat geeft beide richtingen:
-    - "relatie": wat persoon_y is voor persoon_x (veld "zin" is een kant-en-klare zin),
-    - "omgekeerd": wat persoon_x is voor persoon_y.
-    Kies de zin die bij de vraag past. "andere_relaties" bevat extra manieren waarop
-    ze familie zijn, en "pad" de personen ertussen. Vermeld de "toelichting" als die er is.
+    "antwoorden" bevat twee vragen met hun antwoord, één per richting. Kies de vraag die
+    het best lijkt op de vraag van de gebruiker en neem dat antwoord over.
+    (Ook in detail: "relatie" = wat persoon_y is voor persoon_x, "omgekeerd" = wat persoon_x
+    is voor persoon_y.) "andere_relaties" bevat extra manieren waarop ze familie zijn, en
+    "pad" de personen ertussen. Vermeld de "toelichting" als die er is.
+
+    persoon_x, persoon_y: namen zoals in de vraag (bv. "Filip", "Boudewijn") of ID's.
+    Geef de namen letterlijk door: vul ze niet zelf aan.
     """
-    x, fout = persoon(persoon_x)
+    x, fout, opm_x = _persoon(persoon_x)
     if fout:
         return fout
-    y, fout = persoon(persoon_y)
+    y, fout, opm_y = _persoon(persoon_y)
     if fout:
         return fout
     uit = bepaal_relatie(G, x, y)
+    if "relatie" in uit:
+        # Beide richtingen als vraag en antwoord: een klein model haalt "relatie" en
+        # "omgekeerd" makkelijk door elkaar, maar kan wel de vraag kiezen die op die van
+        # de gebruiker lijkt.
+        uit = {"antwoorden": {
+            f"Wat is {naam(y)} voor {naam(x)}? / Hoe is {naam(y)} familie van {naam(x)}?":
+                uit["relatie"]["zin"],
+            f"Wat is {naam(x)} voor {naam(y)}? / Hoe is {naam(x)} familie van {naam(y)}?":
+                uit["omgekeerd"]["zin"]},
+            **uit}
     uit["x"], uit["y"] = info(x, wiki=True), info(y, wiki=True)
     uit["bron"] = [f"{regel} ({WIKIDATA})" for regel in uit.get("bron", [])]
-    return uit
+    return met_opmerking(uit, opm_x, opm_y)
 
 
 if __name__ == "__main__":
