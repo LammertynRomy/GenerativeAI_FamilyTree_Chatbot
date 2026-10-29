@@ -1,0 +1,310 @@
+"""Stap 7: de agent. Een lokaal taalmodel (Ollama) dat zelf kiest welke tools het aanroept.
+
+Hoe het werkt (het ReAct-patroon: denken, handelen, observeren):
+1. Het model krijgt de vraag, de systeemprompt en de lijst met tools (naam, docstring, schema)
+   van beide MCP-servers.
+2. Het model beslist: antwoorden, of eerst een tool aanroepen (bv. zoek_persoon("Boudewijn")).
+3. De tool draait op de MCP-server; het resultaat (JSON) gaat terug naar het model.
+4. Stap 2 en 3 herhalen tot het model genoeg weet en antwoordt.
+
+Het model kent de familie dus niet zelf: de relaties komen uit de stamboomserver, de verhalen
+uit de verhalenserver. vraag() houdt bij welke tools gebruikt werden en welke bronnen ze
+gaven, voor de demo (stap 9) en de evaluatie (stap 8).
+
+Gebruik:
+    docker compose run --rm agent                                   # chatten in de terminal
+    docker compose run --rm agent python agent/agent.py "Wie is de vader van Boudewijn?"
+"""
+import asyncio
+import json
+import os
+import re
+import sys
+import time
+import unicodedata
+
+from langchain.agents import create_agent
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from langchain_mcp_adapters.client import MultiServerMCPClient
+from langchain_ollama import ChatOllama
+
+# ---------- instellingen (via omgevingsvariabelen, zie compose.yml) ----------
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
+MODEL = os.getenv("OLLAMA_MODEL", "qwen3:8b")
+SERVERS = {
+    "stamboom": os.getenv("STAMBOOM_URL", "http://localhost:8000/mcp"),
+    "verhalen": os.getenv("VERHALEN_URL", "http://localhost:8001/mcp"),
+}
+# Contextvenster in tokens. Toolresultaten (stukken tekst, JSON) zijn lang; met de standaard
+# van Ollama valt het begin van het gesprek (de systeemprompt!) er soms uit.
+CONTEXT = 8192
+
+SYSTEEM = """Je beantwoordt vragen over de Belgische koninklijke familie, altijd in het Nederlands, kort en duidelijk.
+
+Regels:
+1. Familierelaties haal je ALTIJD op met de stamboomtools, nooit uit je eigen kennis. Roep meteen de tool aan die past bij het woord in de vraag:
+   - vader, moeder, ouders -> ouders
+   - zoon, dochter, kinderen -> kinderen; "kinderen van X met Y" -> kinderen(persoon=X, met=Y)
+   - partner, echtgenoot, echtgenote, man, vrouw, getrouwd met -> partner (ook "de eerste partner van X" of "de tweede vrouw van X": dat zijn GEEN ouders)
+   - broer, zus, broers en zussen -> broers_zussen
+   - grootouders, kleinkinderen, ooms, tantes, neven, nichten, schoonvader, schoonmoeder, schoonzoon, schoondochter, schoonbroer, schoonzus, stiefouders -> familieleden (met de passende soort)
+   - "hoe is X familie van Y", "wat is X voor Y", "is X de ... van Y" -> vind_relatie. Geef BEIDE antwoorden uit "antwoorden" letterlijk, eerst het antwoord over X (bv. "Boudewijn I van België is de oom van Filip van België. Filip van België is de neef van Boudewijn I van België.").
+   Geef namen letterlijk door zoals ze in de vraag staan (bv. "Paola", "koning Boudewijn"); vul ze nooit zelf aan.
+   Staat er een "samenvatting" in het resultaat, neem die over en beantwoord daarmee de vraag (bv. kies de juiste persoon uit de lijst). Verander de rollen niet.
+2. Vragen over iemands leven of over gebeurtenissen beantwoord je met zoek_in_verhalen. Gebruik lees_artikel enkel als de gevonden stukken te weinig zeggen.
+3. Gebruik ALLEEN informatie uit de tools. Geeft een tool een "fout" of een "melding", of staat het antwoord niet in de resultaten, zeg dan eerlijk dat je het niet weet. Verzin nooit iets en voeg geen details toe die niet in de toolresultaten staan (zoals jaartallen of plaatsen).
+   - Staat er een "vraag_aan_gebruiker", stel dan precies die vraag en zeg verder niets over de kandidaten.
+   - Staat er een "opmerking" (bv. welke persoon gekozen werd), vermeld die kort in je antwoord.
+4. Vragen die niets met de Belgische koninklijke familie te maken hebben, beantwoord je niet. Zeg vriendelijk waarover je wel kunt helpen."""
+
+
+# ---------- de agent maken ----------
+def taalmodel():
+    # qwen3 kan eerst "denken" (redeneren) voor het antwoordt: trager en hier niet nodig.
+    # Andere modellen kennen die optie niet, dan laten we ze weg (None).
+    denken = False if MODEL.startswith("qwen3") else None
+    return ChatOllama(model=MODEL, base_url=OLLAMA_URL, temperature=0, num_ctx=CONTEXT,
+                      reasoning=denken)
+
+
+async def maak_agent():
+    """Verbindt met beide MCP-servers, haalt hun tools op en maakt de agent."""
+    client = MultiServerMCPClient({naam: {"url": url, "transport": "streamable_http"}
+                                   for naam, url in SERVERS.items()})
+    tools = await client.get_tools()
+    return create_agent(taalmodel(), tools, system_prompt=SYSTEEM), [t.name for t in tools]
+
+
+# ---------- vervolgvragen ----------
+HERSCHRIJF = """Hieronder staat een gesprek over de Belgische koninklijke familie en een nieuwe vraag.
+Herschrijf de nieuwe vraag zodat ze op zichzelf te begrijpen is: vervang woorden als "hij", "zij",
+"hun", "zijn vader" of "en ...?" door de namen uit het gesprek. Is de vraag al duidelijk op zichzelf,
+geef ze dan ongewijzigd terug. Beantwoord de vraag NIET. Geef enkel de herschreven vraag.
+
+Gesprek:
+{gesprek}
+
+Nieuwe vraag: {vraag}
+Herschreven vraag:"""
+
+
+async def herschrijf(vraag_tekst, geschiedenis):
+    """Maakt van een vervolgvraag een vraag die zonder het gesprek te begrijpen is.
+
+    Waarom: de agent krijgt bewust GEEN geschiedenis mee. Gemeten: met de geschiedenis erbij
+    riep qwen3:8b na enkele vragen geen tools meer aan en verzon het antwoorden (met de
+    volledige geschiedenis vanaf ~6000 tokens, met enkel vragen en antwoorden al na één beurt:
+    het model deed dan de eerdere antwoorden zonder tools na). Zonder geschiedenis gebruikt
+    het wel altijd de tools. Vervolgvragen ("en zijn moeder?") werken zo toch.
+    """
+    if not geschiedenis:
+        return vraag_tekst
+    gesprek = "\n".join(f"{'Gebruiker' if isinstance(m, HumanMessage) else 'Assistent'}: {m.content}"
+                        for m in geschiedenis)
+    uit = await taalmodel().ainvoke(HERSCHRIJF.format(gesprek=gesprek, vraag=vraag_tekst))
+    return uit.content.strip().strip('"') or vraag_tekst
+
+
+# ---------- toolresultaten uitlezen ----------
+def als_json(inhoud):
+    """De inhoud van een ToolMessage als Python-object (de MCP-servers geven JSON terug)."""
+    if isinstance(inhoud, list):  # lijst met tekstblokken
+        inhoud = "".join(b.get("text", "") if isinstance(b, dict) else str(b) for b in inhoud)
+    try:
+        return json.loads(inhoud)
+    except (TypeError, json.JSONDecodeError):
+        return inhoud
+
+
+def verzamel(gegevens, bronnen, personen, in_kandidaten=False):
+    """Zoekt recursief alle "bron"-velden en persoon-ID's in een toolresultaat.
+
+    ID's uit een lijst "kandidaten" tellen niet mee voor het oplichten: dat zijn mogelijke
+    personen bij een dubbelzinnige naam, niet de personen uit het antwoord.
+    """
+    if isinstance(gegevens, dict):
+        for sleutel, waarde in gegevens.items():
+            if sleutel == "bron":
+                for b in waarde if isinstance(waarde, list) else [waarde]:
+                    if isinstance(b, str) and b not in bronnen:
+                        bronnen.append(b)
+            elif sleutel == "id" and not in_kandidaten and isinstance(waarde, str) \
+                    and re.fullmatch(r"Q\d+", waarde) and waarde not in personen:
+                personen.append(waarde)
+            else:
+                verzamel(waarde, bronnen, personen, in_kandidaten or sleutel == "kandidaten")
+    elif isinstance(gegevens, list):
+        for item in gegevens:
+            verzamel(item, bronnen, personen, in_kandidaten)
+
+
+def samenvatting(berichten):
+    """Haalt uit de berichten van één beurt: de toolaanroepen, de bronnen en de personen."""
+    aanroepen, bronnen, personen = {}, [], []
+    for m in berichten:
+        if isinstance(m, AIMessage):
+            for oproep in m.tool_calls:
+                aanroepen[oproep["id"]] = {"tool": oproep["name"], "args": oproep["args"]}
+        elif isinstance(m, ToolMessage):
+            resultaat = als_json(m.content)
+            if m.tool_call_id in aanroepen:
+                aanroepen[m.tool_call_id]["resultaat"] = resultaat
+            verzamel(resultaat, bronnen, personen)
+    return list(aanroepen.values()), bronnen, personen
+
+
+# ---------- namencontrole (guardrail) ----------
+# Een klein model verzint namen en jaartallen als geen tool precies bij de vraag past
+# (bv. twee kinderen die niet bestaan). Deze controle hangt niet af van de soort vraag:
+# elke naam en elk jaartal in het antwoord moet in de vraag of in een toolresultaat staan.
+# Echte namen in een verkeerde rol (bv. de moeder als "eerste partner") vangt ze niet op.
+
+# Woorden met een hoofdletter die geen naam zijn (meestal aan het begin van een zin).
+GEEN_NAAM = set("""de het een en of maar ook niet geen wel ja nee dus zo als toen na voor
+in op met van uit over bij tot door sinds tijdens volgens omdat want waar wanneer hoe waarom wat
+wie welke welk hij zij ze hem haar hun zijn ik je jij u we wij mijn onze er dit dat deze die daar
+hier helaas sorry bedankt verder bovendien daarnaast later samen eerst daarna opmerking bron
+let kies alle beide koning koningin prins prinses keizer keizerin graaf gravin hertog hertogin""".split())
+# Woorden die de agent mag gebruiken zonder dat ze in een toolresultaat staan (bv. in "Ik
+# beantwoord enkel vragen over de Belgische koninklijke familie"). "België" staat hier bewust
+# niet bij: na een tool staat het al in de namen, en zonder tool antwoordde het model eens
+# "Fabiola kwam uit België".
+ALTIJD_GOED = {"belgische", "belgisch", "koninklijke", "nederlands", "wikidata", "wikipedia",
+               "stamboom"}
+ROMEINS = re.compile(r"^[ivxl]+$")
+
+
+def normaal(tekst):
+    """Kleine letters zonder accenten (Adelaïde -> adelaide)."""
+    tekst = unicodedata.normalize("NFKD", tekst.lower())
+    return "".join(c for c in tekst if not unicodedata.combining(c))
+
+
+def bekende_tekst(vragen, berichten):
+    """Alle woorden en jaartallen die de agent mag noemen: uit de vragen en de toolresultaten."""
+    stukken = list(vragen)
+    for m in berichten:
+        if isinstance(m, ToolMessage):
+            stukken.append(json.dumps(als_json(m.content), ensure_ascii=False))
+    tekst = normaal(" ".join(stukken))
+    return set(re.findall(r"[a-z]+", tekst)), set(re.findall(r"\b1\d{3}\b|\b20\d{2}\b", tekst))
+
+
+def namen_in(antwoord):
+    """De woorden met een hoofdletter die een naam kunnen zijn.
+
+    Aan het begin van een zin heeft elk woord een hoofdletter ("Kies", "Daarom"); daar telt
+    een woord enkel als het volgende woord (eventueel na "van", "de" ...) ook een hoofdletter
+    heeft ("Isabella van Spanje", "Leopold II"). Midden in een zin is elk woord met een
+    hoofdletter een naam.
+    """
+    for m in re.finditer(r"[A-ZÀ-Ý][\wÀ-ÿ'’-]*", antwoord):
+        if m.start() and (antwoord[m.start() - 1].isalnum() or antwoord[m.start() - 1] in "-'’"):
+            continue                                   # midden in een woord
+        voor = antwoord[:m.start()].rstrip(" \t*-\"'“„(#>")
+        zinsbegin = not voor or voor[-1] in ".!?\n"   # na ":" volgt meestal een opsomming
+        volgende = re.match(r"\s+(?:(?:van|von|de|der|den)\s+)?(\S)", antwoord[m.end():])
+        if not zinsbegin or (volgende and volgende.group(1).isupper()):
+            yield m.group()
+
+
+def onbekend_in(antwoord, woorden, jaren):
+    """De namen en jaartallen uit het antwoord die nergens in de vraag of de tools staan."""
+    onbekend = []
+    for naam in namen_in(antwoord):
+        delen = [d for d in re.findall(r"[a-z]+", normaal(naam))
+                 if len(d) > 1 and not ROMEINS.match(d) and d not in GEEN_NAAM | ALTIJD_GOED]
+        if any(d not in woorden for d in delen) and naam not in onbekend:
+            onbekend.append(naam)
+    onbekend += [j for j in dict.fromkeys(re.findall(r"\b1\d{3}\b|\b20\d{2}\b", antwoord)) if j not in jaren]
+    return onbekend
+
+
+CORRECTIE = """Je antwoord noemt {namen}, maar dat staat niet in de toolresultaten.{geen_tools} Antwoord opnieuw op de vraag "{vraag}".
+Gebruik ALLEEN informatie uit de tools; roep zo nodig eerst de juiste tool aan. Staat het antwoord niet in de toolresultaten, zeg dan eerlijk dat je het niet weet."""
+GEEN_TOOLS = (" Je hebt geen enkele tool gebruikt: roep eerst een stamboomtool aan (familie) of "
+              "zoek_in_verhalen (iemands leven, gebeurtenissen).")
+WEET_HET_NIET = ("Ik vind hierover geen betrouwbaar antwoord in de stamboom of de verhalen. "
+                 "Probeer de vraag anders te stellen.")
+
+
+# ---------- een vraag stellen ----------
+async def vraag(agent, tekst, geschiedenis=None):
+    """Stelt een vraag aan de agent. geschiedenis: het gesprek tot nu toe (of None).
+
+    De agent zelf krijgt enkel de (herschreven) vraag, zonder geschiedenis: zie herschrijf().
+    Daarna de namencontrole: noemt het antwoord namen of jaartallen die niet uit de vraag of
+    de tools komen, dan krijgt het model één nieuwe kans met die feedback. Lukt dat ook niet,
+    dan zegt de agent eerlijk dat hij het niet weet.
+    Geeft een dict terug met het antwoord, de herschreven vraag, de gebruikte tools, de
+    bronnen, de personen om te laten oplichten, de controle, de duur en het gesprek voor de
+    volgende beurt.
+    """
+    vorige = list(geschiedenis or [])
+    start = time.time()
+    zelfstandig = await herschrijf(tekst, vorige)
+    uit = await agent.ainvoke({"messages": [HumanMessage(zelfstandig)]})
+    controle = {"eerst_onbekend": onbekend_in(uit["messages"][-1].content,
+                                              *bekende_tekst([tekst, zelfstandig], uit["messages"])),
+                "opnieuw": False, "onbekend": []}
+    if controle["eerst_onbekend"]:
+        controle["opnieuw"] = True
+        zonder_tools = not any(isinstance(m, ToolMessage) for m in uit["messages"])
+        correctie = CORRECTIE.format(namen=", ".join(controle["eerst_onbekend"]), vraag=zelfstandig,
+                                     geen_tools=GEEN_TOOLS if zonder_tools else "")
+        uit = await agent.ainvoke({"messages": uit["messages"] + [HumanMessage(correctie)]})
+        # de correctie zelf telt niet als bekende tekst: daar staan de verzonnen namen in
+        controle["onbekend"] = onbekend_in(uit["messages"][-1].content,
+                                           *bekende_tekst([tekst, zelfstandig], uit["messages"]))
+    tools, bronnen, personen = samenvatting(uit["messages"])
+    antwoord = WEET_HET_NIET if controle["onbekend"] else uit["messages"][-1].content
+    return {"antwoord": antwoord, "herschreven": zelfstandig if zelfstandig != tekst else None,
+            "tools": tools, "bronnen": bronnen, "personen": personen, "controle": controle,
+            "seconden": round(time.time() - start, 1),
+            "berichten": (vorige + [HumanMessage(tekst), AIMessage(antwoord)])[-2 * GEHEUGEN_BEURTEN:]}
+
+
+# Zoveel eerdere vragen en antwoorden gebruikt herschrijf() om vervolgvragen te begrijpen.
+GEHEUGEN_BEURTEN = 3
+
+
+def toon(resultaat):
+    if resultaat["herschreven"]:
+        print(f"  (opgevat als: {resultaat['herschreven']})")
+    print(f"\n{resultaat['antwoord']}\n")
+    print(f"  ({resultaat['seconden']} s; tools: "
+          f"{', '.join(t['tool'] for t in resultaat['tools']) or 'geen'})")
+    for b in resultaat["bronnen"]:
+        print(f"  bron: {b}")
+    c = resultaat["controle"]
+    if c["opnieuw"]:
+        print(f"  namencontrole: eerst niet in de tools: {', '.join(c['eerst_onbekend'])}; "
+              + (f"ook na een nieuwe poging niet ({', '.join(c['onbekend'])}): geweigerd"
+                 if c["onbekend"] else "verbeterd na een nieuwe poging"))
+
+
+async def main():
+    try:
+        agent, toolnamen = await maak_agent()
+    except Exception as e:  # meestal: een MCP-server draait niet
+        sys.exit(f"Kan de MCP-servers niet bereiken ({SERVERS}): {e}\nDraait 'docker compose up'?")
+    print(f"Model {MODEL} via {OLLAMA_URL}; {len(toolnamen)} tools: {', '.join(toolnamen)}")
+
+    if len(sys.argv) > 1:                       # één vraag als argument
+        toon(await vraag(agent, " ".join(sys.argv[1:])))
+        return
+    geschiedenis = []                           # anders: chatten tot "stop"
+    while True:
+        try:
+            tekst = input("\nVraag (of 'stop'): ").strip()
+        except EOFError:
+            break
+        if tekst.lower() in ("stop", "exit", "quit", ""):
+            break
+        resultaat = await vraag(agent, tekst, geschiedenis)
+        geschiedenis = resultaat["berichten"]
+        toon(resultaat)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

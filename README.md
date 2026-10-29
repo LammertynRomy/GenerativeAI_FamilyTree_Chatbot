@@ -65,10 +65,40 @@ hij leest vraag en stuk samen en geeft een score van 0 tot 1. Eerst 10 kandidate
 is het beste stuk onzeker (score < 0,5), dan telkens 10 extra, tot 30. Op de 20 testvragen:
 18/20 zonder reranker, 20/20 met. De eerste start downloadt het model (~2 GB, in `.cache/`).
 
+## Agent (stap 7)
+
+Nodig: [Ollama](https://ollama.com) op de laptop zelf (niet in Docker, zodat het de GPU gebruikt)
+en het model: `ollama pull qwen3:8b` (~5 GB; past in 8 GB GPU-geheugen).
+
+```bash
+docker compose up -d                  # MCP-servers en database
+docker compose run --rm agent         # chatten in de terminal ('stop' om te stoppen)
+docker compose run --rm agent python agent/agent.py "Hoe is Filip familie van Boudewijn?"
+OLLAMA_MODEL=qwen2.5:7b docker compose run --rm agent    # met een ander model
+```
+
+De eerste vraag duurt langer (~45 s): dan wordt het model in het GPU-geheugen geladen.
+Daarna 1-5 s voor relatievragen en 7-12 s voor verhaalvragen (door de reranker).
+
+Modelkeuze (17 testvragen, zelfde prompt en tools):
+- `qwen2.5:7b`: toolaanroepen mislukken soms (tekst in plaats van een aanroep), haalt "schoonzus" en "schoonbroer" door elkaar.
+- `granite4:3b`: roept de tools netjes aan, maar verzint er feiten bij.
+- `qwen3:8b`: alle toolaanroepen correct, geen verzonnen feiten. Standaard.
+
+### Namencontrole
+Na elk antwoord kijkt de agent na of elke naam en elk jaartal in het antwoord ook in de vraag
+of in een toolresultaat staat. Zo niet, dan krijgt het model één nieuwe poging met die
+feedback; lukt dat ook niet, dan zegt de agent dat hij het niet weet. Dit vangt verzonnen
+personen en jaartallen op, ook bij vraagsoorten waar we niet aan dachten (bv. de verzonnen
+kinderen bij "had Leopold I kinderen met Louise Marie"). Niet opgevangen: een echte naam in
+een verkeerde rol. Gemeten op de vragen uit `tests/vragen.csv` (64, zonder de vervolgvraag): 2 keer een
+nieuwe poging, geen terecht antwoord geweigerd.
+
 ## Mappen
 
 - `data/`: personen.json (stap 1), stamboom.json (de graaf, stap 2), correcties.json, wiki/ (stap 5)
 - `db/`: schema.sql met de tabellen personen, relaties en stukken
 - `stamboom/`: ophalen uit Wikidata, graaf bouwen, MCP-server, naar Postgres, personen op naam zoeken
 - `verhalen/`: Wikipedia ophalen, opknippen, embeddings en hybride zoeken (RAG), MCP-server
+- `agent/`: de agent (Ollama + beide MCP-servers)
 - `tests/`: pytest-tests

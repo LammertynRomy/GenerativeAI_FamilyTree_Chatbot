@@ -250,3 +250,47 @@ def bepaal_relatie(G, x, y, max_paden=200):
     if "neef" in termen or "nicht" in termen:
         uit["toelichting"] = NEEF_TOELICHTING
     return uit
+
+
+# ---------- alle familieleden van één soort ----------
+# Welke termen bij een soort horen. Een klein taalmodel kan "de grootouders van X" niet
+# betrouwbaar in stappen opzoeken (eerst ouders, dan hun ouders); deze functie doet het in één keer.
+SOORTEN = {
+    "grootouders": {"grootvader", "grootmoeder"},
+    "overgrootouders": {"overgrootvader", "overgrootmoeder"},
+    "kleinkinderen": {"kleinzoon", "kleindochter"},
+    "achterkleinkinderen": {"achterkleinzoon", "achterkleindochter"},
+    "ooms en tantes": {"oom", "tante", "halfoom", "halftante", "aangetrouwde oom", "aangetrouwde tante"},
+    "neven en nichten": {"neef", "nicht", "halfneef", "halfnicht"},
+    "schoonouders": {"schoonvader", "schoonmoeder"},
+    "schoonkinderen": {"schoonzoon", "schoondochter"},
+    "schoonbroers en schoonzussen": {"schoonbroer", "schoonzus"},
+    "stiefouders": {"stiefvader", "stiefmoeder"},
+    "stiefkinderen": {"stiefzoon", "stiefdochter"},
+}
+MAX_AFSTAND = 4   # neven/nichten en aangetrouwde ooms/tantes liggen 4 stappen ver
+
+
+def past(term, soort):
+    # bij onbekend geslacht is de term "neef/nicht": dan telt elk deel
+    return bool(term) and any(t in SOORTEN[soort] for t in term.split("/"))
+
+
+def familieleden(G, x, soort):
+    """Alle personen die voor x tot de gevraagde soort behoren, met hun term en pad.
+
+    Bekijkt iedereen tot MAX_AFSTAND stappen ver en bepaalt per persoon de relatie
+    (bepaal_relatie). Ook een tweede relatie telt (iemand kan neef én schoonbroer zijn).
+    """
+    U = G.to_undirected(as_view=True)
+    uit = []
+    for y in nx.single_source_shortest_path_length(U, x, cutoff=MAX_AFSTAND):
+        if y == x:
+            continue
+        r = bepaal_relatie(G, x, y)
+        termen = [(r["relatie"]["term"], r["relatie"]["uitleg"])] + \
+                 [(a["term"], "") for a in r.get("andere_relaties", [])]
+        term, uitleg = next(((t, u) for t, u in termen if past(t, soort)), (None, None))
+        if term:
+            uit.append({"id": y, "term": term, "uitleg": uitleg, "pad": r["pad"], "bron": r["bron"]})
+    return sorted(uit, key=lambda f: G.nodes[f["id"]].get("geboren") or 9999)
