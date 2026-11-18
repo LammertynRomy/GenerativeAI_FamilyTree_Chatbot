@@ -104,3 +104,8 @@ def test_woord_aan_zinsbegin_is_geen_naam():
     assert agent.onbekend_in("Welke Astrid bedoel je? Kies een van de twee. Daarom vraag ik het.",
                              woorden, jaren) == []
     assert agent.onbekend_in("Isabella van Spanje is haar moeder.", woorden, jaren) == ["Isabella", "Spanje"]
+
+
+def test_meervoud_van_een_naam():
+    woorden, jaren = gekend("Wie zijn de ouders van Astrid?", {"vraag_aan_gebruiker": "Welke Astrid bedoel je?"})
+    assert agent.onbekend_in("Er zijn meerdere Astrids. Welke Astrid bedoel je?", woorden, jaren) == []

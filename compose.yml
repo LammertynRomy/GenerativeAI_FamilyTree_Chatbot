@@ -46,6 +46,27 @@ services:
       db:
         condition: service_healthy
 
+  # De wikidata-MCP-server (trouwdata, ambten en opvolging), bereikbaar op
+  # http://localhost:8002/mcp en voor andere containers op http://wikidata:8002/mcp.
+  # Hij is zelf een client van een EXTERNE MCP-server: de officiële Wikidata-MCP van
+  # Wikimedia Deutschland. Zonder internet gebruikt hij data/wikidata_cache.json.
+  wikidata:
+    build: .
+    command: python wikidata/server.py
+    ports:
+      - "127.0.0.1:8002:8002"
+    volumes:
+      - .:/app
+    environment:
+      DATABASE_URL: postgresql://stamboom:stamboom@db:5432/stamboom
+      STAMBOOM_BRON: ${STAMBOOM_BRON:-json}
+      WIKIDATA_MCP_URL: ${WIKIDATA_MCP_URL:-https://wd-mcp.wmcloud.org/mcp/}
+      # "live" (standaard, met de cache als reserve) of "cache" (nooit naar internet)
+      WIKIDATA_MODUS: ${WIKIDATA_MODUS:-live}
+    depends_on:
+      db:
+        condition: service_healthy
+
   # De agent (stap 7): een chat in de terminal. Start niet mee met "docker compose up"
   # (profiel "agent"), maar met:  docker compose run --rm agent
   # Ollama draait NIET in Docker maar gewoon op de laptop: zo gebruikt het de GPU.
@@ -63,12 +84,14 @@ services:
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
       STAMBOOM_URL: http://stamboom:8000/mcp
       VERHALEN_URL: http://verhalen:8001/mcp
+      WIKIDATA_URL: http://wikidata:8002/mcp
     extra_hosts:
       # op Docker Desktop (Windows/Mac) bestaat dit al; op Linux is deze regel nodig
       - "host.docker.internal:host-gateway"
     depends_on:
       - stamboom
       - verhalen
+      - wikidata
 
   # De Streamlit-demo (stap 9): chat links, stamboom rechts. Open http://localhost:8501
   # Gebruikt dezelfde agent als hierboven, dus Ollama moet op de laptop draaien.
@@ -86,6 +109,7 @@ services:
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
       STAMBOOM_URL: http://stamboom:8000/mcp
       VERHALEN_URL: http://verhalen:8001/mcp
+      WIKIDATA_URL: http://wikidata:8002/mcp
       # de app tekent de stamboom zelf, uit dezelfde bron als de stamboomserver
       DATABASE_URL: postgresql://stamboom:stamboom@db:5432/stamboom
       STAMBOOM_BRON: ${STAMBOOM_BRON:-json}
@@ -94,6 +118,7 @@ services:
     depends_on:
       - stamboom
       - verhalen
+      - wikidata
 
   # Postgres met de pgvector-extensie (stap 5), bereikbaar op localhost:5432
   # en voor andere containers op db:5432. De tabellen komen uit db/schema.sql.
@@ -138,6 +163,7 @@ services:
     depends_on:
       - stamboom
       - verhalen
+      - wikidata
 
 volumes:
   pgdata:

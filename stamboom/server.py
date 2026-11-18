@@ -225,8 +225,8 @@ def partner(persoon: str) -> dict:
     rollen = [rol(p, "echtgenoot", "echtgenote", "partner") for p in lijst]
     zin = lijst_zin(q, "partners", lijst, rollen)
     if len(lijst) > 1:
-        zin += (" Volgorde op geboortejaar van de partner; trouwdata staan niet in de stamboom,"
-                " maar wie vroeger overleed, was meestal de eerste.")
+        zin += (" Volgorde op geboortejaar van de partner, niet op trouwdatum: voor de trouwdata"
+                " en de volgorde van de huwelijken is er de tool partners (wikidata-server).")
     return met_opmerking({"samenvatting": zin,
                           "persoon": info(q, wiki=True),
                           "partners": [{**info(p), "rol": r} for p, r in zip(lijst, rollen)],

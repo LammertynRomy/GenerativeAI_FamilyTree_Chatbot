@@ -43,26 +43,36 @@ def kort(G, q):
 
 
 RANGNUMMER = re.compile(r"^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$")
-VULWOORDEN = {"van", "de", "der", "den", "von", "und", "zu", "y", "of", "en",
-              "koning", "koningin", "prins", "prinses", "keizer", "keizerin",
-              "hertog", "hertogin", "graaf", "gravin", "aartshertog", "aartshertogin"}
+TITELS = {"koning", "koningin", "prins", "prinses", "keizer", "keizerin",
+          "hertog", "hertogin", "graaf", "gravin", "aartshertog", "aartshertogin",
+          "groothertog", "groothertogin", "kroonprins", "kroonprinses", "vorst", "vorstin",
+          "markgraaf", "markgravin", "landgraaf", "landgravin", "tsaar", "tsarina"}
+VULWOORDEN = {"van", "de", "der", "den", "von", "und", "zu", "y", "of", "en"} | TITELS
+# Een geboortejaar in de vraag, bv. "prins Boudewijn (1869)"
+JAAR = re.compile(r"\b(1\d{3}|20\d{2})\b")
 
 
-def woorden(tekst):
+def woorden(tekst, titels=False):
     """Maakt van een naam een lijst vergelijkbare woorden.
 
     "Koning Boudewijn I van België" -> ["boudewijn", "i", "belgie"]
     Kleine letters, accenten weg (ë -> e), leestekens weg en vulwoorden weg.
+    Met titels=True blijven titels staan: ["koning", "boudewijn", "i", "belgie"].
     """
     tekst = unicodedata.normalize("NFKD", tekst.lower())
     tekst = "".join(c for c in tekst if not unicodedata.combining(c))
-    return [w for w in re.findall(r"[a-z0-9]+", tekst) if w not in VULWOORDEN]
+    weg = VULWOORDEN - TITELS if titels else VULWOORDEN
+    return [w for w in re.findall(r"[a-z0-9]+", tekst) if w not in weg]
 
 
-def score(G, zoekwoorden, q):
+def score(G, zoekwoorden, q, met_titels=None):
     """Hoe goed past persoon q bij de zoekwoorden? 0 = niet, 100 = exact.
 
-    - 100: precies dezelfde woorden.
+    met_titels: de zoekwoorden mét titels (woorden(tekst, titels=True)).
+
+    - 100: precies dezelfde woorden, ook de titels. Zonder die laatste voorwaarde was
+      "Keizer Leopold II" exact voor de vraag "Leopold II", en de Belgische koning niet.
+      Wie wel "keizer Leopold II" vraagt, krijgt zo de keizer.
     - 80 (+10 als ook het rangnummer klopt): alle naamwoorden komen voor.
       "Boudewijn" past zo op elke Boudewijn; "Boudewijn I" krijgt bij
       Boudewijn I een bonus en komt dus bovenaan.
@@ -71,7 +81,7 @@ def score(G, zoekwoorden, q):
       niet mee: zo vindt "Napoleon van België" niet zomaar iedereen die Napoleon heet.
     """
     naamwoorden = woorden(G.nodes[q]["naam"])
-    if zoekwoorden == naamwoorden:
+    if (met_titels or zoekwoorden) == woorden(G.nodes[q]["naam"], titels=True):
         return 100
     kern = [w for w in zoekwoorden if not RANGNUMMER.match(w)]
     rangen = [w for w in zoekwoorden if RANGNUMMER.match(w)]
@@ -104,10 +114,15 @@ def bekendheid(G, q):
 def zoek(G, tekst):
     """Alle personen met een score > 0, best passend eerst; bij gelijke score de bekendste eerst.
 
-    Geeft (lijst, scores) terug.
+    Staat er een geboortejaar in de tekst ("prins Boudewijn (1869)"), dan tellen enkel de
+    personen die in dat jaar geboren zijn. Geeft (lijst, scores) terug.
     """
-    zoekwoorden = woorden(tekst)
-    scores = {q: score(G, zoekwoorden, q) for q in G}
+    jaren = {int(j) for j in JAAR.findall(tekst)}
+    tekst = JAAR.sub(" ", tekst)
+    zoekwoorden, met_titels = woorden(tekst), woorden(tekst, titels=True)
+    scores = {q: score(G, zoekwoorden, q, met_titels) for q in G}
+    if jaren:
+        scores = {q: (s if G.nodes[q].get("geboren") in jaren else 0) for q, s in scores.items()}
     return sorted((q for q, s in scores.items() if s > 0),
                   key=lambda q: (-scores[q], -bekendheid(G, q),
                                  G.nodes[q].get("geboren") or 9999)), scores
@@ -116,15 +131,24 @@ def zoek(G, tekst):
 def kies_uit(G, gevonden, scores):
     """Kiest uit de zoekresultaten. Geeft (gekozen id of None, lijst van even goede kandidaten).
 
-    Eén beste kandidaat: die. Meerdere even goede: de bekendste als die duidelijk bekender is
-    (DUIDELIJK_BEKENDER), anders None (dan moet er gevraagd worden wie bedoeld wordt).
+    Eén beste kandidaat: die. Meerdere even goede: de enige "van België" als er precies één is
+    (dit is een chatbot over de Belgische familie: "Leopold II" is de koning, niet de keizer),
+    anders de bekendste als die duidelijk bekender is (DUIDELIJK_BEKENDER), anders None
+    (dan moet er gevraagd worden wie bedoeld wordt).
     """
     beste = [q for q in gevonden if scores[q] == scores[gevonden[0]]] if gevonden else []
     if len(beste) == 1:
         return beste[0], beste
+    belgen = [q for q in beste if belgisch(G, q)]
+    if len(belgen) == 1:
+        return belgen[0], beste
     if len(beste) > 1 and bekendheid(G, beste[0]) >= DUIDELIJK_BEKENDER * max(bekendheid(G, beste[1]), 1):
         return beste[0], beste
     return None, beste
+
+
+def belgisch(G, q):
+    return "belgie" in woorden(G.nodes[q]["naam"])
 
 
 def opmerking_keuze(G, gekozen, beste, tekst):
@@ -133,8 +157,10 @@ def opmerking_keuze(G, gekozen, beste, tekst):
     if not andere:
         return None
     namen = ", ".join(f"{G.nodes[q]['naam']} ({G.nodes[q].get('geboren') or '?'})" for q in andere[:3])
+    reden = ("de enige van België met die naam" if [q for q in beste if belgisch(G, q)] == [gekozen]
+             else "de bekendste met die naam")
     return (f"'{tekst}' is opgevat als {G.nodes[gekozen]['naam']} ({G.nodes[gekozen].get('geboren') or '?'}), "
-            f"de bekendste met die naam. Er is ook: {namen}.")
+            f"{reden}. Er is ook: {namen}.")
 
 
 def kies_persoon(G, id_of_naam):

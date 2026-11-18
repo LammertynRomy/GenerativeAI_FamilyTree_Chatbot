@@ -34,6 +34,7 @@ MODEL = os.getenv("OLLAMA_MODEL", "qwen3:8b")
 SERVERS = {
     "stamboom": os.getenv("STAMBOOM_URL", "http://localhost:8000/mcp"),
     "verhalen": os.getenv("VERHALEN_URL", "http://localhost:8001/mcp"),
+    "wikidata": os.getenv("WIKIDATA_URL", "http://localhost:8002/mcp"),
 }
 # Contextvenster in tokens. Toolresultaten (stukken tekst, JSON) zijn lang; met de standaard
 # van Ollama valt het begin van het gesprek (de systeemprompt!) er soms uit.
@@ -45,7 +46,9 @@ Regels:
 1. Familierelaties haal je ALTIJD op met de stamboomtools, nooit uit je eigen kennis. Roep meteen de tool aan die past bij het woord in de vraag:
    - vader, moeder, ouders -> ouders
    - zoon, dochter, kinderen -> kinderen; "kinderen van X met Y" -> kinderen(persoon=X, met=Y)
-   - partner, echtgenoot, echtgenote, man, vrouw, getrouwd met -> partner (ook "de eerste partner van X" of "de tweede vrouw van X": dat zijn GEEN ouders)
+   - partner, echtgenoot, echtgenote, man, vrouw, getrouwd met, trouwdatum, "wanneer/waar trouwde X", "de eerste/tweede vrouw (of man, partner) van X", "hoeveel keer getrouwd" -> partners (dat zijn GEEN ouders)
+   - koning, ambt, titel, hertog van Brabant, opvolger, voorganger, "wanneer werd X koning", "wie was koning na/voor X" -> ambten
+   - de rij koningen zonder één bepaalde persoon: "wie was de eerste/derde koning", "hoeveel koningen had België" -> koningen
    - broer, zus, broers en zussen -> broers_zussen
    - grootouders, kleinkinderen, ooms, tantes, neven, nichten, schoonvader, schoonmoeder, schoonzoon, schoondochter, schoonbroer, schoonzus, stiefouders -> familieleden (met de passende soort)
    - "hoe is X familie van Y", "wat is X voor Y", "is X de ... van Y" -> vind_relatie. Geef BEIDE antwoorden uit "antwoorden" letterlijk, eerst het antwoord over X (bv. "Boudewijn I van België is de oom van Filip van België. Filip van België is de neef van Boudewijn I van België.").
@@ -67,11 +70,21 @@ def taalmodel():
                       reasoning=denken)
 
 
+# Tools die op een server bestaan maar die de agent niet krijgt.
+# partner: partners (wikidata-server) geeft dezelfde personen (allebei Wikidata P26), plus de
+# trouwdata en de juiste volgorde. Met beide tools koos het model soms partner, dat op
+# geboortejaar sorteert, en dan klopte "de eerste vrouw van X" niet (bv. bij Sybille de Selys
+# Longchamps). partner blijft bestaan op de stamboomserver (Inspector, tests).
+# De wikidata-tool heette eerst "huwelijken": dan koos het model bij "de man/vrouw van X" vaak
+# ouders. Met de naam "partners" ging dat bij alle testvragen goed.
+VERBORGEN = {"partner"}
+
+
 async def maak_agent():
-    """Verbindt met beide MCP-servers, haalt hun tools op en maakt de agent."""
+    """Verbindt met de MCP-servers, haalt hun tools op en maakt de agent."""
     client = MultiServerMCPClient({naam: {"url": url, "transport": "streamable_http"}
                                    for naam, url in SERVERS.items()})
-    tools = await client.get_tools()
+    tools = [t for t in await client.get_tools() if t.name not in VERBORGEN]
     return create_agent(taalmodel(), tools, system_prompt=SYSTEEM), [t.name for t in tools]
 
 
@@ -214,7 +227,9 @@ def onbekend_in(antwoord, woorden, jaren):
     for naam in namen_in(antwoord):
         delen = [d for d in re.findall(r"[a-z]+", normaal(naam))
                  if len(d) > 1 and not ROMEINS.match(d) and d not in GEEN_NAAM | ALTIJD_GOED]
-        if any(d not in woorden for d in delen) and naam not in onbekend:
+        # meervoud of bezit ("de Astrids", "Filips vader") telt als dezelfde naam
+        if any(d not in woorden and d.removesuffix("s") not in woorden for d in delen) \
+                and naam not in onbekend:
             onbekend.append(naam)
     onbekend += [j for j in dict.fromkeys(re.findall(r"\b1\d{3}\b|\b20\d{2}\b", antwoord)) if j not in jaren]
     return onbekend
