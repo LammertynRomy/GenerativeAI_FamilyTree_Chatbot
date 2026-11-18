@@ -1,7 +1,7 @@
-# Stamboom-chatbot
+# RoyalBot
 
-Chatbot die vragen over de Belgische koninklijke familie beantwoordt. Relaties komen uit
-een stamboomgraaf (Wikidata), niet uit het geheugen van het taalmodel.
+RoyalBot is een chatbot die vragen over de Belgische koninklijke familie beantwoordt.
+Relaties komen uit een stamboomgraaf (Wikidata), niet uit het geheugen van het taalmodel.
 
 ## Starten
 
@@ -15,6 +15,7 @@ docker compose up          # bouwt de image de eerste keer en start alles
 |---|---|
 | Stamboom-MCP-server | http://localhost:8000/mcp |
 | Verhalen-MCP-server (Wikipedia en RAG) | http://localhost:8001/mcp |
+| Streamlit-demo (chat en stamboom, stap 9) | http://localhost:8501 |
 | MCP Inspector (tools testen zonder taalmodel) | http://localhost:6274 |
 | Postgres met pgvector (gebruiker/wachtwoord/database: `stamboom`) | localhost:5432 |
 
@@ -94,6 +95,33 @@ kinderen bij "had Leopold I kinderen met Louise Marie"). Niet opgevangen: een ec
 een verkeerde rol. Gemeten op de vragen uit `tests/vragen.csv` (64, zonder de vervolgvraag): 2 keer een
 nieuwe poging, geen terecht antwoord geweigerd.
 
+## Streamlit-demo (stap 9)
+
+```bash
+docker compose up        # start ook de app; open http://localhost:8501
+```
+
+Ollama moet draaien met het model uit stap 7 (anders: `OLLAMA_MODEL=... docker compose up`).
+Links de chat, rechts de stamboom. Alles past op één
+scherm: de pagina scrollt niet, enkel de chat zelf.
+
+- De stamboom is een klassieke stamboom: partners naast elkaar met een stippellijn, hun
+  kinderen eronder aan een balk, één generatie per rij. Graphviz (`dot`, zit in de
+  Docker-image) kiest de volgorde zodat zo weinig mogelijk lijnen kruisen; partners vormen
+  daarbij één blok, zodat ze altijd naast elkaar staan. De lijnen tekenen we zelf (SVG).
+  Niets is versleepbaar; zoomen (scrollwiel, knoppen) en verschuiven (slepen) kan wel.
+- De personen uit het laatste antwoord lichten fluogeel op: de ID's uit de stamboomtools, en bij
+  een verhaalvraag de personen over wie de gevonden Wikipedia-artikels gaan. Mannen staan in
+  het blauwgrijs, vrouwen in het groengrijs.
+- Standaard toont de stamboom enkel die personen plus hun ouders, kinderen en partners (bij meer
+  dan 10 personen enkel die personen). De schakelaar "Hele stamboom" toont alle 312 personen;
+  dat blijft druk (veel huwelijken tussen families geven lange lijnen).
+- Onder elk antwoord in kleine letters: hoe een vervolgvraag begrepen werd, de duur, de
+  gebruikte tools en of de namencontrole moest ingrijpen.
+- De agent wordt maar één keer gemaakt (`@st.cache_resource`), in een eigen event loop
+  (de agent is async, Streamlit niet). Vervolgvragen werken zoals in de terminal.
+- Alles zit in de pagina zelf (geen CDN): de demo werkt ook zonder internet.
+
 ## Mappen
 
 - `data/`: personen.json (stap 1), stamboom.json (de graaf, stap 2), correcties.json, wiki/ (stap 5)
@@ -101,4 +129,5 @@ nieuwe poging, geen terecht antwoord geweigerd.
 - `stamboom/`: ophalen uit Wikidata, graaf bouwen, MCP-server, naar Postgres, personen op naam zoeken
 - `verhalen/`: Wikipedia ophalen, opknippen, embeddings en hybride zoeken (RAG), MCP-server
 - `agent/`: de agent (Ollama + beide MCP-servers)
+- `app/`: de Streamlit-demo en het tekenen van de stamboom
 - `tests/`: pytest-tests
