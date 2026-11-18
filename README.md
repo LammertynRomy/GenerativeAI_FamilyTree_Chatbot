@@ -15,6 +15,7 @@ docker compose up          # bouwt de image de eerste keer en start alles
 |---|---|
 | Stamboom-MCP-server | http://localhost:8000/mcp |
 | Verhalen-MCP-server (Wikipedia en RAG) | http://localhost:8001/mcp |
+| Streamlit-demo (chat en stamboom, stap 9) | http://localhost:8501 |
 | MCP Inspector (tools testen zonder taalmodel) | http://localhost:6274 |
 | Postgres met pgvector (gebruiker/wachtwoord/database: `stamboom`) | localhost:5432 |
 
@@ -94,6 +95,27 @@ kinderen bij "had Leopold I kinderen met Louise Marie"). Niet opgevangen: een ec
 een verkeerde rol. Gemeten op de vragen uit `tests/vragen.csv` (64, zonder de vervolgvraag): 2 keer een
 nieuwe poging, geen terecht antwoord geweigerd.
 
+## Streamlit-demo (stap 9)
+
+```bash
+docker compose up        # start ook de app; open http://localhost:8501
+```
+
+Ollama moet draaien met het model uit stap 7 (anders: `OLLAMA_MODEL=... docker compose up`).
+Links de chat met vier voorbeeldvragen als knoppen, rechts de stamboom (pyvis, per generatie).
+
+- De personen uit het laatste antwoord lichten oranje op: de ID's uit de stamboomtools, en bij
+  een verhaalvraag de personen over wie de gevonden Wikipedia-artikels gaan.
+- Standaard toont de stamboom enkel die personen plus hun ouders, kinderen en partners (bij meer
+  dan 10 personen enkel die personen): alle 312 tegelijk is onleesbaar. De schakelaar
+  "Hele stamboom" toont toch alles.
+- Onder elk antwoord: de duur, de gebruikte tools, de namencontrole en een uitklapblok
+  "Bronnen" met het pad in de stamboom (bij `vind_relatie`), de Wikipedia-links, de
+  Wikidata-relaties en de toolaanroepen.
+- De agent wordt maar één keer gemaakt (`@st.cache_resource`), in een eigen event loop
+  (de agent is async, Streamlit niet). Vervolgvragen werken zoals in de terminal.
+- vis.js zit in de HTML zelf: de stamboom werkt ook zonder internet.
+
 ## Mappen
 
 - `data/`: personen.json (stap 1), stamboom.json (de graaf, stap 2), correcties.json, wiki/ (stap 5)
@@ -101,4 +123,5 @@ nieuwe poging, geen terecht antwoord geweigerd.
 - `stamboom/`: ophalen uit Wikidata, graaf bouwen, MCP-server, naar Postgres, personen op naam zoeken
 - `verhalen/`: Wikipedia ophalen, opknippen, embeddings en hybride zoeken (RAG), MCP-server
 - `agent/`: de agent (Ollama + beide MCP-servers)
+- `app/`: de Streamlit-demo en het tekenen van de stamboom
 - `tests/`: pytest-tests

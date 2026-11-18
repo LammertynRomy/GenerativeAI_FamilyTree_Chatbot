@@ -1,6 +1,6 @@
 # Alles starten:  docker compose up
 # Chatten met de agent (stap 7):  docker compose run --rm agent
-# Later komt hier de app (Streamlit) bij.
+# De demo (stap 9):  docker compose up, dan http://localhost:8501
 
 services:
   # De stamboom-MCP-server (stap 3), bereikbaar op http://localhost:8000/mcp
@@ -65,6 +65,31 @@ services:
       VERHALEN_URL: http://verhalen:8001/mcp
     extra_hosts:
       # op Docker Desktop (Windows/Mac) bestaat dit al; op Linux is deze regel nodig
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - stamboom
+      - verhalen
+
+  # De Streamlit-demo (stap 9): chat links, stamboom rechts. Open http://localhost:8501
+  # Gebruikt dezelfde agent als hierboven, dus Ollama moet op de laptop draaien.
+  app:
+    build: .
+    command: >
+      streamlit run app/main.py --server.address=0.0.0.0 --server.port=8501
+      --server.headless=true --browser.gatherUsageStats=false
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - .:/app
+    environment:
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
+      STAMBOOM_URL: http://stamboom:8000/mcp
+      VERHALEN_URL: http://verhalen:8001/mcp
+      # de app tekent de stamboom zelf, uit dezelfde bron als de stamboomserver
+      DATABASE_URL: postgresql://stamboom:stamboom@db:5432/stamboom
+      STAMBOOM_BRON: ${STAMBOOM_BRON:-json}
+    extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
       - stamboom
