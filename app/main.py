@@ -203,5 +203,5 @@ with boom:
     with st.container(key="boomvak"):
         # onze eigen HTML (namen uit de stamboom), geen invoer van gebruikers of het model
         st.iframe(teken(G, tonen, oplichten), height=500)   # echte hoogte: zie STIJL
-    st.caption(f"Scrollen om te zoomen, slepen om te verschuiven · stippellijn: partners · "
+    st.caption(f"Scrollen om te zoomen, slepen om te verschuiven"
                f"bron: {graafbron} (Wikidata)")
