@@ -7,6 +7,10 @@
     "verhalen": {
       "type": "streamable-http",
       "url": "http://verhalen:8001/mcp"
+    },
+    "wikidata": {
+      "type": "streamable-http",
+      "url": "http://wikidata:8002/mcp"
     }
   }
 }

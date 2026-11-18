@@ -11,7 +11,7 @@ moet terugvragen wie bedoeld wordt) en "N kinderen samen" (x en y hebben N kinde
 De kolom probleem beschrijft wat er bij het testen van de agent (stap 7) misliep met die
 vraag en hoe het opgelost werd, of "(open)" als het nog niet opgelost is: voor het verslag.
 
-De andere soorten (verhaal, agent, vervolgvraag, buiten onderwerp) hangen af van het
+De andere soorten (verhaal, wikidata, agent, vervolgvraag, buiten onderwerp) hangen af van het
 taalmodel; die worden in stap 8 met de agent beoordeeld en hier overgeslagen.
 """
 import csv

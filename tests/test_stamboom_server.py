@@ -143,7 +143,7 @@ def test_familieleden(persoon, soort, verwacht):
 def test_samenvatting_met_juiste_rollen():
     zin = server.broers_zussen("Filip")["samenvatting"]
     assert "Astrid van Saksen-Coburg (zus" in zin and "Delphine van Saksen-Coburg (halfzus" in zin
-    assert "trouwdata staan niet in de stamboom" in server.partner("Leopold I")["samenvatting"]
+    assert "voor de trouwdata" in server.partner("Leopold I")["samenvatting"]
 
 
 def test_kinderen_met_andere_ouder():
@@ -158,3 +158,29 @@ def test_kinderen_met_onbekende_ouder_geeft_alle_kinderen():
     assert len(uit["kinderen"]) == 7
     assert "Arcadie Claret" in uit["samenvatting"]
     assert "geen andere ouder" in uit["opmerking"]
+
+
+# ---------- naamzoeker: titels, "van België" en geboortejaar ----------
+def test_leopold_ii_is_de_koning_niet_de_keizer():
+    # "keizer" is een titel: "Keizer Leopold II" mag niet exact zijn voor "Leopold II"
+    uit = server.zoek_persoon("Leopold II")
+    assert uit["kandidaten"][0]["id"] == "Q12967"
+    assert server.ouders("Leopold II")["persoon"]["id"] == "Q12967"
+    assert "enige van België" in server.ouders("Leopold II")["opmerking"]
+
+
+def test_wie_de_titel_noemt_krijgt_de_keizer():
+    assert server.ouders("keizer Leopold II")["persoon"]["naam"] == "Keizer Leopold II"
+
+
+def test_titel_groothertog():
+    assert server.ouders("groothertog Henri van Luxemburg")["persoon"]["id"] == "Q16004"
+
+
+def test_geboortejaar_tussen_haakjes():
+    assert server.ouders("prins Boudewijn (1869)")["persoon"]["id"] == "Q635716"
+    assert server.ouders("Boudewijn")["persoon"]["id"] == "Q12976"  # zonder jaar: de koning
+
+
+def test_prinses_elisabeth_van_belgie():
+    assert server.ouders("Elisabeth van België")["persoon"]["id"] == "Q830697"

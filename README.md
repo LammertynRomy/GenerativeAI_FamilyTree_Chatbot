@@ -15,6 +15,7 @@ docker compose up          # bouwt de image de eerste keer en start alles
 |---|---|
 | Stamboom-MCP-server | http://localhost:8000/mcp |
 | Verhalen-MCP-server (Wikipedia en RAG) | http://localhost:8001/mcp |
+| Wikidata-MCP-server (trouwdata, ambten, opvolging; via een externe MCP) | http://localhost:8002/mcp |
 | Streamlit-demo (chat en stamboom, stap 9) | http://localhost:8501 |
 | MCP Inspector (tools testen zonder taalmodel) | http://localhost:6274 |
 | Postgres met pgvector (gebruiker/wachtwoord/database: `stamboom`) | localhost:5432 |
@@ -24,7 +25,7 @@ de ID kopiëren en gebruiken in `ouders`, `kinderen`, `partner` of `broers_zusse
 `vind_relatie` neemt twee ID's en zegt hoe die personen familie zijn (in beide richtingen).
 
 De Inspector toont beide servers (uit `inspector/servers.json`): zet met de schakelaar
-de server aan die je wilt testen, `stamboom` of `verhalen`.
+de server aan die je wilt testen, `stamboom`, `verhalen` of `wikidata`.
 `zoek_in_verhalen` zoekt in de database (optioneel enkel over één persoon) en `lees_artikel`
 geeft de inleiding of één sectie van een gevonden artikel. Beide gebruiken enkel de artikels in
 `data/wiki/`, niets live: ontbreekt een onderwerp, voeg het dan toe aan `GEBEURTENISSEN` in
@@ -95,6 +96,47 @@ kinderen bij "had Leopold I kinderen met Louise Marie"). Niet opgevangen: een ec
 een verkeerde rol. Gemeten op de vragen uit `tests/vragen.csv` (64, zonder de vervolgvraag): 2 keer een
 nieuwe poging, geen terecht antwoord geweigerd.
 
+## Externe MCP: Wikidata (trouwdata, ambten en opvolging)
+
+De stamboom kent geen trouwdata en geen opvolging. Die haalt de server `wikidata/server.py`
+live op bij een **externe MCP-server**: de officiële
+[Wikidata-MCP van Wikimedia Deutschland](https://www.wikidata.org/wiki/Wikidata:MCP)
+(`https://wd-mcp.wmcloud.org/mcp/`, geen login nodig).
+
+```
+agent ──► wikidata-MCP (eigen server, 3 tools) ──► Wikidata-MCP van Wikimedia (extern)
+```
+
+- `partners(persoon)`: met wie, wanneer en waar, in volgorde van trouwdatum, tot wanneer
+  en door wiens overlijden. Lost "wie was de eerste vrouw van Leopold I?" op.
+- `ambten(persoon)`: Koning der Belgen, Hertog van Brabant ... met begin, einde, voorganger en
+  opvolger. Lost "wie werd koning na Boudewijn?" op.
+- `koningen()`: de rij koningen der Belgen met begin en einde (één vaste SPARQL-vraag via de
+  externe tool `execute_sparql`). Voor "wie was de eerste koning?".
+
+De agent krijgt de tool `partner` van de stamboomserver niet meer (`VERBORGEN` in
+`agent/agent.py`): `partners` geeft dezelfde personen (allebei Wikidata P26, voor alle 312
+personen gelijk) plus de juiste volgorde. `partner` sorteert op geboortejaar, en dat gaf soms een
+fout antwoord op "de eerste man van X" (bv. Sybille de Selys Longchamps). In de Inspector en de
+tests blijft `partner` bestaan. De wikidata-tool heette eerst `huwelijken`, maar dan koos het
+model bij "de man van Mathilde" vaak `ouders`; met de naam `partners` ging het telkens goed.
+
+Waarom niet de agent rechtstreeks met de externe server verbinden? Die heeft algemene tools
+(`search_items`, `execute_sparql` ...): het model moet dan zelf Wikidata-ID's, P-codes en SPARQL
+kiezen, en dat doet een 8B-model onbetrouwbaar. Onze server stelt vaste vragen
+(`get_statement_values` voor P26, P39 en P97, en één vaste SPARQL-vraag) met de ID's uit de stamboom en geeft een
+kant-en-klare zin terug. Enkel personen uit de stamboom kunnen opgevraagd worden.
+
+Elk antwoord van de externe server wordt bewaard in `data/wikidata_cache.json`. Zonder internet
+(bv. tijdens de demo) gebruikt de server die cache; de bron vermeldt dan "uit de cache".
+Weet Wikidata iets niet (bv. geen huwelijk), dan staat er een lege tekst in de cache: ook dat
+is een antwoord, zodat de server offline "geen huwelijk" kan zeggen in plaats van een fout.
+
+```bash
+docker compose run --rm wikidata python wikidata/server.py --cache-vullen   # cache opnieuw vullen (~5 min)
+WIKIDATA_MODUS=cache docker compose up        # nooit naar internet, enkel de cache (herhaalbare evaluatie)
+```
+
 ## Streamlit-demo (stap 9)
 
 ```bash
@@ -128,6 +170,7 @@ scherm: de pagina scrollt niet, enkel de chat zelf.
 - `db/`: schema.sql met de tabellen personen, relaties en stukken
 - `stamboom/`: ophalen uit Wikidata, graaf bouwen, MCP-server, naar Postgres, personen op naam zoeken
 - `verhalen/`: Wikipedia ophalen, opknippen, embeddings en hybride zoeken (RAG), MCP-server
-- `agent/`: de agent (Ollama + beide MCP-servers)
+- `wikidata/`: MCP-server voor trouwdata en ambten, client van de externe Wikidata-MCP
+- `agent/`: de agent (Ollama + de drie MCP-servers)
 - `app/`: de Streamlit-demo en het tekenen van de stamboom
 - `tests/`: pytest-tests

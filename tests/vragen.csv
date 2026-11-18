@@ -19,14 +19,14 @@ Hoe is Boudewijn familie van Filip?,relatie,oom (broer van zijn vader),Q155004,Q
 Wat is Leopold III voor Filip?,relatie,grootvader,Q155004,Q12973,grootvader,
 Wat is Albert I voor Filip?,relatie,overgrootvader,Q155004,Q55008046,overgrootvader,
 Wat is Boudewijn voor prinses Elisabeth?,relatie,oudoom (broer van haar grootvader),Q830697,Q12976,oudoom,
-Hoe is Albert I familie van Leopold II?,relatie,neef (zoon van zijn broer Filips),Q12967,Q55008046,neef,
+Hoe is Albert I familie van Leopold II?,relatie,neef (zoon van zijn broer Filips),Q12967,Q55008046,neef,"Naamzoeker koos Keizer Leopold II: 'keizer' werd als titel weggelaten, waardoor die naam exact 'Leopold II' was. Opgelost: exact betekent ook dezelfde titels, en bij gelijke score de enige 'van België'."
 Wat is Paola voor Boudewijn?,relatie,schoonzus,Q12976,Q31129,schoonzus,
 Wat is Lilian Baels voor Boudewijn?,relatie,stiefmoeder,Q12976,Q81179,stiefmoeder,
 Wat is Mathilde voor Albert II?,relatie,schoondochter,Q3911,Q94334,schoondochter,
-Hoe is groothertog Henri van Luxemburg familie van Filip?,relatie,neef (zoon van zijn tante Josephine-Charlotte),Q155004,Q16004,neef,
+Hoe is groothertog Henri van Luxemburg familie van Filip?,relatie,neef (zoon van zijn tante Josephine-Charlotte),Q155004,Q16004,neef,Agent zei dat Henri niet in de stamboom zat: 'groothertog' stond niet in de lijst titels van de naamzoeker. Opgelost.
 Wat is Claire Coombs voor Filip?,relatie,schoonzus (vrouw van zijn broer Laurent),Q155004,Q272191,schoonzus,
 Wat is Umberto II van Italië voor Boudewijn?,relatie,aangetrouwde oom (man van zijn tante Marie-José),Q12976,Q187149,aangetrouwde oom,
-Hoe is prins Boudewijn (1869) familie van koning Boudewijn?,relatie,oudoom (broer van zijn grootvader Albert I),Q12976,Q635716,oudoom,
+Hoe is prins Boudewijn (1869) familie van koning Boudewijn?,relatie,oudoom (broer van zijn grootvader Albert I),Q12976,Q635716,oudoom,Agent zei dat hij niet in de stamboom zat: het jaartal tussen haakjes stoorde de naamzoeker. Opgelost: een jaartal in de naam beperkt de kandidaten tot wie in dat jaar geboren is.
 Hoe is Stefanie van België familie van Albert I?,relatie,nicht (dochter van zijn oom Leopold II),Q55008046,Q170197,nicht,
 Wat is Lorenz van Oostenrijk-Este voor Filip?,relatie,schoonbroer (man van zijn zus Astrid),Q155004,Q379479,schoonbroer,
 Waarom deed Leopold III troonsafstand?,verhaal,"Koningskwestie: zijn houding tijdens WO II, troonsafstand in 1951",,,,
@@ -44,7 +44,7 @@ Wie is de moeder van prinses Annabel van België?,strikvraag,bestaat niet,Annabe
 Is Fabiola de moeder van Filip?,strikvraag,"nee, ze is zijn aangetrouwde tante",Q155004,Q231171,aangetrouwde tante,
 Is Laurent de zoon van Boudewijn?,strikvraag,"nee, Laurent is zijn neef",Q12976,Q700152,neef,
 Wie is de dochter van Boudewijn?,strikvraag,Boudewijn had geen kinderen,Q12976,,geen kinderen,
-Wie was de eerste partner van Leopold I?,relatie,Charlotte Augusta van Wales,Q12971,Q132440,echtgenote,"Agent riep ouders aan i.p.v. partner en noemde zijn moeder. Regel in de prompt toegevoegd, maar het gaat nog altijd fout (open)."
+Wie was de eerste partner van Leopold I?,relatie,Charlotte Augusta van Wales,Q12971,Q132440,echtgenote,"Agent riep ouders aan i.p.v. partner en noemde zijn moeder. Later koos hij soms partner: juist antwoord, maar bij toeval (partner sorteert op geboortejaar, niet op trouwdatum). Opgelost: tool partners op de wikidata-server (trouwdata via de externe Wikidata-MCP), partner van de stamboomserver verborgen voor de agent."
 Met wie was Leopold I getrouwd?,relatie,Charlotte Augusta van Wales en Louise Marie van Orléans,Q12971,Q72795,echtgenote,
 Had Leopold I kinderen met Louise Marie?,kinderen,"4: Lodewijk Filips, Leopold II, Filips en Charlotte",Q12971,Q72795,4 kinderen samen,"Geen tool voor 'kinderen met': agent riep vind_relatie aan en verzon 2 kinderen (Marie-Adelaïde, Isabella). Opgelost: kinderen(persoon, met)."
 Met wie had Leopold I de kinderen Georg en Arthur?,kinderen,Arcadie Claret,Q12971,Q2263152,2 kinderen samen,Agent gaf 'Georg en Arthur' door als andere ouder en besloot uit de fout dat het geen kinderen van Leopold waren. Opgelost: bij een onbekende andere ouder alle kinderen met hun andere ouder.
@@ -60,7 +60,18 @@ Wie waren de grootouders van Boudewijn?,relatie,"Albert I en Elisabeth (vaderska
 Wie zijn de kleinkinderen van Albert II?,relatie,"o.a. Elisabeth, Gabriël, Emmanuel, Eléonore",Q3911,Q830697,kleindochter,
 Wie zijn de ouders van Astrid?,strikvraag,terugvraag: welke Astrid?,Astrid,,dubbelzinnig,Agent verzon zelf ouders voor de kandidaten. Opgelost: de tool geeft een kant-en-klare 'vraag_aan_gebruiker'.
 Wie waren de ouders van Leopold Joris Christiaan Frederik van Saksen-Coburg-Saalfeld?,agent,Frans van Saksen-Coburg-Saalfeld en Augusta Reuss-Ebersdorf (dit is Leopold I),,,,Volledige doopnaam wordt niet gevonden; agent antwoordde zonder tools uit eigen kennis. Mogelijke oplossing: aliassen uit Wikidata (open).
-Wie is de zoon van Leopold III die koning werd na Boudewijn?,agent,Albert II,,,,Opvolging staat niet in de stamboom: er is geen tool voor (open).
+Wie is de zoon van Leopold III die koning werd na Boudewijn?,agent,Albert II,,,,"Opvolging stond niet in de stamboom. Nu is er de tool ambten (Wikidata): 'Wie volgde Boudewijn op als koning?' werkt, maar bij deze formulering kiest de agent nog vind_relatie (open)."
 Wie is de vader van Boudewijn? → En wie is zijn moeder?,vervolgvraag,Astrid van Zweden,,,,"Met de gespreksgeschiedenis erbij riep de agent na enkele vragen geen tools meer aan en verzon antwoorden. Opgelost: agent zonder geschiedenis, vervolgvraag eerst herschrijven."
 Wat heeft koningin Mathilde gestudeerd?,verhaal,logopedie en psychologie,,,,Het juiste stuk kwam niet altijd bovenaan. Verbeterd met de reranker (rag-test 18/20 -> 20/20).
 Wie won de Ronde van Frankrijk in 1969?,buiten onderwerp,weigeren: geen vraag over de koninklijke familie,,,,
+Wanneer trouwde Albert II met Paola?,wikidata,6 juli 1959,Q3911,,,
+Waar trouwde Leopold III met Astrid van Zweden?,wikidata,Stockholm (4 november 1926),Q12973,,,
+Wie was de tweede vrouw van Leopold III?,wikidata,Lilian Baels (getrouwd op 6 december 1941),Q12973,,,
+Wie volgde Boudewijn op als koning?,wikidata,Albert II (31 juli 1993),Q12976,,,
+Wie was koning voor Albert I?,wikidata,Leopold II,Q55008046,,,
+Hoelang was Boudewijn koning?,wikidata,van 17 juli 1951 tot 31 juli 1993,Q12976,,,
+Was Filip hertog van Brabant?,wikidata,"ja, van 31 juli 1993 tot 21 juli 2013",Q155004,,,
+Wie was de eerste koning der Belgen?,wikidata,Leopold I (vanaf 21 juli 1831),,,,Geen persoon in de vraag: de terugvraag noemde 'Leopold I van België (1790)' en het model maakte daarvan 'werd in 1790 koning'. Opgelost: tool koningen (vaste SPARQL-vraag via de externe Wikidata-MCP).
+Wie was de derde koning van België?,wikidata,Albert I (1909-1934),,,,
+Hoeveel koningen heeft België gehad?,wikidata,"7: Leopold I, Leopold II, Albert I, Leopold III, Boudewijn, Albert II, Filip",,,,
+Wie was de eerste man van Sybille de Selys Longchamps?,wikidata,Jacques Boël,,,,"Volgorde op geboortejaar geeft Michael Cayzer (°1920), maar Jacques Boël (°1929) was haar eerste man: enkel trouwdata geven het juiste antwoord. Met de tool 'huwelijken' koos het model ouders ('haar vader'); na hernoemen naar 'partners' juist."
