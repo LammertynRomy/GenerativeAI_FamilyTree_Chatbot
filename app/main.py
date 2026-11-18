@@ -27,8 +27,26 @@ spec = importlib.util.spec_from_file_location("agent_module", MAP / "agent" / "a
 ag = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ag)
 
+NAAM = "RoyalBot"
+WELKOM = (f"Hallo, ik ben **{NAAM}**, ik beantwoord al je vragen over de Belgische koninklijke familie.")
 START = ["Q155004"]   # Filip: de stamboom bij het opstarten, voor er een vraag gesteld is
 WACHTTIJD = 300       # seconden; een klein model op een laptop kan traag zijn
+
+# Eigen icoontjes in de stijl en kleuren van de stamboom (zie stamboom_weergave.KLEUREN):
+# de chatbot is een mini-stamboom (koppel met stippellijn, lijn naar een kind), de gebruiker
+# een eenvoudig silhouet. Geen gezichtjes of robots.
+AVATAR = {
+    "assistant": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<rect width="32" height="32" rx="7" fill="#e3ece1"/>
+<g fill="none" stroke="#4f6e4a" stroke-width="1.6" stroke-linecap="round">
+<rect x="4.5" y="6.5" width="9" height="6" rx="1.5"/><rect x="18.5" y="6.5" width="9" height="6" rx="1.5"/>
+<path d="M13.5 9.5h5" stroke-dasharray="1.6 1.6"/><path d="M16 9.5v10"/>
+<rect x="11" y="19.5" width="10" height="6" rx="1.5"/></g></svg>""",
+    "user": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<rect width="32" height="32" rx="7" fill="#dfe7f0"/>
+<g fill="none" stroke="#4d6580" stroke-width="1.6" stroke-linecap="round">
+<circle cx="16" cy="12" r="4.5"/><path d="M8 25.5c0-4.6 3.6-7.5 8-7.5s8 2.9 8 7.5"/></g></svg>""",
+}
 
 
 # ---------- eenmalig opstarten (gedeeld door alle bezoekers, overleeft een rerun) ----------
@@ -96,14 +114,14 @@ def toon_extra(extra):
 
 
 def toon_bericht(bericht):
-    with st.chat_message(bericht["rol"]):
+    with st.chat_message(bericht["rol"], avatar=AVATAR[bericht["rol"]]):
         st.markdown(bericht["tekst"])
         if "extra" in bericht:
             toon_extra(bericht["extra"])
 
 
 # ---------- de pagina ----------
-st.set_page_config(page_title="Stamboom-chatbot", page_icon="👑", layout="wide")
+st.set_page_config(page_title=NAAM, page_icon="👑", layout="wide")
 st.html(STIJL)
 st.session_state.setdefault("berichten", [])     # wat we tonen
 st.session_state.setdefault("geschiedenis", [])  # voor vervolgvragen (zie agent.herschrijf)
@@ -121,7 +139,7 @@ chat, boom = st.columns([5, 6], gap="large")
 
 with chat:
     kop, knop = st.columns([3, 1], vertical_alignment="center")
-    kop.title("Stamboom-chatbot")
+    kop.title(NAAM)
     if knop.button("Nieuw gesprek", width="stretch"):
         for sleutel in ("berichten", "geschiedenis", "oplichten"):
             st.session_state[sleutel] = []
@@ -133,9 +151,9 @@ with vak:
         st.error("De MCP-servers zijn niet bereikbaar (starten ze nog op?). "
                  "Controleer `docker compose up` en herlaad de pagina.\n\n"
                  f"`{type(fout).__name__}: {fout}`")
-    elif not st.session_state.berichten and not vraag:
-        st.info("Vragen over de Belgische koninklijke familie: relaties komen uit de stamboom "
-                "(Wikidata), verhalen uit Wikipedia. Stel hieronder een vraag.")
+    # RoyalBot stelt zich één keer voor, als eerste bericht. Enkel voor de weergave: het zit
+    # niet in de systeemprompt of de geschiedenis, dus de agent herhaalt het niet bij elk antwoord.
+    toon_bericht({"rol": "assistant", "tekst": WELKOM})
     for bericht in st.session_state.berichten:
         toon_bericht(bericht)
 
@@ -143,7 +161,7 @@ with vak:
         gebruiker = {"rol": "user", "tekst": vraag}
         st.session_state.berichten.append(gebruiker)
         toon_bericht(gebruiker)
-        with st.chat_message("assistant"):
+        with st.chat_message("assistant", avatar=AVATAR["assistant"]):
             with st.spinner("De agent zoekt het op..."):
                 try:
                     resultaat = achtergrond().doe(

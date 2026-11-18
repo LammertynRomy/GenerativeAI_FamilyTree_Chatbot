@@ -1,7 +1,7 @@
-# Stamboom-chatbot
+# RoyalBot
 
-Chatbot die vragen over de Belgische koninklijke familie beantwoordt. Relaties komen uit
-een stamboomgraaf (Wikidata), niet uit het geheugen van het taalmodel.
+RoyalBot is een chatbot die vragen over de Belgische koninklijke familie beantwoordt.
+Relaties komen uit een stamboomgraaf (Wikidata), niet uit het geheugen van het taalmodel.
 
 ## Starten
 
