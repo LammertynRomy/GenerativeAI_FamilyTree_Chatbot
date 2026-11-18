@@ -1,8 +1,8 @@
 """Stap 9: de Streamlit-demo. Links de chat met de agent, rechts de stamboom.
 
-De personen uit het laatste antwoord lichten op in de stamboom. Onder elk antwoord staat een
-uitklapblok "Bronnen" met het pad in de stamboom, de gebruikte tools en de bronnen
-(Wikidata-relaties en Wikipedia-links).
+De personen uit het laatste antwoord lichten op in de stamboom. Onder elk antwoord staat in
+kleine letters hoe de vraag begrepen werd, hoe lang het duurde en welke tools gebruikt werden.
+Alles past op één scherm: de pagina scrollt niet, enkel de chat en de stamboom zelf.
 
 Starten:
     docker compose up            # en dan http://localhost:8501
@@ -10,11 +10,9 @@ Ollama moet op de laptop zelf draaien (zie README, stap 7).
 """
 import asyncio
 import importlib.util
-import re
 import sys
 import threading
 from pathlib import Path
-from urllib.parse import unquote
 
 import streamlit as st
 
@@ -22,19 +20,13 @@ MAP = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(MAP / "app"), str(MAP / "stamboom")]
 
 from personen import laad_graaf  # noqa: E402  (na het aanpassen van sys.path)
-from stamboom_weergave import generaties, paden, personen_uit_bronnen, teken, uitsnede  # noqa: E402
+from stamboom_weergave import personen_uit_bronnen, teken, uitsnede  # noqa: E402
 
 # agent/agent.py inladen via zijn pad: "import agent" zou de map agent/ kunnen vinden
 spec = importlib.util.spec_from_file_location("agent_module", MAP / "agent" / "agent.py")
 ag = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ag)
 
-VOORBEELDEN = [
-    "Wie is de vader van koning Boudewijn?",
-    "Hoe is Filip familie van Boudewijn?",
-    "Waarom deed Leopold III troonsafstand?",
-    "Wie is de zus van Napoleon van België?",
-]
 START = ["Q155004"]   # Filip: de stamboom bij het opstarten, voor er een vraag gesteld is
 WACHTTIJD = 300       # seconden; een klein model op een laptop kan traag zijn
 
@@ -69,21 +61,30 @@ def start_agent():
 
 @st.cache_resource(show_spinner="Stamboom inladen...")
 def stamboom():
-    G, bron = laad_graaf()
-    return G, bron, generaties(G)
+    return laad_graaf()
+
+
+# Alles past op één scherm: de chat en de stamboom krijgen de hoogte van het venster min
+# de rest (titel, knoppen, invoerveld), zodat de pagina zelf nooit hoeft te scrollen.
+# De kop van Streamlit (met het bewegende icoon rechtsboven tijdens het zoeken) gaat weg.
+STIJL = """<style>
+header[data-testid="stHeader"], [data-testid="stStatusWidget"], [data-testid="stToolbar"],
+[data-testid="stDecoration"] { display: none !important; }
+[data-testid="stMainBlockContainer"] { padding: 1.1rem 2rem 0 2rem !important; max-width: 100% !important; }
+h1 { padding: 0 !important; font-size: 1.7rem !important; }
+[data-testid="stLayoutWrapper"]:has(> .st-key-chatvak), .st-key-chatvak {
+  height: max(220px, calc(100vh - 170px)) !important;
+  flex: 0 0 max(220px, calc(100vh - 170px)) !important; }
+[data-testid="stLayoutWrapper"]:has(> .st-key-boomvak), .st-key-boomvak,
+.st-key-boomvak [data-testid="stElementContainer"], .st-key-boomvak iframe {
+  height: max(300px, calc(100vh - 165px)) !important; }
+.st-key-boomvak iframe { border: 1px solid rgba(49, 51, 63, 0.2); border-radius: 0.5rem; }
+</style>"""
 
 
 # ---------- weergave van één antwoord ----------
-def link(bron):
-    """Een URL als klikbare link met de titel van het artikel, anders de tekst zelf."""
-    if re.match(r"https?://", bron):
-        titel = bron.rstrip("/").rsplit("/", 1)[-1].split("#")[0]
-        return f"[{unquote(titel).replace('_', ' ')}]({bron})"
-    return bron
-
-
 def toon_extra(extra):
-    """De kleine lettertjes onder een antwoord en het uitklapblok Bronnen."""
+    """De kleine lettertjes onder een antwoord: hoe de vraag begrepen werd, duur en tools."""
     if extra.get("herschreven"):
         st.caption(f"Opgevat als: *{extra['herschreven']}*")
     tools = ", ".join(t["tool"] for t in extra["tools"]) or "geen"
@@ -92,21 +93,6 @@ def toon_extra(extra):
     if controle["opnieuw"]:
         st.caption("Namencontrole: eerst niet in de tools: " + ", ".join(controle["eerst_onbekend"])
                    + (" → geweigerd" if controle["onbekend"] else " → verbeterd na een nieuwe poging"))
-    if not (extra["tools"] or extra["bronnen"]):
-        return
-    with st.expander("Bronnen"):
-        for pad in paden(extra["tools"]):
-            st.markdown(f"**Pad in de stamboom:** {pad}")
-        wiki = [b for b in extra["bronnen"] if re.match(r"https?://", b)]
-        rest = [b for b in extra["bronnen"] if b not in wiki]
-        if wiki:
-            st.markdown("**Wikipedia**\n" + "\n".join(f"- {link(b)}" for b in wiki))
-        if rest:
-            st.markdown("**Stamboom**\n" + "\n".join(f"- {b}" for b in rest))
-        st.markdown("**Toolaanroepen**")
-        for t in extra["tools"]:
-            args = ", ".join(f"{k}={v!r}" for k, v in t["args"].items())
-            st.code(f"{t['tool']}({args})", language="python")
 
 
 def toon_bericht(bericht):
@@ -118,19 +104,12 @@ def toon_bericht(bericht):
 
 # ---------- de pagina ----------
 st.set_page_config(page_title="Stamboom-chatbot", page_icon="👑", layout="wide")
+st.html(STIJL)
 st.session_state.setdefault("berichten", [])     # wat we tonen
 st.session_state.setdefault("geschiedenis", [])  # voor vervolgvragen (zie agent.herschrijf)
 st.session_state.setdefault("oplichten", [])     # personen uit het laatste antwoord
 
-G, graafbron, rijen = stamboom()
-
-kop, knop = st.columns([5, 1])
-kop.title("Stamboom-chatbot")
-kop.caption("Vragen over de Belgische koninklijke familie. Relaties komen uit de stamboom "
-            f"(Wikidata), verhalen uit Wikipedia. Model: {ag.MODEL}.")
-if knop.button("Nieuw gesprek", width="stretch"):
-    for sleutel in ("berichten", "geschiedenis", "oplichten"):
-        st.session_state[sleutel] = []
+G, graafbron = stamboom()
 
 agent, fout = None, None
 try:
@@ -141,22 +120,22 @@ except Exception as e:  # meestal: de MCP-servers draaien niet (of starten nog o
 chat, boom = st.columns([5, 6], gap="large")
 
 with chat:
-    geklikt = None
-    rij1, rij2 = st.columns(2), st.columns(2)
-    for kolom, voorbeeld in zip(rij1 + rij2, VOORBEELDEN):
-        if kolom.button(voorbeeld, width="stretch", disabled=agent is None):
-            geklikt = voorbeeld
-    vak = st.container(height=560)
-    getypt = st.chat_input("Stel een vraag over de familie...", disabled=agent is None)
+    kop, knop = st.columns([3, 1], vertical_alignment="center")
+    kop.title("Stamboom-chatbot")
+    if knop.button("Nieuw gesprek", width="stretch"):
+        for sleutel in ("berichten", "geschiedenis", "oplichten"):
+            st.session_state[sleutel] = []
+    vak = st.container(height=400, key="chatvak")   # echte hoogte: zie STIJL
+    vraag = st.chat_input("Stel een vraag over de familie...", disabled=agent is None)
 
-vraag = getypt or geklikt
 with vak:
     if fout is not None:
         st.error("De MCP-servers zijn niet bereikbaar (starten ze nog op?). "
                  "Controleer `docker compose up` en herlaad de pagina.\n\n"
                  f"`{type(fout).__name__}: {fout}`")
     elif not st.session_state.berichten and not vraag:
-        st.info("Stel een vraag of kies een voorbeeld hierboven.")
+        st.info("Vragen over de Belgische koninklijke familie: relaties komen uit de stamboom "
+                "(Wikidata), verhalen uit Wikipedia. Stel hieronder een vraag.")
     for bericht in st.session_state.berichten:
         toon_bericht(bericht)
 
@@ -183,28 +162,28 @@ with vak:
             st.session_state.oplichten = oplichten
             st.session_state.berichten.append({
                 "rol": "assistant", "tekst": resultaat["antwoord"],
-                "extra": {k: resultaat[k] for k in
-                          ("herschreven", "tools", "bronnen", "controle", "seconden")}})
+                "extra": {k: resultaat[k] for k in ("herschreven", "tools", "controle", "seconden")}})
         # opnieuw tekenen, zodat het nieuwe antwoord netjes in de lijst staat en de
         # stamboom rechts de nieuwe personen toont
         st.rerun()
 
 with boom:
     oplichten = st.session_state.oplichten
-    links, rechts = st.columns([3, 2])
-    alles = rechts.toggle("Hele stamboom", help=f"Alle {G.number_of_nodes()} personen tonen")
+    uitleg, schakelaar = st.columns([3, 1], vertical_alignment="center")
+    alles = schakelaar.toggle("Hele stamboom", help=f"Alle {G.number_of_nodes()} personen tonen")
     if alles:
         tonen = set(G.nodes)
-        links.caption("De hele stamboom. Zoom in met het scrollwiel; oranje: uit het laatste antwoord.")
+        uitleg.caption("De hele stamboom; geel: uit het laatste antwoord.")
     elif oplichten:
         tonen = uitsnede(G, oplichten)
-        links.caption("Oranje: de personen uit het laatste antwoord, met hun ouders, kinderen "
-                      "en partners.")
+        uitleg.caption("Geel: de personen uit het laatste antwoord, met hun ouders, kinderen "
+                       "en partners.")
     else:
         tonen = uitsnede(G, START)
-        links.caption("Koning Filip en zijn naaste familie. Stel een vraag om andere personen "
-                      "te zien.")
-    # onze eigen HTML (pyvis met namen uit de stamboom), geen invoer van gebruikers of het model
-    st.iframe(teken(G, tonen, oplichten, rijen, hoogte=640), height=660)
-    st.caption(f"{len(tonen)} van de {G.number_of_nodes()} personen · bron: {graafbron} "
-               "(Wikidata) · stippellijn: partner, pijl: ouder → kind")
+        uitleg.caption("Koning Filip en zijn naaste familie. Stel een vraag om andere personen "
+                       "te zien.")
+    with st.container(key="boomvak"):
+        # onze eigen HTML (namen uit de stamboom), geen invoer van gebruikers of het model
+        st.iframe(teken(G, tonen, oplichten), height=500)   # echte hoogte: zie STIJL
+    st.caption(f"Scrollen om te zoomen, slepen om te verschuiven · stippellijn: partners · "
+               f"bron: {graafbron} (Wikidata)")

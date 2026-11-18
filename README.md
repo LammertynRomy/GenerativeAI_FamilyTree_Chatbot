@@ -102,19 +102,25 @@ docker compose up        # start ook de app; open http://localhost:8501
 ```
 
 Ollama moet draaien met het model uit stap 7 (anders: `OLLAMA_MODEL=... docker compose up`).
-Links de chat met vier voorbeeldvragen als knoppen, rechts de stamboom (pyvis, per generatie).
+Links de chat, rechts de stamboom. Alles past op één
+scherm: de pagina scrollt niet, enkel de chat zelf.
 
-- De personen uit het laatste antwoord lichten oranje op: de ID's uit de stamboomtools, en bij
-  een verhaalvraag de personen over wie de gevonden Wikipedia-artikels gaan.
+- De stamboom is een klassieke stamboom: partners naast elkaar met een stippellijn, hun
+  kinderen eronder aan een balk, één generatie per rij. Graphviz (`dot`, zit in de
+  Docker-image) kiest de volgorde zodat zo weinig mogelijk lijnen kruisen; partners vormen
+  daarbij één blok, zodat ze altijd naast elkaar staan. De lijnen tekenen we zelf (SVG).
+  Niets is versleepbaar; zoomen (scrollwiel, knoppen) en verschuiven (slepen) kan wel.
+- De personen uit het laatste antwoord lichten fluogeel op: de ID's uit de stamboomtools, en bij
+  een verhaalvraag de personen over wie de gevonden Wikipedia-artikels gaan. Mannen staan in
+  het blauwgrijs, vrouwen in het groengrijs.
 - Standaard toont de stamboom enkel die personen plus hun ouders, kinderen en partners (bij meer
-  dan 10 personen enkel die personen): alle 312 tegelijk is onleesbaar. De schakelaar
-  "Hele stamboom" toont toch alles.
-- Onder elk antwoord: de duur, de gebruikte tools, de namencontrole en een uitklapblok
-  "Bronnen" met het pad in de stamboom (bij `vind_relatie`), de Wikipedia-links, de
-  Wikidata-relaties en de toolaanroepen.
+  dan 10 personen enkel die personen). De schakelaar "Hele stamboom" toont alle 312 personen;
+  dat blijft druk (veel huwelijken tussen families geven lange lijnen).
+- Onder elk antwoord in kleine letters: hoe een vervolgvraag begrepen werd, de duur, de
+  gebruikte tools en of de namencontrole moest ingrijpen.
 - De agent wordt maar één keer gemaakt (`@st.cache_resource`), in een eigen event loop
   (de agent is async, Streamlit niet). Vervolgvragen werken zoals in de terminal.
-- vis.js zit in de HTML zelf: de stamboom werkt ook zonder internet.
+- Alles zit in de pagina zelf (geen CDN): de demo werkt ook zonder internet.
 
 ## Mappen
 

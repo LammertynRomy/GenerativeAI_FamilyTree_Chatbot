@@ -15,4 +15,3 @@ langchain-ollama==1.1.0
 langchain-mcp-adapters==0.3.2
 # stap 9: de Streamlit-demo
 streamlit==1.66.1
-pyvis==0.3.2
