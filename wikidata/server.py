@@ -70,6 +70,15 @@ def schrijf_cache(cache):
     CACHE.write_text(json.dumps(cache, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
 
 
+def bijwerken(cache, nieuw):
+    """Zet de nieuwe teksten {sleutel: tekst} in de cache. Enkel wat echt veranderd is (of
+    nieuw is) krijgt de datum van vandaag: "opgehaald" betekent dus "laatst gewijzigd".
+    Geeft True terug als er iets veranderd is, zodat het bestand anders onaangeroerd blijft."""
+    veranderd = {s: t for s, t in nieuw.items() if cache.get(s, {}).get("tekst") != t}
+    cache.update({s: {"tekst": t, "opgehaald": date.today().isoformat()} for s, t in veranderd.items()})
+    return bool(veranderd)
+
+
 def uitspraak_aanroep(q, p):
     """De aanroep van de externe tool get_statement_values voor persoon q en eigenschap p."""
     return f"{q}/{p}", "get_statement_values", {"entity_id": q, "property_id": p, "lang": "nl"}
@@ -105,8 +114,8 @@ async def opvragen(aanroepen):
     if MODUS != "cache":
         try:
             nieuw = await asyncio.wait_for(_live(aanroepen), TIJDSLIMIET + 5)
-            cache.update({s: {"tekst": t, "opgehaald": date.today().isoformat()} for s, t in nieuw.items()})
-            schrijf_cache(cache)
+            if bijwerken(cache, nieuw):
+                schrijf_cache(cache)
             return nieuw, "live"
         except Exception as e:  # geen internet, server traag of tijdelijk weg
             log.warning("Externe Wikidata-MCP niet bereikbaar (%s): cache gebruikt", e)
@@ -420,9 +429,8 @@ async def cache_vullen():
     aanroepen = [uitspraak_aanroep(q, p) for q in G for p in ("P26", "P39", "P97")]
     aanroepen.append(("koningen", "execute_sparql", {"sparql": KONINGEN_SPARQL, "K": 30}))
     for i in range(0, len(aanroepen), 30):  # per 30 in één verbinding
-        cache.update({s: {"tekst": t, "opgehaald": date.today().isoformat()}
-                      for s, t in (await _live(aanroepen[i:i + 30])).items()})
-        schrijf_cache(cache)
+        if bijwerken(cache, await _live(aanroepen[i:i + 30])):
+            schrijf_cache(cache)
         log.info("%d/%d opgehaald", min(i + 30, len(aanroepen)), len(aanroepen))
 
 

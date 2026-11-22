@@ -165,7 +165,7 @@ with vak:
         st.session_state.berichten.append(gebruiker)
         toon_bericht(gebruiker)
         with st.chat_message("assistant", avatar=AVATAR["assistant"]):
-            with st.spinner("De agent zoekt het op..."):
+            with st.spinner("RoyalBot zoekt het op..."):
                 try:
                     resultaat = achtergrond().doe(
                         ag.vraag(agent, vraag, st.session_state.geschiedenis), WACHTTIJD)
@@ -206,5 +206,4 @@ with boom:
     with st.container(key="boomvak"):
         # onze eigen HTML (namen uit de stamboom), geen invoer van gebruikers of het model
         st.iframe(teken(G, tonen, oplichten), height=500)   # echte hoogte: zie STIJL
-    st.caption(f"Scrollen om te zoomen, slepen om te verschuiven"
-               f"bron: {graafbron} (Wikidata)")
+    st.caption(f"Scrollen om te zoomen, slepen om te verschuiven")

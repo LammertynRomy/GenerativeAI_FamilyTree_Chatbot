@@ -6,6 +6,8 @@ Relaties komen uit een stamboomgraaf (Wikidata), niet uit het geheugen van het t
 ## Starten
 
 Nodig: [Docker Desktop](https://www.docker.com/products/docker-desktop/). Python lokaal installeren is niet nodig.
+Voor de agent en de demo ook een `.env`-bestand met de gegevens van Azure OpenAI en een
+internetverbinding (zie stap 7). De MCP-servers, de database en de Inspector werken zonder.
 
 ```bash
 docker compose up          # bouwt de image de eerste keer en start alles
@@ -88,6 +90,23 @@ AZURE_OPENAI_DEPLOYMENT=andere-deployment docker compose run --rm agent   # met 
 Eerder draaide de agent met een lokaal model via Ollama (`qwen3:8b`): 7 tot 33 s per vraag.
 Daarom nu een cloudmodel: snel, sterk in toolaanroepen en goedkoop.
 
+`qwen3:8b` tegenover `gpt-4.1-mini` op alle vragen uit `tests/vragen.csv` (zelfde prompt en tools):
+
+| | `qwen3:8b` (lokaal) | `gpt-4.1-mini` (Azure) |
+|---|---|---|
+| Juist beantwoord | 63/75 | 73/76 |
+| Fout feit in het antwoord | 2 ("vrouw van Albert I" → zijn moeder; "zoon die koning werd na Boudewijn" → Boudewijn) | 0 |
+| Geweigerd of niet gevonden | 4 (3 verhaalvragen zonder tools, volledige doopnaam) | 2 (Fabiola's land, volledige doopnaam) |
+| Onnodige terugvraag | 3 | 1 ("prinses Elisabeth") |
+| Tijd per vraag | 7 tot 33 s | gem. 3,0 s (mediaan 2,3 s, max 10,8 s) |
+
+Kanttekening: de meting met `qwen3:8b` gebeurde vóór de verbeterde naamzoeker; 3 van zijn
+fouten (Henri van Luxemburg, prins Boudewijn (1869), Albert I en Leopold II) zijn sindsdien in de
+tools opgelost. Ook zonder die 3 blijft `gpt-4.1-mini` beter: geen verzonnen feiten en
+"de zoon van Leopold III die koning werd na Boudewijn" lukt nu (`kinderen` + `koningen`).
+Blijft open: de volledige doopnaam (Wikidata-aliassen) en "Uit welk land kwam Fabiola?" (het
+model zocht niet in de verhalen; de namencontrole hield "Spanje" daarom terecht tegen).
+
 Modelkeuze met lokale modellen (17 testvragen, zelfde prompt en tools), vóór de overstap naar Azure:
 - `qwen2.5:7b`: toolaanroepen mislukken soms (tekst in plaats van een aanroep), haalt "schoonzus" en "schoonbroer" door elkaar.
 - `granite4:3b`: roept de tools netjes aan, maar verzint er feiten bij.
@@ -99,8 +118,9 @@ of in een toolresultaat staat. Zo niet, dan krijgt het model één nieuwe poging
 feedback; lukt dat ook niet, dan zegt de agent dat hij het niet weet. Dit vangt verzonnen
 personen en jaartallen op, ook bij vraagsoorten waar we niet aan dachten (bv. de verzonnen
 kinderen bij "had Leopold I kinderen met Louise Marie"). Niet opgevangen: een echte naam in
-een verkeerde rol. Gemeten op de vragen uit `tests/vragen.csv` (64, zonder de vervolgvraag): 2 keer een
-nieuwe poging, geen terecht antwoord geweigerd.
+een verkeerde rol. Gemeten op de vragen uit `tests/vragen.csv`: met `qwen3:8b` (64 vragen)
+2 keer een nieuwe poging, geen terecht antwoord geweigerd; met `gpt-4.1-mini` (76 vragen) 1 keer
+(Fabiola, "Spanje" stond niet in de toolresultaten), ook geen terecht antwoord geweigerd.
 
 ## Externe MCP: Wikidata (trouwdata, ambten en opvolging)
 
@@ -125,18 +145,21 @@ De agent krijgt de tool `partner` van de stamboomserver niet meer (`VERBORGEN` i
 personen gelijk) plus de juiste volgorde. `partner` sorteert op geboortejaar, en dat gaf soms een
 fout antwoord op "de eerste man van X" (bv. Sybille de Selys Longchamps). In de Inspector en de
 tests blijft `partner` bestaan. De wikidata-tool heette eerst `huwelijken`, maar dan koos het
-model bij "de man van Mathilde" vaak `ouders`; met de naam `partners` ging het telkens goed.
+model (`qwen3:8b`) bij "de man van Mathilde" vaak `ouders`; met de naam `partners` ging het telkens goed.
+Ook `gpt-4.1-mini` kiest bij alle partnervragen uit `tests/vragen.csv` de tool `partners`.
 
 Waarom niet de agent rechtstreeks met de externe server verbinden? Die heeft algemene tools
 (`search_items`, `execute_sparql` ...): het model moet dan zelf Wikidata-ID's, P-codes en SPARQL
-kiezen, en dat doet een 8B-model onbetrouwbaar. Onze server stelt vaste vragen
+kiezen, en dat is foutgevoelig (zeker voor een klein model) en moeilijk te testen. Onze server stelt vaste vragen
 (`get_statement_values` voor P26, P39 en P97, en één vaste SPARQL-vraag) met de ID's uit de stamboom en geeft een
 kant-en-klare zin terug. Enkel personen uit de stamboom kunnen opgevraagd worden.
 
-Elk antwoord van de externe server wordt bewaard in `data/wikidata_cache.json`. Zonder internet
-(bv. tijdens de demo) gebruikt de server die cache; de bron vermeldt dan "uit de cache".
+Elk antwoord van de externe server wordt bewaard in `data/wikidata_cache.json`. Is de externe
+server niet bereikbaar (of traag), dan gebruikt de server die cache; de bron vermeldt dan "uit de cache".
 Weet Wikidata iets niet (bv. geen huwelijk), dan staat er een lege tekst in de cache: ook dat
 is een antwoord, zodat de server offline "geen huwelijk" kan zeggen in plaats van een fout.
+`opgehaald` is de datum waarop een tekst laatst veranderd is: blijft het antwoord van Wikidata
+hetzelfde, dan blijft het bestand onaangeroerd (geen ruis in Git).
 
 ```bash
 docker compose run --rm wikidata python wikidata/server.py --cache-vullen   # cache opnieuw vullen (~5 min)
@@ -168,7 +191,8 @@ scherm: de pagina scrollt niet, enkel de chat zelf.
   gebruikte tools en of de namencontrole moest ingrijpen.
 - De agent wordt maar één keer gemaakt (`@st.cache_resource`), in een eigen event loop
   (de agent is async, Streamlit niet). Vervolgvragen werken zoals in de terminal.
-- Alles zit in de pagina zelf (geen CDN): de demo werkt ook zonder internet.
+- De pagina zelf laadt niets van een CDN. Internet is wel nodig voor het taalmodel op Azure;
+  de Wikidata-tools vallen zonder internet terug op de cache.
 
 ## Mappen
 
