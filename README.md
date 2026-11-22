@@ -69,23 +69,29 @@ is het beste stuk onzeker (score < 0,5), dan telkens 10 extra, tot 30. Op de 20 
 
 ## Agent (stap 7)
 
-Nodig: [Ollama](https://ollama.com) op de laptop zelf (niet in Docker, zodat het de GPU gebruikt)
-en het model: `ollama pull qwen3:8b` (~5 GB; past in 8 GB GPU-geheugen).
+Het taalmodel is `gpt-4.1-mini` op Azure OpenAI. Nodig: een deployment van dat model in
+Azure AI Foundry en een `.env`-bestand met de gegevens ervan:
+
+```bash
+cp .env.example .env      # en vul endpoint, sleutel en deploymentnaam in (zie de uitleg in het bestand)
+```
+
+`.env` staat in `.gitignore` en `.dockerignore`: de sleutel komt nooit op GitHub of in de image.
 
 ```bash
 docker compose up -d                  # MCP-servers en database
 docker compose run --rm agent         # chatten in de terminal ('stop' om te stoppen)
 docker compose run --rm agent python agent/agent.py "Hoe is Filip familie van Boudewijn?"
-OLLAMA_MODEL=qwen2.5:7b docker compose run --rm agent    # met een ander model
+AZURE_OPENAI_DEPLOYMENT=andere-deployment docker compose run --rm agent   # met een andere deployment
 ```
 
-De eerste vraag duurt langer (~45 s): dan wordt het model in het GPU-geheugen geladen.
-Daarna 1-5 s voor relatievragen en 7-12 s voor verhaalvragen (door de reranker).
+Eerder draaide de agent met een lokaal model via Ollama (`qwen3:8b`): 7 tot 33 s per vraag.
+Daarom nu een cloudmodel: snel, sterk in toolaanroepen en goedkoop.
 
-Modelkeuze (17 testvragen, zelfde prompt en tools):
+Modelkeuze met lokale modellen (17 testvragen, zelfde prompt en tools), vóór de overstap naar Azure:
 - `qwen2.5:7b`: toolaanroepen mislukken soms (tekst in plaats van een aanroep), haalt "schoonzus" en "schoonbroer" door elkaar.
 - `granite4:3b`: roept de tools netjes aan, maar verzint er feiten bij.
-- `qwen3:8b`: alle toolaanroepen correct, geen verzonnen feiten. Standaard.
+- `qwen3:8b`: alle toolaanroepen correct, geen verzonnen feiten, maar traag.
 
 ### Namencontrole
 Na elk antwoord kijkt de agent na of elke naam en elk jaartal in het antwoord ook in de vraag
@@ -143,7 +149,7 @@ WIKIDATA_MODUS=cache docker compose up        # nooit naar internet, enkel de ca
 docker compose up        # start ook de app; open http://localhost:8501
 ```
 
-Ollama moet draaien met het model uit stap 7 (anders: `OLLAMA_MODEL=... docker compose up`).
+Nodig: het `.env`-bestand met de Azure-gegevens uit stap 7.
 Links de chat, rechts de stamboom. Alles past op één
 scherm: de pagina scrollt niet, enkel de chat zelf.
 
@@ -171,6 +177,6 @@ scherm: de pagina scrollt niet, enkel de chat zelf.
 - `stamboom/`: ophalen uit Wikidata, graaf bouwen, MCP-server, naar Postgres, personen op naam zoeken
 - `verhalen/`: Wikipedia ophalen, opknippen, embeddings en hybride zoeken (RAG), MCP-server
 - `wikidata/`: MCP-server voor trouwdata en ambten, client van de externe Wikidata-MCP
-- `agent/`: de agent (Ollama + de drie MCP-servers)
+- `agent/`: de agent (gpt-4.1-mini via Azure OpenAI + de drie MCP-servers)
 - `app/`: de Streamlit-demo en het tekenen van de stamboom
 - `tests/`: pytest-tests

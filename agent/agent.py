@@ -1,4 +1,4 @@
-"""Stap 7: de agent. Een lokaal taalmodel (Ollama) dat zelf kiest welke tools het aanroept.
+"""Stap 7: de agent. Een taalmodel (gpt-4.1-mini via Azure OpenAI) dat zelf kiest welke tools het aanroept.
 
 Hoe het werkt (het ReAct-patroon: denken, handelen, observeren):
 1. Het model krijgt de vraag, de systeemprompt en de lijst met tools (naam, docstring, schema)
@@ -26,19 +26,18 @@ import unicodedata
 from langchain.agents import create_agent
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_mcp_adapters.client import MultiServerMCPClient
-from langchain_ollama import ChatOllama
+from langchain_openai import AzureChatOpenAI
 
 # ---------- instellingen (via omgevingsvariabelen, zie compose.yml) ----------
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
-MODEL = os.getenv("OLLAMA_MODEL", "qwen3:8b")
+# Het model draait op Azure OpenAI. Endpoint en API-sleutel staan in .env (nooit in de code of
+# in Git, zie .env.example): AZURE_OPENAI_ENDPOINT en AZURE_OPENAI_API_KEY.
+MODEL = os.getenv("AZURE_OPENAI_DEPLOYMENT", "gpt-4.1-mini")   # naam van de deployment in Azure
+API_VERSIE = os.getenv("AZURE_OPENAI_API_VERSION", "2024-10-21")
 SERVERS = {
     "stamboom": os.getenv("STAMBOOM_URL", "http://localhost:8000/mcp"),
     "verhalen": os.getenv("VERHALEN_URL", "http://localhost:8001/mcp"),
     "wikidata": os.getenv("WIKIDATA_URL", "http://localhost:8002/mcp"),
 }
-# Contextvenster in tokens. Toolresultaten (stukken tekst, JSON) zijn lang; met de standaard
-# van Ollama valt het begin van het gesprek (de systeemprompt!) er soms uit.
-CONTEXT = 8192
 
 SYSTEEM = """Je beantwoordt vragen over de Belgische koninklijke familie, altijd in het Nederlands, kort en duidelijk.
 
@@ -63,11 +62,15 @@ Regels:
 
 # ---------- de agent maken ----------
 def taalmodel():
-    # qwen3 kan eerst "denken" (redeneren) voor het antwoordt: trager en hier niet nodig.
-    # Andere modellen kennen die optie niet, dan laten we ze weg (None).
-    denken = False if MODEL.startswith("qwen3") else None
-    return ChatOllama(model=MODEL, base_url=OLLAMA_URL, temperature=0, num_ctx=CONTEXT,
-                      reasoning=denken)
+    ontbreekt = [n for n in ("AZURE_OPENAI_ENDPOINT", "AZURE_OPENAI_API_KEY") if not os.getenv(n)]
+    if ontbreekt:
+        raise RuntimeError(f"{' en '.join(ontbreekt)} ontbreekt: maak een .env-bestand aan "
+                           "(kopieer .env.example) en vul de gegevens van de Azure-deployment in.")
+    # AzureChatOpenAI leest endpoint en sleutel zelf uit de omgevingsvariabelen.
+    # max_retries: een studentenabonnement heeft weinig tokens per minuut; bij "te veel
+    # aanvragen" (429) wacht de client even en probeert opnieuw.
+    return AzureChatOpenAI(azure_deployment=MODEL, api_version=API_VERSIE, temperature=0,
+                           max_retries=6)
 
 
 # Tools die op een server bestaan maar die de agent niet krijgt.
@@ -303,7 +306,7 @@ async def main():
         agent, toolnamen = await maak_agent()
     except Exception as e:  # meestal: een MCP-server draait niet
         sys.exit(f"Kan de MCP-servers niet bereiken ({SERVERS}): {e}\nDraait 'docker compose up'?")
-    print(f"Model {MODEL} via {OLLAMA_URL}; {len(toolnamen)} tools: {', '.join(toolnamen)}")
+    print(f"Model {MODEL} via Azure OpenAI; {len(toolnamen)} tools: {', '.join(toolnamen)}")
 
     if len(sys.argv) > 1:                       # één vraag als argument
         toon(await vraag(agent, " ".join(sys.argv[1:])))
