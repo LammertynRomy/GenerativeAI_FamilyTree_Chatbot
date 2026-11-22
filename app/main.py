@@ -6,7 +6,7 @@ Alles past op één scherm: de pagina scrollt niet, enkel de chat en de stamboom
 
 Starten:
     docker compose up            # en dan http://localhost:8501
-Ollama moet op de laptop zelf draaien (zie README, stap 7).
+Nodig: een .env-bestand met de Azure-gegevens (zie .env.example en README, stap 7).
 """
 import asyncio
 import importlib.util
@@ -148,9 +148,12 @@ with chat:
 
 with vak:
     if fout is not None:
-        st.error("De MCP-servers zijn niet bereikbaar (starten ze nog op?). "
-                 "Controleer `docker compose up` en herlaad de pagina.\n\n"
-                 f"`{type(fout).__name__}: {fout}`")
+        if isinstance(fout, RuntimeError) and ".env" in str(fout):   # Azure-gegevens ontbreken
+            st.error(f"RoyalBot kan niet starten: {fout}")
+        else:
+            st.error("De MCP-servers zijn niet bereikbaar (starten ze nog op?). "
+                     "Controleer `docker compose up` en herlaad de pagina.\n\n"
+                     f"`{type(fout).__name__}: {fout}`")
     # RoyalBot stelt zich één keer voor, als eerste bericht. Enkel voor de weergave: het zit
     # niet in de systeemprompt of de geschiedenis, dus de agent herhaalt het niet bij elk antwoord.
     toon_bericht({"rol": "assistant", "tekst": WELKOM})
@@ -166,10 +169,10 @@ with vak:
                 try:
                     resultaat = achtergrond().doe(
                         ag.vraag(agent, vraag, st.session_state.geschiedenis), WACHTTIJD)
-                except Exception as e:  # meestal: Ollama draait niet
+                except Exception as e:  # meestal: Azure niet bereikbaar of verkeerde gegevens in .env
                     resultaat = None
-                    melding = (f"Er ging iets mis: `{type(e).__name__}: {e}`. Draait Ollama op "
-                               f"{ag.OLLAMA_URL} met het model {ag.MODEL}?")
+                    melding = (f"Er ging iets mis: `{type(e).__name__}: {e}`. Kloppen de "
+                               f"Azure-gegevens in .env (deployment {ag.MODEL})?")
         if resultaat is None:
             st.session_state.berichten.append({"rol": "assistant", "tekst": melding})
         else:

@@ -2,7 +2,7 @@
 
 Zonder taalmodel en zonder MCP-servers: we maken zelf de berichten die de agent
 zou krijgen en kijken of de bronnen, personen en toolaanroepen eruit komen.
-De agent zelf (met Ollama) test je in de terminal:  docker compose run --rm agent
+De agent zelf (met Azure OpenAI) test je in de terminal:  docker compose run --rm agent
 """
 import importlib.util
 import json

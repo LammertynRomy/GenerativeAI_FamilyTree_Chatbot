@@ -6,3 +6,6 @@ __pycache__
 .pytest_cache
 .cache
 data/wiki
+# geheimen nooit in de image (de waarden komen via env_file in compose.yml)
+.env
+.env.*

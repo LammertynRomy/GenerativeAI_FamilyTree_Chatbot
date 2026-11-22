@@ -11,7 +11,8 @@ sentence-transformers==6.2.0
 # stap 7: de agent (Ollama + beide MCP-servers)
 langchain==1.4.7
 langgraph==1.2.18
-langchain-ollama==1.1.0
+# het taalmodel via Azure OpenAI (gpt-4.1-mini)
+langchain-openai==1.8.4
 langchain-mcp-adapters==0.3.2
 # stap 9: de Streamlit-demo
 streamlit==1.66.1
