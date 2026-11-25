@@ -31,8 +31,18 @@ De Inspector toont beide servers (uit `inspector/servers.json`): zet met de scha
 de server aan die je wilt testen, `stamboom`, `verhalen`, `wikidata` of `beelden`.
 `zoek_in_verhalen` zoekt in de database (optioneel enkel over één persoon) en `lees_artikel`
 geeft de inleiding of één sectie van een gevonden artikel. Beide gebruiken enkel de artikels in
-`data/wiki/`, niets live: ontbreekt een onderwerp, voeg het dan toe aan `GEBEURTENISSEN` in
-`verhalen/wikipedia_ophalen.py` en draai stap 5b en 5c opnieuw.
+`data/wiki/` (de eigen bronnen). Staat het antwoord daar niet in, dan zoekt `zoek_op_wikipedia`
+live op Wikipedia: het artikel over de persoon in het Nederlands, Engels en Frans (via Wikidata),
+of zonder persoon de zoekresultaten voor een kort onderwerp. Taal per taal, in die volgorde: past
+een stuk goed, dan stopt het. Enkel Wikipedia, geen andere websites; het antwoord vermeldt dat
+het "live van Wikipedia" komt, met de link. Uitzetten (bv. voor een herhaalbare evaluatie):
+`VERHALEN_INTERNET=uit docker compose up`. Een onderwerp dat vaak gevraagd wordt, voeg je beter
+toe aan `GEBEURTENISSEN` in `verhalen/wikipedia_ophalen.py` (stap 5b en 5c opnieuw).
+
+Woorden in de vraag en in de tekst verschillen soms ("gestudeerd" tegenover "middelbaar
+onderwijs"). Het zoeken op betekenis vond het stuk over de scholen van prins Laurent daardoor
+niet. Daarom geeft het model een zoekvraag met synoniemen door ("... studies, opleiding, school,
+onderwijs, universiteit"): dan staat dat stuk bovenaan.
 De database moet daarvoor gevuld zijn (zie stap 5 hieronder).
 
 ## Handige commando's
@@ -65,10 +75,19 @@ docker compose down -v                    # alles stoppen én de database wissen
 
 ### Reranker
 
-Na het hybride zoeken herrangschikt een cross-encoder (`BAAI/bge-reranker-v2-m3`) de kandidaten:
-hij leest vraag en stuk samen en geeft een score van 0 tot 1. Eerst 10 kandidaten (~3,5 s);
-is het beste stuk onzeker (score < 0,5), dan telkens 10 extra, tot 30. Op de 20 testvragen:
-18/20 zonder reranker, 20/20 met. De eerste start downloadt het model (~2 GB, in `.cache/`).
+Na het hybride zoeken herrangschikt een cross-encoder (`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`)
+de kandidaten: hij leest vraag en stuk samen en geeft een score van 0 tot 1. Eerst 10 kandidaten
+(~0,5 s); is het beste stuk onzeker (score < 0,8), dan telkens 10 extra, tot 30. De eerste start
+downloadt het model (~0,5 GB, in `.cache/`).
+
+| Reranker (20 testvragen, 10 kandidaten) | Juiste stuk in de top 4 | Tijd per zoekvraag |
+|---|---|---|
+| geen | 18/20 | ~0,1 s |
+| `BAAI/bge-reranker-v2-m3` (eerst gebruikt) | 20/20 | 5,6 s |
+| `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` (nu) | 19/20 | 0,5 s |
+
+De grote reranker was de traagste stap van heel RoyalBot. Terug naar de grote:
+`RERANKER=BAAI/bge-reranker-v2-m3 docker compose up` (de drempel past zich aan).
 
 ## Agent (stap 7)
 
@@ -131,7 +150,7 @@ live op bij een **externe MCP-server**: de officiële
 (`https://wd-mcp.wmcloud.org/mcp/`, geen login nodig).
 
 ```
-agent ──► wikidata-MCP (eigen server, 3 tools) ──► Wikidata-MCP van Wikimedia (extern)
+agent ──► wikidata-MCP (eigen server, 4 tools) ──► Wikidata-MCP van Wikimedia (extern)
 ```
 
 - `partners(persoon)`: met wie, wanneer en waar, in volgorde van trouwdatum, tot wanneer
@@ -140,6 +159,8 @@ agent ──► wikidata-MCP (eigen server, 3 tools) ──► Wikidata-MCP van 
   opvolger. Lost "wie werd koning na Boudewijn?" op.
 - `koningen()`: de rij koningen der Belgen met begin en einde (één vaste SPARQL-vraag via de
   externe tool `execute_sparql`). Voor "wie was de eerste koning?".
+- `opleiding_en_beroep(persoon)`: scholen, studies, diploma's (P69) en beroepen (P106). Voor
+  "wat heeft X gestudeerd?"; de agent zoekt tegelijk in de verhalen voor meer uitleg.
 
 De agent krijgt de tool `partner` van de stamboomserver niet meer (`VERBORGEN` in
 `agent/agent.py`): `partners` geeft dezelfde personen (allebei Wikidata P26, voor alle 312
@@ -155,15 +176,17 @@ kiezen, en dat is foutgevoelig (zeker voor een klein model) en moeilijk te teste
 (`get_statement_values` voor P26, P39 en P97, en één vaste SPARQL-vraag) met de ID's uit de stamboom en geeft een
 kant-en-klare zin terug. Enkel personen uit de stamboom kunnen opgevraagd worden.
 
-Elk antwoord van de externe server wordt bewaard in `data/wikidata_cache.json`. Is de externe
-server niet bereikbaar (of traag), dan gebruikt de server die cache; de bron vermeldt dan "uit de cache".
+Elk antwoord van de externe server wordt bewaard in `data/wikidata_cache.json`. De server kijkt
+eerst in die cache (meteen klaar) en vraagt enkel wat er niet in staat live op (1 tot 3 s per
+aanroep); de bron vermeldt "uit de cache" of "live opgevraagd". Zo werkt het ook zonder internet.
+Nieuwere gegevens van Wikidata komen in de cache met `--cache-vullen` (zie hieronder).
 Weet Wikidata iets niet (bv. geen huwelijk), dan staat er een lege tekst in de cache: ook dat
 is een antwoord, zodat de server offline "geen huwelijk" kan zeggen in plaats van een fout.
 `opgehaald` is de datum waarop een tekst laatst veranderd is: blijft het antwoord van Wikidata
 hetzelfde, dan blijft het bestand onaangeroerd (geen ruis in Git).
 
 ```bash
-docker compose run --rm wikidata python wikidata/server.py --cache-vullen   # cache opnieuw vullen (~5 min)
+docker compose run --rm wikidata python wikidata/server.py --cache-vullen   # cache bijwerken met Wikidata (~5 min)
 WIKIDATA_MODUS=cache docker compose up        # nooit naar internet, enkel de cache (herhaalbare evaluatie)
 ```
 
@@ -232,12 +255,17 @@ scherm: de pagina scrollt niet, enkel de chat zelf.
 - Standaard toont de stamboom enkel die personen plus hun ouders, kinderen en partners (bij meer
   dan 10 personen enkel die personen). De schakelaar "Hele stamboom" toont alle 312 personen;
   dat blijft druk (veel huwelijken tussen families geven lange lijnen).
+- Tijdens het zoeken toont RoyalBot waar hij zoekt ("zoekt in de stamboom", "zoekt in de
+  Wikipedia-verhalen", "vraagt Wikidata op"; tools die het model tegelijk aanroept, samen).
+  Het antwoord verschijnt woord per woord (streaming, `agent.vraag_stream`). Keurt de
+  namencontrole het antwoord achteraf af, dan verdwijnt het en komt het verbeterde antwoord
+  (of "ik vind geen betrouwbaar antwoord") in de plaats.
 - Onder elk antwoord in kleine letters: hoe een vervolgvraag begrepen werd, de duur, de
   gebruikte tools en of de namencontrole moest ingrijpen.
 - De agent wordt maar één keer gemaakt (`@st.cache_resource`), in een eigen event loop
   (de agent is async, Streamlit niet). Vervolgvragen werken zoals in de terminal.
 - De pagina zelf laadt niets van een CDN. Internet is wel nodig voor het taalmodel op Azure;
-  de Wikidata-tools vallen zonder internet terug op de cache.
+  de Wikidata-tools gebruiken eerst de cache.
 
 ## Mappen
 
