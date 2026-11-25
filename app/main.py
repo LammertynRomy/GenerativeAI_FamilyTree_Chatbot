@@ -37,7 +37,7 @@ WACHTTIJD = 300       # seconden; een klein model op een laptop kan traag zijn
 # Wat RoyalBot aan het doen is, per MCP-server (zie ag.maak_agent: {toolnaam: server}).
 # Roept het model meerdere tools tegelijk aan, dan komen ze samen: "zoekt in de stamboom en ...".
 BEZIG = {"stamboom": "zoekt in de stamboom", "verhalen": "zoekt in de Wikipedia-verhalen",
-         "wikidata": "vraagt Wikidata op",
+         "wikidata": "vraagt Wikidata op", "beelden": "maakt een beeld",
          "zoek_op_wikipedia": "zoekt live op Wikipedia"}   # een tool met een eigen tekst
 
 # Eigen icoontjes in de stijl en kleuren van de stamboom (zie stamboom_weergave.KLEUREN):
