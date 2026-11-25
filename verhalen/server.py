@@ -3,18 +3,20 @@
 Net zoals de stamboomserver biedt deze server tools aan, maar dan voor de verhalen:
 wat iemand deed, hoe iemand stierf, wat de Koningskwestie was ...
 
-Twee tools:
+Drie tools:
 - zoek_in_verhalen(vraag, persoon): RAG, hybride zoeken in Postgres met reranker (stap 5).
   Geeft enkel de paar stukken tekst die bij de vraag passen.
+- zoek_op_wikipedia(vraag, persoon, onderwerp): als het antwoord niet in de eigen bronnen
+  staat, live zoeken op Wikipedia (nl, en, fr), zie wikipedia_live.py.
 - lees_artikel(titel, sectie): leest de inleiding of één sectie van een artikel, voor als
   een stuk te weinig context geeft. Een volledig artikel past niet in het geheugen
   (contextvenster) van een klein taalmodel.
 
-Bewust een gesloten verzameling: beide tools gebruiken enkel de artikels in data/wiki/
-(opgehaald in stap 5b), niets live van internet. Zo blijft de chatbot bij zijn onderwerp,
-komt er geen onbekende tekst in de prompt, werkt hij offline en zijn de resultaten
-reproduceerbaar. Ontbreekt er een onderwerp, voeg het dan toe aan GEBEURTENISSEN in
-wikipedia_ophalen.py en bouw de database opnieuw.
+Eerst de eigen bronnen: zoek_in_verhalen en lees_artikel gebruiken enkel de artikels in
+data/wiki/ (opgehaald in stap 5b). Die werken offline en geven reproduceerbare resultaten.
+Staat het antwoord daar niet in, dan zoekt zoek_op_wikipedia live, maar enkel op Wikipedia
+(geen willekeurige websites in de prompt) en duidelijk gemarkeerd als "live van Wikipedia".
+Uitzetten (bv. voor de evaluatie): VERHALEN_INTERNET=uit.
 
 Elk resultaat heeft een "bron" met de Wikipedia-URL.
 
@@ -38,6 +40,7 @@ HOOFDMAP = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HOOFDMAP / "stamboom"))
 
 import rag  # noqa: E402
+import wikipedia_live  # noqa: E402
 from personen import kies_persoon, kort, laad_graaf  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -49,6 +52,10 @@ G, _ = laad_graaf()
 mcp = FastMCP("verhalen", host="0.0.0.0", port=8001)
 
 MAX_TEKENS = 4000          # zoveel tekst geeft lees_artikel hoogstens terug
+
+# Wat het model moet doen als de eigen bronnen het antwoord niet hebben.
+VERDER = ("Zoek het op met zoek_op_wikipedia." if wikipedia_live.AAN
+          else "Zeg eerlijk dat je het niet weet.")
 
 
 # ---------- hulpfuncties (geen tools) ----------
@@ -123,10 +130,14 @@ def zoek_in_verhalen(vraag: str, persoon: str = "") -> dict:
     (bv. "Waarom deed Leopold III troonsafstand?", "Hoe is koningin Astrid gestorven?").
     NIET voor familierelaties: daarvoor zijn de stamboomtools.
 
+    vraag: de vraag als zoekvraag, met de naam erin én met synoniemen en verwante woorden,
+    want de teksten gebruiken niet altijd dezelfde woorden als de gebruiker (bv. "Wat heeft
+    prins Laurent gestudeerd? studies, opleiding, school, onderwijs, universiteit, diploma").
     persoon (optioneel): de naam zoals in de vraag (bv. "Mathilde") of een ID, om enkel in het
     artikel over die persoon te zoeken. Laat leeg bij gebeurtenissen of bij twijfel.
     Geeft de best passende stukken tekst terug, elk met de Wikipedia-URL als bron en een
     "relevantie" van 0 tot 1. Staat er een "melding", dan past geen enkel stuk goed.
+    Staat het antwoord niet in de stukken, gebruik dan zoek_op_wikipedia.
     """
     persoon_id, info, opmerking = None, None, None
     if persoon.strip():
@@ -145,7 +156,7 @@ def zoek_in_verhalen(vraag: str, persoon: str = "") -> dict:
     if not stukken:
         over = f" over {info['naam']}" if info else ""
         return {"vraag": vraag, "persoon": info, "stukken": [],
-                "melding": f"Niets gevonden{over} in de bronnen. Zeg eerlijk dat je het niet weet."}
+                "melding": f"Niets gevonden{over} in de eigen bronnen. {VERDER}"}
     uit = {"vraag": vraag, "persoon": info,
            "stukken": [{"titel": s["titel"], "sectie": s["sectie"], "tekst": s["tekst"],
                         "bron": s["url"]} for s in stukken],
@@ -157,7 +168,53 @@ def zoek_in_verhalen(vraag: str, persoon: str = "") -> dict:
             stuk["relevantie"] = round(s["rerank_score"], 2)
         if stukken[0]["rerank_score"] < rag.RERANK_DREMPEL:
             uit["melding"] = ("Geen enkel stuk past echt goed bij de vraag: het antwoord staat "
-                              "waarschijnlijk niet in de bronnen. Zeg eerlijk dat je het niet weet.")
+                              f"waarschijnlijk niet in de eigen bronnen. {VERDER}")
+    if opmerking:
+        uit["opmerking"] = opmerking
+    return uit
+
+
+@mcp.tool()
+async def zoek_op_wikipedia(vraag: str, persoon: str = "", onderwerp: str = "") -> dict:
+    """Zoekt live op Wikipedia (eerst Nederlands, dan Engels, dan Frans), als het antwoord NIET
+    in de stukken van zoek_in_verhalen staat. Gebruik dit enkel na zoek_in_verhalen.
+
+    vraag: de vraag als zoekvraag, met de naam en met synoniemen (zoals bij zoek_in_verhalen).
+    persoon: de naam zoals in de vraag (bv. "prins Laurent") of een ID. Zoekt in het artikel
+    over die persoon in de drie talen.
+    onderwerp: bij een vraag zonder persoon een kort onderwerp om op Wikipedia te zoeken (bv.
+    "Koninklijke Schenking", "Koningskwestie"). Geef persoon of onderwerp (of allebei).
+    Geeft stukken tekst met hun taal en de Wikipedia-URL. Dit komt NIET uit onze eigen
+    bronnen: zeg dat in je antwoord en vermeld de link.
+    """
+    if not wikipedia_live.AAN:
+        return {"fout": "Zoeken op internet staat uit. Zeg eerlijk dat je het niet weet."}
+    q, info, opmerking = None, None, None
+    if persoon.strip():
+        q, fout, opmerking = kies_persoon(G, persoon)
+        if fout:
+            return fout
+        info = kort(G, q)
+    if not q and not onderwerp.strip():
+        return {"fout": "Geef een persoon of een onderwerp om op Wikipedia te zoeken."}
+    try:
+        stukken, goed = await wikipedia_live.zoek(vraag, q, onderwerp, overslaan=set(artikel_index()))
+    except Exception as e:  # geen internet, Wikipedia traag of tijdelijk weg
+        log.warning("Wikipedia niet bereikbaar: %s", e)
+        return {"fout": "Wikipedia is nu niet bereikbaar. Zeg eerlijk dat je het niet weet."}
+    if not stukken:
+        return {"vraag": vraag, "persoon": info, "stukken": [],
+                "melding": "Ook op Wikipedia niets gevonden. Zeg eerlijk dat je het niet weet."}
+    uit = {"vraag": vraag, "persoon": info,
+           "herkomst": "Live van Wikipedia (internet), niet uit de eigen bronnen.",
+           "stukken": [{"titel": s["titel"], "sectie": s["sectie"], "taal": s["taal"],
+                        "tekst": s["tekst"], "bron": s["url"],
+                        **({"relevantie": round(s["rerank_score"], 2)} if "rerank_score" in s else {})}
+                       for s in stukken],
+           "bron": list(dict.fromkeys(s["url"] for s in stukken))}
+    if not goed:
+        uit["melding"] = ("Geen enkel stuk past echt goed bij de vraag. Staat het antwoord er "
+                          "niet in, zeg dan eerlijk dat je het niet weet.")
     if opmerking:
         uit["opmerking"] = opmerking
     return uit
@@ -204,7 +261,7 @@ if __name__ == "__main__":
     log.info("Embeddingmodel %s laden ...", rag.MODEL)
     rag.model()
     if rag.RERANK_AAN:
-        log.info("Reranker %s laden (de eerste keer ~2 GB downloaden) ...", rag.RERANKER)
+        log.info("Reranker %s laden (de eerste keer ~0,5 GB downloaden) ...", rag.RERANKER)
         rag.reranker()
     else:
         log.info("Reranker staat uit (RERANKER=uit)")

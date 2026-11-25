@@ -53,11 +53,14 @@ Regels:
    - "hoe is X familie van Y", "wat is X voor Y", "is X de ... van Y" -> vind_relatie. Geef BEIDE antwoorden uit "antwoorden" letterlijk, eerst het antwoord over X (bv. "Boudewijn I van België is de oom van Filip van België. Filip van België is de neef van Boudewijn I van België.").
    Geef namen letterlijk door zoals ze in de vraag staan (bv. "Paola", "koning Boudewijn"); vul ze nooit zelf aan.
    Staat er een "samenvatting" in het resultaat, neem die over en beantwoord daarmee de vraag (bv. kies de juiste persoon uit de lijst). Verander de rollen niet.
-2. Vragen over iemands leven of over gebeurtenissen beantwoord je met zoek_in_verhalen. Gebruik lees_artikel enkel als de gevonden stukken te weinig zeggen.
-3. Gebruik ALLEEN informatie uit de tools. Geeft een tool een "fout" of een "melding", of staat het antwoord niet in de resultaten, zeg dan eerlijk dat je het niet weet. Verzin nooit iets en voeg geen details toe die niet in de toolresultaten staan (zoals jaartallen of plaatsen).
+2. Vragen over iemands leven of over gebeurtenissen beantwoord je met zoek_in_verhalen. Geef als vraag een zoekvraag met de naam én met synoniemen en verwante woorden, want de teksten gebruiken niet altijd dezelfde woorden als de gebruiker (bv. "Wat heeft prins Laurent gestudeerd? studies, opleiding, school, onderwijs, universiteit, diploma"). Gebruik lees_artikel enkel als de gevonden stukken te weinig zeggen.
+   Vragen over studies, opleiding, school, universiteit, diploma, beroep of werk: roep opleiding_en_beroep (Wikidata) EN zoek_in_verhalen tegelijk aan, en combineer beide.
+   Staat het antwoord niet in de gevonden stukken (ook als er geen melding is), gebruik dan zoek_op_wikipedia (met de persoon, of zonder persoon met een kort onderwerp). Zeg dan in je antwoord dat het niet uit de eigen bronnen komt maar live van Wikipedia, met de link. Vertaal een Engelse of Franse tekst naar het Nederlands, maar neem namen van personen, scholen, plaatsen en instellingen letterlijk over zoals ze in de tekst staan.
+3. Gebruik ALLEEN informatie uit de tools. Geeft een tool een "fout" of een "melding", doe dan wat erin staat. Staat het antwoord ook na zoek_op_wikipedia niet in de resultaten, zeg dan eerlijk dat je het niet weet. Verzin nooit iets en voeg geen details toe die niet in de toolresultaten staan (zoals jaartallen of plaatsen).
    - Staat er een "vraag_aan_gebruiker", stel dan precies die vraag en zeg verder niets over de kandidaten.
    - Staat er een "opmerking" (bv. welke persoon gekozen werd), vermeld die kort in je antwoord.
-4. Vragen die niets met de Belgische koninklijke familie te maken hebben, beantwoord je niet. Zeg vriendelijk waarover je wel kunt helpen."""
+4. Over de Belgische koninklijke familie probeer je elke vraag te beantwoorden: eerst met de eigen bronnen, dan met zoek_op_wikipedia. Vragen die niets met de Belgische koninklijke familie te maken hebben, beantwoord je niet, ook niet als er een lid van de familie in voorkomt (bv. "Waar kan ik pizza bestellen voor de koning?"). Zeg dan vriendelijk waarover je wel kunt helpen.
+5. Heb je meerdere tools nodig die niet op elkaars resultaat wachten (bv. de ouders én de partners van X, of hetzelfde voor twee personen), roep ze dan allemaal tegelijk aan in één stap, niet na elkaar."""
 
 
 # ---------- de agent maken ----------
@@ -84,11 +87,19 @@ VERBORGEN = {"partner"}
 
 
 async def maak_agent():
-    """Verbindt met de MCP-servers, haalt hun tools op en maakt de agent."""
+    """Verbindt met de MCP-servers, haalt hun tools op en maakt de agent.
+
+    Geeft de agent terug en {toolnaam: server}, zodat de app kan tonen waar er gezocht wordt.
+    """
     client = MultiServerMCPClient({naam: {"url": url, "transport": "streamable_http"}
                                    for naam, url in SERVERS.items()})
-    tools = [t for t in await client.get_tools() if t.name not in VERBORGEN]
-    return create_agent(taalmodel(), tools, system_prompt=SYSTEEM), [t.name for t in tools]
+    tools, server_van = [], {}
+    for server in SERVERS:
+        for t in await client.get_tools(server_name=server):
+            if t.name not in VERBORGEN:
+                tools.append(t)
+                server_van[t.name] = server
+    return create_agent(taalmodel(), tools, system_prompt=SYSTEEM), server_van
 
 
 # ---------- vervolgvragen ----------
@@ -247,39 +258,91 @@ WEET_HET_NIET = ("Ik vind hierover geen betrouwbaar antwoord in de stamboom of d
 
 
 # ---------- een vraag stellen ----------
-async def vraag(agent, tekst, geschiedenis=None):
-    """Stelt een vraag aan de agent. geschiedenis: het gesprek tot nu toe (of None).
+async def _loop(agent, berichten):
+    """Laat de agent lopen en geeft onderweg door wat er gebeurt.
+
+    Gebeurtenissen: ("tools", [namen]) als het model tools aanroept (meerdere tegelijk kan),
+    ("tekst", stukje) voor elk stukje van het antwoord zodra het model het schrijft,
+    ("schrijft", None) als de tools klaar zijn, en als laatste ("klaar", alle berichten).
+    """
+    staat = None
+    async for modus, data in agent.astream({"messages": berichten}, stream_mode=["messages", "values"]):
+        if modus == "values":
+            staat = data
+            continue
+        stuk, _ = data
+        if isinstance(stuk, ToolMessage):
+            yield "schrijft", None
+        elif isinstance(stuk, AIMessage):
+            namen = [c["name"] for c in getattr(stuk, "tool_call_chunks", []) if c.get("name")]
+            if namen:
+                yield "tools", namen
+            elif isinstance(stuk.content, str) and stuk.content:
+                yield "tekst", stuk.content
+    yield "klaar", staat["messages"]
+
+
+async def vraag_stream(agent, tekst, geschiedenis=None):
+    """Stelt een vraag aan de agent en geeft onderweg door wat er gebeurt (voor de app).
+
+    Gebeurtenissen zoals in _loop ("tools", "tekst", "schrijft"), plus ("opnieuw", namen) als
+    de namencontrole het antwoord afkeurt: wat al getoond werd, moet dan weg, want het model
+    schrijft een nieuw antwoord. Als laatste ("klaar", resultaat), met hetzelfde resultaat als
+    vraag().
 
     De agent zelf krijgt enkel de (herschreven) vraag, zonder geschiedenis: zie herschrijf().
     Daarna de namencontrole: noemt het antwoord namen of jaartallen die niet uit de vraag of
     de tools komen, dan krijgt het model één nieuwe kans met die feedback. Lukt dat ook niet,
     dan zegt de agent eerlijk dat hij het niet weet.
-    Geeft een dict terug met het antwoord, de herschreven vraag, de gebruikte tools, de
-    bronnen, de personen om te laten oplichten, de controle, de duur en het gesprek voor de
-    volgende beurt.
     """
     vorige = list(geschiedenis or [])
     start = time.time()
     zelfstandig = await herschrijf(tekst, vorige)
-    uit = await agent.ainvoke({"messages": [HumanMessage(zelfstandig)]})
-    controle = {"eerst_onbekend": onbekend_in(uit["messages"][-1].content,
-                                              *bekende_tekst([tekst, zelfstandig], uit["messages"])),
+
+    async def doorlopen(berichten):
+        async for soort, inhoud in _loop(agent, berichten):
+            if soort == "klaar":
+                uitkomst.append(inhoud)
+            else:
+                yield soort, inhoud
+
+    uitkomst = []
+    async for gebeurtenis in doorlopen([HumanMessage(zelfstandig)]):
+        yield gebeurtenis
+    berichten = uitkomst.pop()
+    controle = {"eerst_onbekend": onbekend_in(berichten[-1].content,
+                                              *bekende_tekst([tekst, zelfstandig], berichten)),
                 "opnieuw": False, "onbekend": []}
     if controle["eerst_onbekend"]:
         controle["opnieuw"] = True
-        zonder_tools = not any(isinstance(m, ToolMessage) for m in uit["messages"])
+        yield "opnieuw", controle["eerst_onbekend"]
+        zonder_tools = not any(isinstance(m, ToolMessage) for m in berichten)
         correctie = CORRECTIE.format(namen=", ".join(controle["eerst_onbekend"]), vraag=zelfstandig,
                                      geen_tools=GEEN_TOOLS if zonder_tools else "")
-        uit = await agent.ainvoke({"messages": uit["messages"] + [HumanMessage(correctie)]})
+        async for gebeurtenis in doorlopen(berichten + [HumanMessage(correctie)]):
+            yield gebeurtenis
+        berichten = uitkomst.pop()
         # de correctie zelf telt niet als bekende tekst: daar staan de verzonnen namen in
-        controle["onbekend"] = onbekend_in(uit["messages"][-1].content,
-                                           *bekende_tekst([tekst, zelfstandig], uit["messages"]))
-    tools, bronnen, personen = samenvatting(uit["messages"])
-    antwoord = WEET_HET_NIET if controle["onbekend"] else uit["messages"][-1].content
-    return {"antwoord": antwoord, "herschreven": zelfstandig if zelfstandig != tekst else None,
-            "tools": tools, "bronnen": bronnen, "personen": personen, "controle": controle,
-            "seconden": round(time.time() - start, 1),
-            "berichten": (vorige + [HumanMessage(tekst), AIMessage(antwoord)])[-2 * GEHEUGEN_BEURTEN:]}
+        controle["onbekend"] = onbekend_in(berichten[-1].content,
+                                           *bekende_tekst([tekst, zelfstandig], berichten))
+    tools, bronnen, personen = samenvatting(berichten)
+    antwoord = WEET_HET_NIET if controle["onbekend"] else berichten[-1].content
+    yield "klaar", {
+        "antwoord": antwoord, "herschreven": zelfstandig if zelfstandig != tekst else None,
+        "tools": tools, "bronnen": bronnen, "personen": personen, "controle": controle,
+        "seconden": round(time.time() - start, 1),
+        "berichten": (vorige + [HumanMessage(tekst), AIMessage(antwoord)])[-2 * GEHEUGEN_BEURTEN:]}
+
+
+async def vraag(agent, tekst, geschiedenis=None):
+    """Stelt een vraag aan de agent en geeft enkel het eindresultaat (terminal, evaluatie).
+
+    Een dict met het antwoord, de herschreven vraag, de gebruikte tools, de bronnen, de
+    personen om te laten oplichten, de controle, de duur en het gesprek voor de volgende beurt.
+    """
+    async for soort, inhoud in vraag_stream(agent, tekst, geschiedenis):
+        if soort == "klaar":
+            return inhoud
 
 
 # Zoveel eerdere vragen en antwoorden gebruikt herschrijf() om vervolgvragen te begrijpen.

@@ -20,6 +20,21 @@ LEOPOLD_I, BOUDEWIJN, ASTRID_VAN_ZWEDEN = "Q12971", "Q12976", "Q230238"
 
 # echte antwoorden van get_statement_values (ingekort: zonder de meeste bronvermeldingen)
 VOORBEELDEN = {
+    f"{BOUDEWIJN}/P69": """Boudewijn I van België (Q12976): opleiding gevolgd aan (P69): Koninklijke Militaire School (Q1515214)
+  Rank: normal
+  Qualifier:
+    - begindatum (P580): 1950
+    - einddatum (P582): 1951
+    - studierichting (P812): krijgskunde (Q1)
+  Reference 1:
+    - vermeld in (P248): iets (Q2)
+
+Boudewijn I van België (Q12976): opleiding gevolgd aan (P69): Collège Saint-Michel (Q2983669)
+  Rank: normal""",
+    f"{BOUDEWIJN}/P106": """Boudewijn I van België (Q12976): beroep (P106): monarch (Q116)
+  Rank: normal""",
+    f"{LEOPOLD_I}/P69": "",
+    f"{LEOPOLD_I}/P106": "",
     f"{LEOPOLD_I}/P26": """Leopold I van België (Q12971): huwelijkspartner (P26): Louise Marie van Orléans (Q72795)
   Rank: normal
   Qualifier:
@@ -144,6 +159,39 @@ def test_zonder_internet_en_zonder_cache(offline):
     assert "fout" in run(wd.partners(ASTRID_VAN_ZWEDEN))
 
 
+# ---------- eerst de cache, enkel wat ontbreekt live ----------
+def test_cache_eerst_zonder_live_aanroep(live, monkeypatch):
+    run(wd.partners(LEOPOLD_I))                          # eerste keer: live, daarna in de cache
+    gevraagd = []
+
+    async def tel(aanroepen):
+        gevraagd.extend(s for s, _, _ in aanroepen)
+        return {s: VOORBEELDEN[s] for s, _, _ in aanroepen}
+    monkeypatch.setattr(wd, "_live", tel)
+    uit = run(wd.partners(LEOPOLD_I))
+    assert gevraagd == []                                # niet opnieuw naar Wikimedia
+    assert "uit de cache" in uit["bron"]
+
+
+def test_enkel_wat_ontbreekt_live(live, monkeypatch):
+    run(wd.partners(LEOPOLD_I))                          # P26 staat nu in de cache, P39/P97 niet
+    gevraagd = []
+
+    async def tel(aanroepen):
+        gevraagd.extend(s for s, _, _ in aanroepen)
+        return {s: VOORBEELDEN[s] for s, _, _ in aanroepen}
+    monkeypatch.setattr(wd, "_live", tel)
+    teksten, herkomst = run(wd.opvragen([wd.uitspraak_aanroep(LEOPOLD_I, p) for p in ("P26", "P39")]))
+    assert gevraagd == [f"{LEOPOLD_I}/P39"]
+    assert set(teksten) == {f"{LEOPOLD_I}/P26", f"{LEOPOLD_I}/P39"} and herkomst == "live"
+
+
+def test_modus_cache_gaat_nooit_live(offline, monkeypatch):
+    monkeypatch.setattr(wd, "MODUS", "cache")
+    assert "fout" in run(wd.partners(ASTRID_VAN_ZWEDEN))
+    assert len(run(wd.partners(LEOPOLD_I))["huwelijken"]) == 2
+
+
 # ---------- ambten ----------
 def test_opvolging(live):
     uit = run(wd.ambten("Boudewijn"))
@@ -191,3 +239,17 @@ def test_koningen_zonder_internet(offline):
 
 def test_geen_gegevens_in_wikidata(live):
     assert run(wd.ambten(LEOPOLD_I))["ambten"][0]["ambt"] == "Koning der Belgen"  # P97 is leeg
+
+
+
+# ---------- opleiding en beroep ----------
+def test_opleiding_en_beroep(live):
+    uit = run(wd.opleiding_en_beroep(BOUDEWIJN))
+    assert [o["instelling"] for o in uit["opleidingen"]][0] == "Koninklijke Militaire School"
+    assert uit["opleidingen"][0]["studierichting"] == "krijgskunde"
+    assert "Koninklijke Militaire School (krijgskunde) van 1950 tot 1951" in uit["samenvatting"]
+    assert "Beroepen: monarch." in uit["samenvatting"]
+
+
+def test_geen_opleiding_in_wikidata(live):
+    assert "geen opleiding" in run(wd.opleiding_en_beroep(LEOPOLD_I))["samenvatting"]

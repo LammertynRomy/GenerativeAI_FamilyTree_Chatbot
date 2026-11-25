@@ -45,23 +45,39 @@ RRF_K = 60                # gebruikelijke constante voor Reciprocal Rank Fusion
 TOP = 4                   # zoveel stukken geeft zoek() terug
 
 # Reranker: meertalige cross-encoder. Uitzetten met RERANKER=uit (bv. in compose.yml).
-# Gemeten op tests/rag_vragen.csv (20 vragen): zonder reranker 18/20 in de top 4, met 20/20.
-RERANKER = os.getenv("RERANKER", "BAAI/bge-reranker-v2-m3")
+# Gemeten op tests/rag_vragen.csv (20 vragen, 10 kandidaten, op de CPU van de laptop):
+#   zonder reranker                          18/20 in de top 4
+#   BAAI/bge-reranker-v2-m3 (568M)           20/20, 5,6 s per zoekvraag (de eerste keuze)
+#   cross-encoder/mmarco-mMiniLMv2-L12 (118M) 19/20, 0,5 s per zoekvraag (nu)
+# De grote reranker was de traagste stap van heel RoyalBot (99 % van de tijd van
+# zoek_in_verhalen). De kleine is 12 keer sneller voor één vraag minder.
+RERANKER = os.getenv("RERANKER", "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1")
 RERANK_AAN = RERANKER.lower() not in ("", "uit", "0", "false")
-# Adaptief: eerst RERANK_KANDIDATEN stukken (~3,5 s op CPU). Is het beste stuk dan nog
-# onzeker (score < RERANK_DREMPEL), dan telkens RERANK_KANDIDATEN extra, tot RERANK_MAX.
+# Adaptief: eerst RERANK_KANDIDATEN stukken. Is het beste stuk dan nog onzeker (score <
+# RERANK_DREMPEL), dan telkens RERANK_KANDIDATEN extra, tot RERANK_MAX.
 # Zo kost een makkelijke vraag weinig tijd, en wordt een moeilijke toch gevonden.
-# Gemeten (40 vragen, ook in kleine letters): bij de enige mislukte vraag was de beste
-# score 0,07; bij de geslaagde vragen telkens 0,80 of hoger. 0,5 ligt daar veilig tussen.
 RERANK_KANDIDATEN = 10
 RERANK_MAX = 30
-RERANK_DREMPEL = 0.5
+# Scores van 0 tot 1 (sigmoid). Gemeten met de kleine reranker (20 vragen, ook in kleine
+# letters): gevonden telkens 0,82 of hoger; 12 vragen waarvan het antwoord niet in de bronnen
+# staat meestal veel lager (0,00 tot 0,70), maar twee toch 0,81 en 0,91. De drempel vangt dus
+# enkel de duidelijke gevallen; voor de rest beoordeelt het model zelf of het antwoord in de
+# stukken staat (en zoekt het anders op Wikipedia, zie zoek_op_wikipedia in server.py).
+# Met de grote reranker lag de grens lager: RERANK_DREMPEL=0.5.
+DREMPELS = {"cross-encoder/mmarco-mMiniLMv2-L12-H384-v1": 0.8, "BAAI/bge-reranker-v2-m3": 0.5}
+RERANK_DREMPEL = float(os.getenv("RERANK_DREMPEL", DREMPELS.get(RERANKER, 0.5)))
 
 # Secties zonder lopende tekst (lijsten met bronnen, links ...): niet opnemen.
 OVERSLAAN = {"referenties", "bronnen", "noten", "externe links", "externe link", "zie ook",
              "literatuur", "voetnoten", "bibliografie", "bronvermelding", "noten en referenties",
              "verder lezen", "stamboom", "galerij", "afbeeldingen", "kwartierstaat",
-             "voorouders", "titels", "titulatuur", "onderscheidingen", "wapen"}
+             "voorouders", "titels", "titulatuur", "onderscheidingen", "wapen",
+             # Engels en Frans, voor artikels die live van Wikipedia komen (wikipedia_live.py)
+             "references", "notes", "see also", "external links", "further reading",
+             "bibliography", "sources", "titles, styles and honours", "honours", "ancestry",
+             "arms", "notes et références", "références", "voir aussi", "liens externes",
+             "bibliographie", "articles connexes", "distinctions et décorations", "ascendance",
+             "armoiries"}
 
 # ---------- opknippen ----------
 KOP = re.compile(r"^(={2,6})\s*(.*?)\s*\1\s*$")
@@ -157,8 +173,10 @@ def passage(stuk):
 @cache
 def reranker():
     from sentence_transformers import CrossEncoder
-    # max_length 512 tokens: ruim genoeg voor een vraag plus een stuk van ~800 tekens
-    return CrossEncoder(RERANKER, max_length=512)
+    import torch
+    # max_length 512 tokens: ruim genoeg voor een vraag plus een stuk van ~800 tekens.
+    # Sigmoid: scores van 0 tot 1, ook voor rerankers die zelf ruwe scores geven.
+    return CrossEncoder(RERANKER, max_length=512, activation_fn=torch.nn.Sigmoid())
 
 
 def herrangschik(vraag, stukken):
