@@ -37,6 +37,7 @@ SERVERS = {
     "stamboom": os.getenv("STAMBOOM_URL", "http://localhost:8000/mcp"),
     "verhalen": os.getenv("VERHALEN_URL", "http://localhost:8001/mcp"),
     "wikidata": os.getenv("WIKIDATA_URL", "http://localhost:8002/mcp"),
+    "beelden": os.getenv("BEELDEN_URL", "http://localhost:8003/mcp"),
 }
 
 SYSTEEM = """Je beantwoordt vragen over de Belgische koninklijke familie, altijd in het Nederlands, kort en duidelijk.
@@ -53,6 +54,12 @@ Regels:
    - "hoe is X familie van Y", "wat is X voor Y", "is X de ... van Y" -> vind_relatie. Geef BEIDE antwoorden uit "antwoorden" letterlijk, eerst het antwoord over X (bv. "Boudewijn I van België is de oom van Filip van België. Filip van België is de neef van Boudewijn I van België.").
    Geef namen letterlijk door zoals ze in de vraag staan (bv. "Paola", "koning Boudewijn"); vul ze nooit zelf aan.
    Staat er een "samenvatting" in het resultaat, neem die over en beantwoord daarmee de vraag (bv. kies de juiste persoon uit de lijst). Verander de rollen niet.
+2. Vragen over iemands leven of over gebeurtenissen beantwoord je met zoek_in_verhalen. Gebruik lees_artikel enkel als de gevonden stukken te weinig zeggen.
+   Vraagt de gebruiker een BEELD (portret, schilderij, tekening, illustratie, "maak", "teken", "toon"):
+   - van een persoon -> portret(persoon, stijl)
+   - van een gebeurtenis -> illustratie(gebeurtenis, stijl)
+   Geef de stijl letterlijk door zoals in de vraag (leeg als er geen stijl gevraagd is). Neem de "samenvatting" over; het beeld wordt automatisch onder je antwoord getoond, beschrijf het niet zelf.
+3. Gebruik ALLEEN informatie uit de tools. Geeft een tool een "fout" of een "melding", of staat het antwoord niet in de resultaten, zeg dan eerlijk dat je het niet weet. Verzin nooit iets en voeg geen details toe die niet in de toolresultaten staan (zoals jaartallen of plaatsen).
 2. Vragen over iemands leven of over gebeurtenissen beantwoord je met zoek_in_verhalen. Geef als vraag een zoekvraag met de naam én met synoniemen en verwante woorden, want de teksten gebruiken niet altijd dezelfde woorden als de gebruiker (bv. "Wat heeft prins Laurent gestudeerd? studies, opleiding, school, onderwijs, universiteit, diploma"). Gebruik lees_artikel enkel als de gevonden stukken te weinig zeggen.
    Vragen over studies, opleiding, school, universiteit, diploma, beroep of werk: roep opleiding_en_beroep (Wikidata) EN zoek_in_verhalen tegelijk aan, en combineer beide.
    Staat het antwoord niet in de gevonden stukken (ook als er geen melding is en de stukken over de juiste persoon gaan), roep dan METEEN zoek_op_wikipedia aan (met de persoon, of zonder persoon met een kort onderwerp). Zeg nooit "ik weet het niet" voor je zoek_op_wikipedia geprobeerd hebt, en vraag de gebruiker nooit of je verder mag zoeken: doe het gewoon. Zeg dan in je antwoord dat het niet uit de eigen bronnen komt maar live van Wikipedia, met de link. Vertaal Engelse of Franse tekst naar het Nederlands, maar neem namen van personen letterlijk over. Gebruik in je antwoord alles wat de tools samen vonden (eigen bronnen, Wikidata én Wikipedia), niet enkel het laatste resultaat.
@@ -180,6 +187,13 @@ def samenvatting(berichten):
                 aanroepen[m.tool_call_id]["resultaat"] = resultaat
             verzamel(resultaat, bronnen, personen)
     return list(aanroepen.values()), bronnen, personen
+
+
+def beelden_uit(tools):
+    """De beelden uit de toolresultaten (portret, illustratie): pad, label en bronnen."""
+    return [{"beeld": t["resultaat"]["beeld"], "label": t["resultaat"].get("label", "AI-illustratie"),
+             "bron": t["resultaat"].get("bron", [])}
+            for t in tools if isinstance(t.get("resultaat"), dict) and t["resultaat"].get("beeld")]
 
 
 # ---------- namencontrole (guardrail) ----------
@@ -379,6 +393,15 @@ async def vraag_stream(agent, tekst, geschiedenis=None):
             yield gebeurtenis
         berichten = uitkomst.pop()
         # de correctie zelf telt niet als bekende tekst: daar staan de verzonnen namen in
+        controle["onbekend"] = onbekend_in(uit["messages"][-1].content,
+                                           *bekende_tekst([tekst, zelfstandig], uit["messages"]))
+    tools, bronnen, personen = samenvatting(uit["messages"])
+    antwoord = WEET_HET_NIET if controle["onbekend"] else uit["messages"][-1].content
+    return {"antwoord": antwoord, "herschreven": zelfstandig if zelfstandig != tekst else None,
+            "tools": tools, "bronnen": bronnen, "personen": personen, "controle": controle,
+            "beelden": [] if controle["onbekend"] else beelden_uit(tools),
+            "seconden": round(time.time() - start, 1),
+            "berichten": (vorige + [HumanMessage(tekst), AIMessage(antwoord)])[-2 * GEHEUGEN_BEURTEN:]}
         controle["onbekend"] = await nog_onbekend(berichten[-1].content, [tekst, zelfstandig],
                                                   berichten, controle["vertaald"])
     tools, bronnen, personen = samenvatting(berichten)

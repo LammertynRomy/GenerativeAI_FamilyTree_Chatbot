@@ -160,10 +160,21 @@ def toon_extra(extra):
                    + (" → geweigerd" if controle["onbekend"] else " → verbeterd na een nieuwe poging"))
 
 
+def toon_beelden(beelden):
+    """De beelden van het diffusiemodel (portret, illustratie), altijd met label en bron."""
+    for b in beelden:
+        pad = MAP / b["beeld"]
+        if pad.exists():
+            st.image(str(pad), caption=b["label"], width=420)
+            if b["bron"]:
+                st.caption("Gebaseerd op: " + " · ".join(f"[{i}]({url})" for i, url in enumerate(b["bron"], 1)))
+
+
 def toon_bericht(bericht):
     with st.chat_message(bericht["rol"], avatar=AVATAR[bericht["rol"]]):
         st.markdown(bericht["tekst"])
         if "extra" in bericht:
+            toon_beelden(bericht["extra"].get("beelden", []))
             toon_extra(bericht["extra"])
 
 
@@ -258,8 +269,8 @@ with vak:
             st.session_state.oplichten = oplichten
             st.session_state.berichten.append({
                 "rol": "assistant", "tekst": resultaat["antwoord"],
-                "extra": {**{k: resultaat[k] for k in ("herschreven", "tools", "controle", "seconden")},
-                          "wikipedia": wikipedia_links(resultaat["tools"])}})
+                "extra": {**{k: resultaat[k] for k in ("herschreven", "tools", "controle", "seconden", "beelden")},
+                          "wikipedia": wikipedia_links(resultaat["tools"])}
         # opnieuw tekenen, zodat het nieuwe antwoord netjes in de lijst staat en de
         # stamboom rechts de nieuwe personen toont
         st.rerun()

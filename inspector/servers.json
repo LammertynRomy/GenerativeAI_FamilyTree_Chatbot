@@ -11,6 +11,10 @@
     "wikidata": {
       "type": "streamable-http",
       "url": "http://wikidata:8002/mcp"
+    },
+    "beelden": {
+      "type": "streamable-http",
+      "url": "http://beelden:8003/mcp"
     }
   }
 }

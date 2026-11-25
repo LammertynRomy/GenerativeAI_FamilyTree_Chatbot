@@ -223,6 +223,10 @@
   "opgehaald": "2026-11-18",
   "tekst": "Leopold II van België (Q12967): adellijke titel (P97): Hertog van Saksen (Q111738840)\n  Rank: normal\n\nLeopold II van België (Q12967): adellijke titel (P97): Hertog van Brabant (Q2058509)\n  Rank: normal\n  Qualifier:\n    - vorige (P155): Keizer Frans II (Q130834)\n    - begindatum (P580): 1840\n    - volgnummer (P1545): 27\n    - einddatum (P582): 17 dec 1865\n    - volgende (P156): Leopold van België (Q690327)\n\nLeopold II van België (Q12967): adellijke titel (P97): Koning der Belgen (Q13592862)\n  Rank: normal\n\nLeopold II van België (Q12967): adellijke titel (P97): prins van Saksen-Coburg en Gotha (Q16820546)\n  Rank: normal\n\nLeopold II van België (Q12967): adellijke titel (P97): Prins van België (Q2123735)\n  Rank: normal"
  },
+ "Q12971/P18": {
+  "opgehaald": "2026-11-25",
+  "tekst": "Leopold I van België (Q12971): afbeelding (P18): 1840 portrait of King Leopold I (King of the Belgians) by Winterhalter.jpg\n  Rank: normal"
+ },
  "Q12971/P26": {
   "opgehaald": "2026-11-22",
   "tekst": "Leopold I van België (Q12971): huwelijkspartner (P26): Charlotte Augusta van Wales (Q132440)\n  Rank: normal\n  Qualifier:\n    - volgnummer (P1545): 1\n    - begindatum (P580): 2 mei 1816\n    - huwelijkslocatie (P2842): Carlton House (Q1043440)\n    - einddatum (P582): 6 nov 1817\n    - oorzaak van einde (P1534): dood van echtgenoot (Q24037741)\n  Reference 1:\n    - vermeld in (P248): Kindred Britain (Q75653886)\n  Reference 2:\n    - The Peerage-identificatiecode voor persoon (P4638): p10234.htm#i102338\n    - geraadpleegd op (P813): 7 aug 2020\n\nLeopold I van België (Q12971): huwelijkspartner (P26): Louise Marie van Orléans (Q72795)\n  Rank: normal\n  Qualifier:\n    - volgnummer (P1545): 2\n    - begindatum (P580): 9 aug 1832\n    - huwelijkslocatie (P2842): Compiègne (Q180871)\n    - einddatum (P582): 11 okt 1850\n    - oorzaak van einde (P1534): dood van echtgenoot (Q24037741)\n  Reference 1:\n    - vermeld in (P248): Kindred Britain (Q75653886)\n  Reference 2:\n    - The Peerage-identificatiecode voor persoon (P4638): p10234.htm#i102338\n    - geraadpleegd op (P813): 7 aug 2020"
@@ -246,6 +250,10 @@
  "Q12973/P97": {
   "opgehaald": "2026-11-18",
   "tekst": "Leopold III van België (Q12973): adellijke titel (P97): Koning der Belgen (Q13592862)\n  Rank: normal\n\nLeopold III van België (Q12973): adellijke titel (P97): Hertog van Brabant (Q2058509)\n  Rank: normal\n  Qualifier:\n    - vorige (P155): Leopold van België (Q690327)\n    - begindatum (P580): 23 dec 1909\n    - volgnummer (P1545): 29\n    - einddatum (P582): 23 feb 1934\n    - volgende (P156): Boudewijn I van België (Q12976)\n\nLeopold III van België (Q12973): adellijke titel (P97): prins van Saksen-Coburg en Gotha (Q16820546)\n  Rank: normal\n\nLeopold III van België (Q12973): adellijke titel (P97): Hertog van Saksen (Q111738840)\n  Rank: normal"
+ },
+ "Q12976/P18": {
+  "opgehaald": "2026-11-25",
+  "tekst": "Boudewijn I van België (Q12976): afbeelding (P18): King Baudouin of Belgium.jpg\n  Rank: normal\n  Qualifier:\n    - tijdstip (P585): 1960"
  },
  "Q12976/P26": {
   "opgehaald": "2026-11-18",
@@ -451,6 +459,9 @@
   "opgehaald": "2026-11-18",
   "tekst": "Charlotte van België (Q154971): adellijke titel (P97): koningin-gemalin (Q719039)\n  Rank: normal\n\nCharlotte van België (Q154971): adellijke titel (P97): Prinses van België (Q110505466)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 7 jun 1840\n    - einddatum (P582): 19 jan 1927\n\nCharlotte van België (Q154971): adellijke titel (P97): aartshertogin (Q100149091)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 1857\n    - einddatum (P582): 19 jan 1927\n\nCharlotte van België (Q154971): adellijke titel (P97): إمبراطورة (Q15697206)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 10 apr 1864\n    - einddatum (P582): 19 jan 1927"
  },
+ "Q155004/P18": {
+  "opgehaald": "2026-11-25",
+  "tekst": "Filip van België (Q155004): afbeelding (P18): Visit of King Philippe I of Belgium to Ghent European Youth Capital on 25 April 2024 - EU2024BE 240425 Visit of His Majesty the King to Ghent European Youth Capital Ghent JNZT 0038 (53678212165).jpg\n  Rank: normal\n  Qualifier:\n    - tijdstip (P585): 25 apr 2024"
  "Q155004/P106": {
   "opgehaald": "2026-11-25",
   "tekst": "Filip van België (Q155004): beroep (P106): politicus (Q82955)\n  Rank: normal\n  Reference 1:\n    - vermeld in (P248): Nationaal Normbestand van Duitsland (Q36578)\n    - geraadpleegd op (P813): 31 mrt 2015\n\nFilip van België (Q155004): beroep (P106): officier (Q189290)\n  Rank: normal\n\nFilip van België (Q155004): beroep (P106): monarch (Q116)\n  Rank: normal\n\nFilip van België (Q155004): beroep (P106): Noiraud (Q116142910)\n  Rank: normal"
@@ -3739,6 +3750,9 @@
   "opgehaald": "2026-11-18",
   "tekst": "Eléonore van België (Q935320): adellijke titel (P97): Prinses van België (Q110505466)\n  Rank: normal\n  Reference 1:\n    - URL voor bron (P854): https://www.monarchie.be/en/royal-family/princess-eleonore\n    - titel (P1476): {'text': 'The Royal Family: Princess Eléonore', 'lang': 'en'}\n    - geraadpleegd op (P813): 8 mei 2020\n  Reference 2:\n    - vermeld in (P248): The Peerage (Q21401824)\n    - The Peerage-identificatiecode voor persoon (P4638): p30413.htm#i304125\n    - genoemd als (P1810): Eléonore Fabiola Victoria Anne Marie de Belgique, Princesse de Belgique"
  },
+ "Q94334/P18": {
+  "opgehaald": "2026-11-25",
+  "tekst": "Mathilde d'Udekem d'Acoz (Q94334): afbeelding (P18): EU2024BE 240417 Exhibition 'Histoire de ne pas rire. Surrealism in Belgium' - 69.jpg\n  Rank: normal\n  Qualifier:\n    - tijdstip (P585): 2024"
  "Q94334/P106": {
   "opgehaald": "2026-11-25",
   "tekst": "Mathilde d'Udekem d'Acoz (Q94334): beroep (P106): gemalin (Q5784340)\n  Rank: normal\n\nMathilde d'Udekem d'Acoz (Q94334): beroep (P106): logopedist (Q11762416)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 1995\n    - einddatum (P582): 1999"
