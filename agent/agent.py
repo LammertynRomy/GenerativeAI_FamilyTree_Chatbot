@@ -37,6 +37,7 @@ SERVERS = {
     "stamboom": os.getenv("STAMBOOM_URL", "http://localhost:8000/mcp"),
     "verhalen": os.getenv("VERHALEN_URL", "http://localhost:8001/mcp"),
     "wikidata": os.getenv("WIKIDATA_URL", "http://localhost:8002/mcp"),
+    "beelden": os.getenv("BEELDEN_URL", "http://localhost:8003/mcp"),
 }
 
 SYSTEEM = """Je beantwoordt vragen over de Belgische koninklijke familie, altijd in het Nederlands, kort en duidelijk.
@@ -54,6 +55,10 @@ Regels:
    Geef namen letterlijk door zoals ze in de vraag staan (bv. "Paola", "koning Boudewijn"); vul ze nooit zelf aan.
    Staat er een "samenvatting" in het resultaat, neem die over en beantwoord daarmee de vraag (bv. kies de juiste persoon uit de lijst). Verander de rollen niet.
 2. Vragen over iemands leven of over gebeurtenissen beantwoord je met zoek_in_verhalen. Gebruik lees_artikel enkel als de gevonden stukken te weinig zeggen.
+   Vraagt de gebruiker een BEELD (portret, schilderij, tekening, illustratie, "maak", "teken", "toon"):
+   - van een persoon -> portret(persoon, stijl)
+   - van een gebeurtenis -> illustratie(gebeurtenis, stijl)
+   Geef de stijl letterlijk door zoals in de vraag (leeg als er geen stijl gevraagd is). Neem de "samenvatting" over; het beeld wordt automatisch onder je antwoord getoond, beschrijf het niet zelf.
 3. Gebruik ALLEEN informatie uit de tools. Geeft een tool een "fout" of een "melding", of staat het antwoord niet in de resultaten, zeg dan eerlijk dat je het niet weet. Verzin nooit iets en voeg geen details toe die niet in de toolresultaten staan (zoals jaartallen of plaatsen).
    - Staat er een "vraag_aan_gebruiker", stel dan precies die vraag en zeg verder niets over de kandidaten.
    - Staat er een "opmerking" (bv. welke persoon gekozen werd), vermeld die kort in je antwoord.
@@ -169,6 +174,13 @@ def samenvatting(berichten):
     return list(aanroepen.values()), bronnen, personen
 
 
+def beelden_uit(tools):
+    """De beelden uit de toolresultaten (portret, illustratie): pad, label en bronnen."""
+    return [{"beeld": t["resultaat"]["beeld"], "label": t["resultaat"].get("label", "AI-illustratie"),
+             "bron": t["resultaat"].get("bron", [])}
+            for t in tools if isinstance(t.get("resultaat"), dict) and t["resultaat"].get("beeld")]
+
+
 # ---------- namencontrole (guardrail) ----------
 # Een klein model verzint namen en jaartallen als geen tool precies bij de vraag past
 # (bv. twee kinderen die niet bestaan). Deze controle hangt niet af van de soort vraag:
@@ -278,6 +290,7 @@ async def vraag(agent, tekst, geschiedenis=None):
     antwoord = WEET_HET_NIET if controle["onbekend"] else uit["messages"][-1].content
     return {"antwoord": antwoord, "herschreven": zelfstandig if zelfstandig != tekst else None,
             "tools": tools, "bronnen": bronnen, "personen": personen, "controle": controle,
+            "beelden": [] if controle["onbekend"] else beelden_uit(tools),
             "seconden": round(time.time() - start, 1),
             "berichten": (vorige + [HumanMessage(tekst), AIMessage(antwoord)])[-2 * GEHEUGEN_BEURTEN:]}
 

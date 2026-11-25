@@ -19,6 +19,7 @@ docker compose up          # bouwt de image de eerste keer en start alles
 | Verhalen-MCP-server (Wikipedia en RAG) | http://localhost:8001/mcp |
 | Wikidata-MCP-server (trouwdata, ambten, opvolging; via een externe MCP) | http://localhost:8002/mcp |
 | Streamlit-demo (chat en stamboom, stap 9) | http://localhost:8501 |
+| Beelden-MCP-server (portretten en illustraties, diffusiemodel) | http://localhost:8003/mcp |
 | MCP Inspector (tools testen zonder taalmodel) | http://localhost:6274 |
 | Postgres met pgvector (gebruiker/wachtwoord/database: `stamboom`) | localhost:5432 |
 
@@ -27,7 +28,7 @@ de ID kopiëren en gebruiken in `ouders`, `kinderen`, `partner` of `broers_zusse
 `vind_relatie` neemt twee ID's en zegt hoe die personen familie zijn (in beide richtingen).
 
 De Inspector toont beide servers (uit `inspector/servers.json`): zet met de schakelaar
-de server aan die je wilt testen, `stamboom`, `verhalen` of `wikidata`.
+de server aan die je wilt testen, `stamboom`, `verhalen`, `wikidata` of `beelden`.
 `zoek_in_verhalen` zoekt in de database (optioneel enkel over één persoon) en `lees_artikel`
 geeft de inleiding of één sectie van een gevonden artikel. Beide gebruiken enkel de artikels in
 `data/wiki/`, niets live: ontbreekt een onderwerp, voeg het dan toe aan `GEBEURTENISSEN` in
@@ -166,6 +167,50 @@ docker compose run --rm wikidata python wikidata/server.py --cache-vullen   # ca
 WIKIDATA_MODUS=cache docker compose up        # nooit naar internet, enkel de cache (herhaalbare evaluatie)
 ```
 
+## Beelden met een diffusiemodel
+
+De server `beelden/server.py` (http://localhost:8003/mcp) maakt beelden met het diffusiemodel
+**FLUX.1 Kontext [pro]** op Azure AI Foundry. RoyalBot verzint niets, ook geen gezichten: elk beeld
+vertrekt van een bron.
+
+```
+agent ──► beelden-MCP (2 tools)
+            ├─ portret(persoon, stijl):        echt portret uit Wikidata (P18, Wikimedia Commons)
+            │                                   → FLUX past enkel de stijl aan (image-to-image)
+            └─ illustratie(gebeurtenis, stijl): zoek_in_verhalen op de verhalen-server (RAG)
+                                                → gpt-4.1-mini maakt er een beeldprompt van
+                                                → FLUX maakt het beeld (text-to-image)
+```
+
+- Voorbeelden: "Maak een portret van Boudewijn als strip", "Toon het ongeval van koningin Astrid als aquarel".
+- **Enkel artistieke stijlen** (olieverfschilderij, aquarel, potloodtekening, houtskooltekening, strip,
+  pop-art, art nouveau, glas-in-lood, postzegel, Japanse houtsnede, mozaïek, kinderboek), nooit
+  fotorealistisch: zo kan er ook van wie nog leeft geen "echte foto" (deepfake) gemaakt worden.
+- Elk beeld krijgt in de app een **label** ("AI-illustratie ..., geen echte foto") en de **bron**
+  (het echte portret of de Wikipedia-artikels).
+- Geen portret in Wikidata, of niets in de verhalen over de gebeurtenis: dan geen beeld.
+- **Cache**: elk beeld komt in `data/beelden/` (niet in Git). Dezelfde vraag (persoon of gebeurtenis
+  + stijl) kost dus maar één keer geld (~$0,04 per beeld).
+- De beelden-server is zelf een client van de verhalen-server en gebruikt de code van de
+  wikidata-server (zelfde externe Wikidata-MCP en cache) voor het echte portret.
+
+Het model deployen (één keer):
+1. Azure AI Foundry → het project van gpt-4.1-mini → *Model catalog* → **FLUX.1-Kontext-pro** →
+   *Deploy* (Global Standard). Nodig: een abonnement met betaalmethode.
+2. Vul in `.env` in: `AZURE_BEELD_ENDPOINT` (bv. `https://<naam>.services.ai.azure.com`),
+   `AZURE_BEELD_API_KEY` en `AZURE_BEELD_DEPLOYMENT` (zie `.env.example`).
+3. `docker compose up -d beelden` en test in de Inspector: `portret` met "Leopold I" en "aquarel".
+
+Zonder die gegevens werkt RoyalBot gewoon; enkel beelden maken lukt dan niet (de agent zegt dat).
+
+De server spreekt FLUX aan via de route van Black Forest Labs op Azure
+(`/providers/blackforestlabs/v1/flux-kontext-pro`), met het startbeeld als base64 in `input_image`.
+De OpenAI-route (`/openai/v1/images/edits`) weigert Kontext: "Model not supported with Responses API".
+
+Beperking: een diffusiemodel voegt soms details toe die nergens in de prompt staan. In de proef
+"de eedaflegging van Leopold I in 1831" stond een kerstboom, terwijl de eed op 21 juli was. Het
+label "AI-illustratie, geen echte foto" blijft dus nodig.
+
 ## Streamlit-demo (stap 9)
 
 ```bash
@@ -201,6 +246,7 @@ scherm: de pagina scrollt niet, enkel de chat zelf.
 - `stamboom/`: ophalen uit Wikidata, graaf bouwen, MCP-server, naar Postgres, personen op naam zoeken
 - `verhalen/`: Wikipedia ophalen, opknippen, embeddings en hybride zoeken (RAG), MCP-server
 - `wikidata/`: MCP-server voor trouwdata en ambten, client van de externe Wikidata-MCP
+- `beelden/`: MCP-server voor portretten en illustraties met een diffusiemodel (FLUX.1 Kontext)
 - `agent/`: de agent (gpt-4.1-mini via Azure OpenAI + de drie MCP-servers)
 - `app/`: de Streamlit-demo en het tekenen van de stamboom
 - `tests/`: pytest-tests

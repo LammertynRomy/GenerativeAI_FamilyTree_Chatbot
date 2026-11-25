@@ -21,6 +21,9 @@ chroma/
 *.faiss
 .cache/
 
+# Beelden van het diffusiemodel (cache, kosten geld om opnieuw te maken)
+data/beelden/
+
 # Logs
 *.log
 
