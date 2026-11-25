@@ -10,9 +10,11 @@ Nodig: een .env-bestand met de Azure-gegevens (zie .env.example en README, stap 
 """
 import asyncio
 import importlib.util
+import queue
 import sys
 import threading
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 import streamlit as st
 
@@ -31,6 +33,12 @@ NAAM = "RoyalBot"
 WELKOM = (f"Hallo, ik ben **{NAAM}**, ik beantwoord al je vragen over de Belgische koninklijke familie.")
 START = ["Q155004"]   # Filip: de stamboom bij het opstarten, voor er een vraag gesteld is
 WACHTTIJD = 300       # seconden; een klein model op een laptop kan traag zijn
+
+# Wat RoyalBot aan het doen is, per MCP-server (zie ag.maak_agent: {toolnaam: server}).
+# Roept het model meerdere tools tegelijk aan, dan komen ze samen: "zoekt in de stamboom en ...".
+BEZIG = {"stamboom": "zoekt in de stamboom", "verhalen": "zoekt in de Wikipedia-verhalen",
+         "wikidata": "vraagt Wikidata op",
+         "zoek_op_wikipedia": "zoekt live op Wikipedia"}   # een tool met een eigen tekst
 
 # Eigen icoontjes in de stijl en kleuren van de stamboom (zie stamboom_weergave.KLEUREN):
 # de chatbot is een mini-stamboom (koppel met stippellijn, lijn naar een kind), de gebruiker
@@ -63,6 +71,26 @@ class Achtergrond:
 
     def doe(self, coroutine, wachttijd=None):
         return asyncio.run_coroutine_threadsafe(coroutine, self.loop).result(wachttijd)
+
+    def stroom(self, generator, wachttijd=None):
+        """Een async generator (bv. ag.vraag_stream) uitlezen vanuit Streamlit: de generator
+        loopt in de achtergrondloop, de gebeurtenissen komen via een wachtrij hierheen.
+        wachttijd: zoveel seconden mag het hoogstens duren tot de volgende gebeurtenis."""
+        wachtrij = queue.Queue()
+
+        async def pomp():
+            try:
+                async for gebeurtenis in generator:
+                    wachtrij.put(gebeurtenis)
+            except Exception as e:  # doorgeven, zodat de app de fout kan tonen
+                wachtrij.put(("fout", e))
+            wachtrij.put(None)
+
+        asyncio.run_coroutine_threadsafe(pomp(), self.loop)
+        while (gebeurtenis := wachtrij.get(timeout=wachttijd)) is not None:
+            if gebeurtenis[0] == "fout":
+                raise gebeurtenis[1]
+            yield gebeurtenis
 
 
 @st.cache_resource
@@ -101,8 +129,27 @@ h1 { padding: 0 !important; font-size: 1.7rem !important; }
 
 
 # ---------- weergave van één antwoord ----------
+def wikipedia_links(tools):
+    """De Wikipedia-pagina's die zoek_op_wikipedia live ophaalde, als (tekst, url); None als
+    er niet op Wikipedia gezocht werd."""
+    gezocht = [t for t in tools if t["tool"] == "zoek_op_wikipedia"]
+    if not gezocht:
+        return None
+    urls = [u for t in gezocht if isinstance(t.get("resultaat"), dict) and t["resultaat"].get("stukken")
+            for u in t["resultaat"].get("bron", [])]
+    return [(f"{urlsplit(u).netloc.split('.')[0]}: {unquote(u.rsplit('/wiki/', 1)[-1]).replace('_', ' ')}", u)
+            for u in dict.fromkeys(urls)]
+
+
 def toon_extra(extra):
-    """De kleine lettertjes onder een antwoord: hoe de vraag begrepen werd, duur en tools."""
+    """Onder een antwoord: of het van Wikipedia komt, en in kleine letters hoe de vraag begrepen
+    werd, de duur en de tools."""
+    links = extra.get("wikipedia")
+    if links:
+        st.markdown(":blue[**Live opgezocht op Wikipedia**, niet uit onze eigen bronnen:] "
+                    + ", ".join(f"[{tekst}]({url})" for tekst, url in links))
+    elif links is not None:
+        st.caption("Ook live op Wikipedia gezocht, maar daar niets bruikbaars gevonden.")
     if extra.get("herschreven"):
         st.caption(f"Opgevat als: *{extra['herschreven']}*")
     tools = ", ".join(t["tool"] for t in extra["tools"]) or "geen"
@@ -165,14 +212,42 @@ with vak:
         st.session_state.berichten.append(gebruiker)
         toon_bericht(gebruiker)
         with st.chat_message("assistant", avatar=AVATAR["assistant"]):
-            with st.spinner("RoyalBot zoekt het op..."):
-                try:
-                    resultaat = achtergrond().doe(
-                        ag.vraag(agent, vraag, st.session_state.geschiedenis), WACHTTIJD)
-                except Exception as e:  # meestal: Azure niet bereikbaar of verkeerde gegevens in .env
-                    resultaat = None
-                    melding = (f"Er ging iets mis: `{type(e).__name__}: {e}`. Kloppen de "
-                               f"Azure-gegevens in .env (deployment {ag.MODEL})?")
+            # Bovenaan wat RoyalBot doet (welke bron), daaronder het antwoord woord per woord.
+            # Keurt de namencontrole het antwoord af, dan verdwijnt het en komt het nieuwe.
+            plek, tekstvak = st.empty(), st.empty()
+
+            def toon_status(label):     # met een draaiend icoontje, zolang er geen tekst is
+                plek.status(label, state="running", expanded=False)
+
+            toon_status("RoyalBot denkt na...")
+            resultaat, tekst, vorige, bezig = None, "", None, {}
+            try:
+                for soort, inhoud in achtergrond().stroom(
+                        ag.vraag_stream(agent, vraag, st.session_state.geschiedenis), WACHTTIJD):
+                    if soort == "tools":        # ook tekst van vóór een toolaanroep hoort er niet bij
+                        if vorige != "tools":   # tools uit dezelfde stap (tegelijk) samen tonen
+                            bezig = {}
+                        bezig.update(dict.fromkeys(BEZIG.get(t) or BEZIG.get(toolnamen.get(t), "zoekt het op") for t in inhoud))
+                        toon_status(f"RoyalBot {' en '.join(bezig)}...")
+                        tekst = ""
+                        tekstvak.empty()
+                    elif soort == "schrijft":
+                        toon_status("RoyalBot schrijft het antwoord...")
+                    elif soort == "tekst":
+                        plek.empty()
+                        tekst += inhoud
+                        tekstvak.markdown(tekst + " ▌")
+                    elif soort == "opnieuw":
+                        tekst = ""
+                        tekstvak.empty()
+                        toon_status("RoyalBot controleert het antwoord en zoekt opnieuw...")
+                    elif soort == "klaar":
+                        resultaat = inhoud
+                    vorige = soort
+            except Exception as e:  # meestal: Azure niet bereikbaar of verkeerde gegevens in .env
+                resultaat = None
+                melding = (f"Er ging iets mis: `{type(e).__name__}: {e}`. Kloppen de "
+                           f"Azure-gegevens in .env (deployment {ag.MODEL})?")
         if resultaat is None:
             st.session_state.berichten.append({"rol": "assistant", "tekst": melding})
         else:
@@ -183,7 +258,8 @@ with vak:
             st.session_state.oplichten = oplichten
             st.session_state.berichten.append({
                 "rol": "assistant", "tekst": resultaat["antwoord"],
-                "extra": {k: resultaat[k] for k in ("herschreven", "tools", "controle", "seconden")}})
+                "extra": {**{k: resultaat[k] for k in ("herschreven", "tools", "controle", "seconden")},
+                          "wikipedia": wikipedia_links(resultaat["tools"])}})
         # opnieuw tekenen, zodat het nieuwe antwoord netjes in de lijst staat en de
         # stamboom rechts de nieuwe personen toont
         st.rerun()

@@ -4,6 +4,7 @@ Zonder taalmodel en zonder MCP-servers: we maken zelf de berichten die de agent
 zou krijgen en kijken of de bronnen, personen en toolaanroepen eruit komen.
 De agent zelf (met Azure OpenAI) test je in de terminal:  docker compose run --rm agent
 """
+import asyncio
 import importlib.util
 import json
 from pathlib import Path
@@ -109,3 +110,102 @@ def test_woord_aan_zinsbegin_is_geen_naam():
 def test_meervoud_van_een_naam():
     woorden, jaren = gekend("Wie zijn de ouders van Astrid?", {"vraag_aan_gebruiker": "Welke Astrid bedoel je?"})
     assert agent.onbekend_in("Er zijn meerdere Astrids. Welke Astrid bedoel je?", woorden, jaren) == []
+
+
+# ---------- streaming (vraag_stream) met een nep-agent, zonder model ----------
+class NepAgent:
+    """Doet alsof hij de LangGraph-agent is: per beurt een vaste reeks stream-gebeurtenissen.
+    beurten: per beurt (toolnaam of None, toolresultaat, antwoordtekst)."""
+
+    def __init__(self, beurten):
+        self.beurten = list(beurten)
+
+    async def astream(self, invoer, stream_mode):
+        from langchain_core.messages import AIMessageChunk
+        tool, resultaat, antwoord = self.beurten.pop(0)
+        berichten = list(invoer["messages"])
+        if tool:
+            yield "messages", (AIMessageChunk("", tool_call_chunks=[
+                {"name": tool, "args": "{}", "id": "t1", "index": 0}]), {})
+            tm = ToolMessage(json.dumps(resultaat), tool_call_id="t1")
+            yield "messages", (tm, {})
+            berichten += [AIMessage("", tool_calls=[oproep("t1", tool, {})]), tm]
+        for woord in antwoord.split(" "):
+            yield "messages", (AIMessageChunk(woord + " "), {})
+        yield "values", {"messages": berichten + [AIMessage(antwoord)]}
+
+
+def alles(agent_, tekst):
+    async def lees():
+        return [g async for g in agent.vraag_stream(agent_, tekst)]
+    return asyncio.run(lees())
+
+
+VADER = {"id": "Q12973", "samenvatting": "De vader van Boudewijn is Leopold III van België."}
+
+
+def test_stream_toont_tool_dan_tekst():
+    uit = alles(NepAgent([("ouders", VADER, "Leopold III van België is zijn vader.")]),
+                "Wie is de vader van Boudewijn?")
+    soorten = [s for s, _ in uit]
+    assert soorten[:2] == ["tools", "schrijft"] and soorten[-1] == "klaar"
+    assert uit[0][1] == ["ouders"]
+    assert "".join(i for s, i in uit if s == "tekst").strip() == "Leopold III van België is zijn vader."
+    resultaat = uit[-1][1]
+    assert resultaat["antwoord"] == "Leopold III van België is zijn vader."
+    assert resultaat["personen"] == ["Q12973"] and not resultaat["controle"]["opnieuw"]
+
+
+def test_stream_namencontrole_keurt_af_en_herkansing():
+    # eerst een verzonnen naam, na de feedback een juist antwoord
+    uit = alles(NepAgent([("ouders", VADER, "Zijn vader is Karel de Grote."),
+                          (None, None, "Leopold III van België is zijn vader.")]),
+                "Wie is de vader van Boudewijn?")
+    assert ("opnieuw", ["Karel", "Grote"]) in uit
+    assert uit[-1][1]["antwoord"] == "Leopold III van België is zijn vader."
+    assert uit[-1][1]["controle"]["opnieuw"] and not uit[-1][1]["controle"]["onbekend"]
+
+
+def test_vraag_geeft_zelfde_eindresultaat():
+    nep = NepAgent([("ouders", VADER, "Leopold III van België is zijn vader.")])
+    resultaat = asyncio.run(agent.vraag(nep, "Wie is de vader van Boudewijn?"))
+    assert resultaat["antwoord"] == "Leopold III van België is zijn vader."
+    assert [t["tool"] for t in resultaat["tools"]] == ["ouders"]
+
+
+# ---------- vertaalde woorden uit Engelse/Franse Wikipedia-tekst ----------
+class NepModel:
+    def __init__(self, antwoord):
+        self.antwoord, self.vragen = antwoord, []
+
+    async def ainvoke(self, prompt):
+        self.vragen.append(prompt)
+        return AIMessage(self.antwoord)
+
+
+WIKI = ToolMessage(json.dumps({"stukken": [
+    {"taal": "en", "tekst": "She spent summers on the Baltic Sea and learned French."}]}), tool_call_id="w")
+
+
+def test_vertaling_wordt_aanvaard_verzinsel_niet(monkeypatch):
+    nep = NepModel('```json\n["Oostzee", "Frans"]\n```')
+    monkeypatch.setattr(agent, "taalmodel", lambda: nep)
+    vertaald = []
+    onbekend = asyncio.run(agent.nog_onbekend(
+        "Ze was vaak aan de Oostzee, sprak Frans en had een hond Bello.", ["Hoe was haar jeugd?"],
+        [WIKI], vertaald))
+    assert vertaald == ["Oostzee", "Frans"] and onbekend == ["Bello"]
+    assert "Baltic Sea" in nep.vragen[0]
+
+
+def test_geen_extra_aanroep_zonder_anderstalige_tekst(monkeypatch):
+    nep = NepModel('["Bello"]')
+    monkeypatch.setattr(agent, "taalmodel", lambda: nep)
+    nl = ToolMessage(json.dumps({"stukken": [{"taal": "nl", "tekst": "Ze had een kat."}]}), tool_call_id="n")
+    assert asyncio.run(agent.nog_onbekend("Ze had een hond Bello.", ["vraag"], [nl], [])) == ["Bello"]
+    assert nep.vragen == []                              # het model werd niet gevraagd
+
+
+def test_jaartal_wordt_niet_als_vertaling_gezien(monkeypatch):
+    monkeypatch.setattr(agent, "taalmodel", lambda: NepModel('["1999"]'))
+    assert asyncio.run(agent.nog_onbekend("Ze trouwde in 1999.", ["vraag"], [WIKI], [])) == ["1999"]

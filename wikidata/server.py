@@ -4,14 +4,14 @@ Deze server is zelf een MCP-CLIENT van een externe MCP-server: de officiële Wik
 van Wikimedia Deutschland (https://wd-mcp.wmcloud.org/mcp/, zie
 https://www.wikidata.org/wiki/Wikidata:MCP). Zo gebruiken we een MCP-server van iemand anders.
 
-    agent ──► wikidata-MCP (deze server, 3 tools) ──► Wikidata-MCP van Wikimedia (extern)
+    agent ──► wikidata-MCP (deze server, 4 tools) ──► Wikidata-MCP van Wikimedia (extern)
 
 Waarom niet de agent rechtstreeks met de externe server laten praten? Die heeft algemene
 tools (search_items, execute_sparql ...): het model moet dan zelf Wikidata-ID's, P-codes
 en SPARQL kiezen. Een klein model (qwen3:8b) doet dat onbetrouwbaar. Hier kiezen wij de
-vragen vast (P26 huwelijkspartner, P39 ambt, P97 adellijke titel met get_statement_values,
-en één vaste SPARQL-vraag met execute_sparql) met de ID's uit de stamboom, en het model krijgt
-enkel een kant-en-klare zin terug.
+vragen vast (P26 huwelijkspartner, P39 ambt, P97 adellijke titel, P69 opleiding en P106
+beroep met get_statement_values, en één vaste SPARQL-vraag met execute_sparql) met de ID's
+uit de stamboom, en het model krijgt enkel een kant-en-klare zin terug.
 
 Wat de stamboom niet heeft en Wikidata wel:
 - partners(persoon): met wie, wanneer en waar iemand trouwde, in welke volgorde, tot wanneer.
@@ -19,14 +19,18 @@ Wat de stamboom niet heeft en Wikidata wel:
 - ambten(persoon): koning, hertog van Brabant ... met begin, einde, voorganger en opvolger.
   Zo kan de agent "wie werd koning na Boudewijn?" beantwoorden.
 - koningen(): de rij koningen der Belgen, voor "wie was de eerste koning?".
+- opleiding_en_beroep(persoon): scholen, studies en diploma's (P69) en beroepen (P106),
+  voor "wat heeft X gestudeerd?".
 
 Guardrail: enkel personen uit de stamboom (naam of ID via dezelfde naamlogica als de
 andere servers). Andere Wikidata-items kan de agent via deze server niet opvragen.
 
 Cache: elk antwoord van de externe server wordt bewaard in data/wikidata_cache.json.
-Is de externe server niet bereikbaar (geen wifi tijdens de demo), dan gebruiken we de cache.
+Eerst kijken we in de cache (meteen klaar); enkel wat er niet in staat, vragen we live op
+(1 tot 3 s) en komt er daarna bij. Zo werkt het ook zonder wifi tijdens de demo.
 Met WIKIDATA_MODUS=cache wordt de externe server nooit aangesproken (herhaalbare evaluatie).
-De cache vooraf vullen voor alle personen:  docker compose run --rm wikidata python wikidata/server.py --cache-vullen
+De cache vullen of bijwerken met de nieuwste gegevens van Wikidata, voor alle personen:
+    docker compose run --rm wikidata python wikidata/server.py --cache-vullen
 
 De server luistert op poort 8002 (endpoint /mcp); andere containers bereiken hem via
 http://wikidata:8002/mcp.
@@ -53,7 +57,7 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(messag
 log = logging.getLogger("wikidata")
 
 EXTERN = os.getenv("WIKIDATA_MCP_URL", "https://wd-mcp.wmcloud.org/mcp/")
-MODUS = os.getenv("WIKIDATA_MODUS", "live")      # "live" (met cache als reserve) of "cache"
+MODUS = os.getenv("WIKIDATA_MODUS", "live")      # "live" (eerst de cache, wat ontbreekt live) of "cache"
 TIJDSLIMIET = 15                                   # seconden voor de externe server
 CACHE = HOOFDMAP / "data" / "wikidata_cache.json"
 
@@ -105,23 +109,30 @@ async def _live(aanroepen):
 
 
 async def opvragen(aanroepen):
-    """De teksten van de externe server: live, of uit de cache als dat niet lukt.
+    """De teksten van de externe server: eerst uit de cache, enkel wat ontbreekt live.
+
+    Een live aanroep kost 1 tot 3 seconden (een nieuwe verbinding met Wikimedia); de cache is
+    meteen klaar. Wat al in de cache staat, vragen we dus niet opnieuw op. Nieuwere gegevens
+    van Wikidata komen erbij met --cache-vullen (zie bovenaan).
 
     aanroepen: [(sleutel, tool, argumenten)]. Geeft ({sleutel: tekst}, herkomst) terug;
-    herkomst is "live" of "cache".
+    herkomst is "live" (iets moest live opgevraagd worden) of "cache" (alles uit de cache).
     """
     cache = lees_cache()
-    if MODUS != "cache":
-        try:
-            nieuw = await asyncio.wait_for(_live(aanroepen), TIJDSLIMIET + 5)
-            if bijwerken(cache, nieuw):
-                schrijf_cache(cache)
-            return nieuw, "live"
-        except Exception as e:  # geen internet, server traag of tijdelijk weg
-            log.warning("Externe Wikidata-MCP niet bereikbaar (%s): cache gebruikt", e)
-    if all(s in cache for s, _, _ in aanroepen):
+    ontbreekt = [a for a in aanroepen if a[0] not in cache]
+    if not ontbreekt:
         return {s: cache[s]["tekst"] for s, _, _ in aanroepen}, "cache"
-    raise ConnectionError("De externe Wikidata-MCP is niet bereikbaar en deze gegevens staan niet in de cache.")
+    if MODUS == "cache":
+        raise ConnectionError("Deze gegevens staan niet in de cache (WIKIDATA_MODUS=cache: niet live opgevraagd).")
+    try:
+        nieuw = await asyncio.wait_for(_live(ontbreekt), TIJDSLIMIET + 5)
+    except Exception as e:  # geen internet, server traag of tijdelijk weg
+        log.warning("Externe Wikidata-MCP niet bereikbaar (%s)", e)
+        raise ConnectionError("De externe Wikidata-MCP is niet bereikbaar en deze gegevens staan "
+                              "niet in de cache.") from e
+    if bijwerken(cache, nieuw):
+        schrijf_cache(cache)
+    return {s: cache[s]["tekst"] for s, _, _ in aanroepen}, "live"
 
 
 async def uitspraken(q, eigenschappen):
@@ -361,6 +372,62 @@ async def ambten(persoon: str) -> dict:
     return met_opmerking(uit, opm)
 
 
+@mcp.tool()
+async def opleiding_en_beroep(persoon: str) -> dict:
+    """Waar iemand naar school ging of studeerde (school, hogeschool, universiteit, militaire
+    school, met studierichting, diploma en jaren) en welke beroepen iemand had.
+
+    Gebruik dit voor: "wat heeft X gestudeerd", "welke studies/opleiding deed X", "naar welke
+    school ging X", "welk diploma heeft X", "wat was het beroep van X", "wat deed X voor werk".
+    Gegevens uit Wikidata (via de externe Wikidata-MCP). Wikidata is niet altijd volledig:
+    zoek voor meer uitleg ook in de verhalen.
+
+    persoon: de naam zoals in de vraag (geef ze letterlijk door) of een Wikidata-ID.
+    """
+    q, fout, opm = kies_persoon(G, persoon)
+    if fout:
+        return fout
+    try:
+        teksten, herkomst = await uitspraken(q, ["P69", "P106"])
+    except ConnectionError as e:
+        return {"fout": str(e)}
+    opleidingen = []
+    for u in ontleed(teksten["P69"]):
+        opleidingen.append({"instelling": u["waarde"]["label"], "studierichting": kwal(u, "P812"),
+                            "diploma": kwal(u, "P512"), "van": kwal(u, "P580"), "tot": kwal(u, "P582")})
+    opleidingen.sort(key=lambda o: datum_sleutel(o["van"] or o["tot"]))
+    beroepen = [{"beroep": u["waarde"]["label"], "van": kwal(u, "P580"), "tot": kwal(u, "P582")}
+                for u in ontleed(teksten["P106"]) if nederlands(u["waarde"]["label"])]
+
+    def zin_opleiding(o):
+        z = o["instelling"]
+        extra = [w for w in (o["studierichting"], o["diploma"]) if w]
+        if extra:
+            z += f" ({', '.join(extra)})"
+        if o["van"] and o["tot"]:
+            z += f" van {o['van']} tot {o['tot']}"
+        elif o["tot"]:
+            z += f" tot {o['tot']}"
+        elif o["van"]:
+            z += f" vanaf {o['van']}"
+        return z
+
+    delen = []
+    if opleidingen:
+        delen.append(f"Opleiding van {naam(q)} volgens Wikidata: "
+                     + "; ".join(map(zin_opleiding, opleidingen)) + ".")
+    else:
+        delen.append(f"Wikidata vermeldt geen opleiding van {naam(q)}.")
+    if beroepen:
+        delen.append("Beroepen: " + ", ".join(
+            b["beroep"] + (f" ({b['van']} tot {b['tot']})" if b["van"] and b["tot"] else "")
+            for b in beroepen) + ".")
+    uit = {"persoon": {"id": q, "naam": naam(q)}, "samenvatting": " ".join(delen),
+           "opleidingen": opleidingen, "beroepen": beroepen,
+           "bron": [bron(q, "P69", herkomst), bron(q, "P106", herkomst)]}
+    return met_opmerking(uit, opm)
+
+
 # Alle koningen der Belgen (Q13592862) met begin en einde: een vaste SPARQL-vraag voor de
 # externe tool execute_sparql. Het model schrijft zelf geen SPARQL.
 KONING_DER_BELGEN = "Q13592862"
@@ -424,9 +491,10 @@ async def koningen() -> dict:
 
 # ---------- de cache vooraf vullen ----------
 async def cache_vullen():
-    """Haalt P26, P39 en P97 op voor alle personen uit de stamboom, plus de koningen (enkele minuten)."""
+    """Haalt P26, P39, P97, P69 en P106 op voor alle personen uit de stamboom, plus de koningen
+    (enkele minuten)."""
     cache = lees_cache()
-    aanroepen = [uitspraak_aanroep(q, p) for q in G for p in ("P26", "P39", "P97")]
+    aanroepen = [uitspraak_aanroep(q, p) for q in G for p in ("P26", "P39", "P97", "P69", "P106")]
     aanroepen.append(("koningen", "execute_sparql", {"sparql": KONINGEN_SPARQL, "K": 30}))
     for i in range(0, len(aanroepen), 30):  # per 30 in één verbinding
         if bijwerken(cache, await _live(aanroepen[i:i + 30])):

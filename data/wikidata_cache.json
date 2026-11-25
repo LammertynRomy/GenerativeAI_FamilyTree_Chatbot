@@ -107,6 +107,10 @@
   "opgehaald": "2026-11-18",
   "tekst": "Robert van Oostenrijk-Este (Q112108): adellijke titel (P97): aartshertog (Q154615)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 16 apr 1917\n\nRobert van Oostenrijk-Este (Q112108): adellijke titel (P97): príncep de Mòdena (Q55095761)\n  Rank: normal\n\nRobert van Oostenrijk-Este (Q112108): adellijke titel (P97): prins (Q2747456)\n  Rank: normal\n  Qualifier:\n    - jurisdictie (P1001): Hongarije (Q28)\n\nRobert van Oostenrijk-Este (Q112108): adellijke titel (P97): prins (Q2747456)\n  Rank: normal\n  Qualifier:\n    - jurisdictie (P1001): Bohemen (Q39193)\n\nRobert van Oostenrijk-Este (Q112108): adellijke titel (P97): prins (Q2747456)\n  Rank: normal\n  Qualifier:\n    - jurisdictie (P1001): Kroatië (Q224)\n\nRobert van Oostenrijk-Este (Q112108): adellijke titel (P97): Aartshertog van Oostenrijk-Este (Q60888056)\n  Rank: normal\n\nRobert van Oostenrijk-Este (Q112108): adellijke titel (P97): hertog van Modena en Reggio (Q60560924)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 16 apr 1917\n    - einddatum (P582): 7 feb 1996"
  },
+ "Q1147467/P106": {
+  "opgehaald": "2026-11-25",
+  "tekst": "Emmanuel van België (Q1147467): beroep (P106): leerling (Q48942)\n  Rank: normal\n  Reference 1:\n    - geïmporteerd uit Wikimedia-project (P143): Engelstalige Wikipedia (Q328)\n    - Wikimedia-import-URL (P4656): https://en.wikipedia.org/wiki/Prince_Emmanuel_of_Belgium\n\nEmmanuel van België (Q1147467): beroep (P106): aristocraat (Q2478141)\n  Rank: normal\n\nEmmanuel van België (Q1147467): beroep (P106): diskjockey (Q130857)\n  Rank: normal"
+ },
  "Q1147467/P26": {
   "opgehaald": "2026-11-18",
   "tekst": ""
@@ -114,6 +118,10 @@
  "Q1147467/P39": {
   "opgehaald": "2026-11-18",
   "tekst": ""
+ },
+ "Q1147467/P69": {
+  "opgehaald": "2026-11-25",
+  "tekst": "Emmanuel van België (Q1147467): opleiding gevolgd aan (P69): Sint-Jan Berchmanscollege (Q2016624)\n  Rank: normal\n  Reference 1:\n    - geïmporteerd uit Wikimedia-project (P143): Engelstalige Wikipedia (Q328)\n    - Wikimedia-import-URL (P4656): https://en.wikipedia.org/wiki/Prince_Emmanuel_of_Belgium"
  },
  "Q1147467/P97": {
   "opgehaald": "2026-11-18",
@@ -443,6 +451,10 @@
   "opgehaald": "2026-11-18",
   "tekst": "Charlotte van België (Q154971): adellijke titel (P97): koningin-gemalin (Q719039)\n  Rank: normal\n\nCharlotte van België (Q154971): adellijke titel (P97): Prinses van België (Q110505466)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 7 jun 1840\n    - einddatum (P582): 19 jan 1927\n\nCharlotte van België (Q154971): adellijke titel (P97): aartshertogin (Q100149091)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 1857\n    - einddatum (P582): 19 jan 1927\n\nCharlotte van België (Q154971): adellijke titel (P97): إمبراطورة (Q15697206)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 10 apr 1864\n    - einddatum (P582): 19 jan 1927"
  },
+ "Q155004/P106": {
+  "opgehaald": "2026-11-25",
+  "tekst": "Filip van België (Q155004): beroep (P106): politicus (Q82955)\n  Rank: normal\n  Reference 1:\n    - vermeld in (P248): Nationaal Normbestand van Duitsland (Q36578)\n    - geraadpleegd op (P813): 31 mrt 2015\n\nFilip van België (Q155004): beroep (P106): officier (Q189290)\n  Rank: normal\n\nFilip van België (Q155004): beroep (P106): monarch (Q116)\n  Rank: normal\n\nFilip van België (Q155004): beroep (P106): Noiraud (Q116142910)\n  Rank: normal"
+ },
  "Q155004/P26": {
   "opgehaald": "2026-11-18",
   "tekst": "Filip van België (Q155004): huwelijkspartner (P26): Mathilde d'Udekem d'Acoz (Q94334)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 4 dec 1999\n    - huwelijkslocatie (P2842): Brussel (Q239)\n    - onderwerp van verklaring (P805): Svatba prince Filipa a Mathilde d'Udekem d'Acoz (Q9700633)\n  Reference 1:\n    - The Peerage-identificatiecode voor persoon (P4638): p10178.htm#i101771\n    - geraadpleegd op (P813): 7 aug 2020"
@@ -450,6 +462,10 @@
  "Q155004/P39": {
   "opgehaald": "2026-11-18",
   "tekst": "Filip van België (Q155004): ambt (P39): senator van rechtswege (Q2151172)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 1994\n    - einddatum (P582): 21 jul 2013\n  Reference 1:\n    - Belgische Senaat-identificatiecode voor persoon (P3298): 2616\n\nFilip van België (Q155004): ambt (P39): Koning der Belgen (Q13592862)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 21 jul 2013\n    - vervangt (P1365): Albert II van België (Q3911)"
+ },
+ "Q155004/P69": {
+  "opgehaald": "2026-11-25",
+  "tekst": "Filip van België (Q155004): opleiding gevolgd aan (P69): Koninklijke Militaire School (Q1515214)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 1978\n    - einddatum (P582): 1981\n\nFilip van België (Q155004): opleiding gevolgd aan (P69): Stanford-universiteit (Q41506)\n  Rank: normal\n  Qualifier:\n    - einddatum (P582): 1985\n    - titulatuur (P512): Master of Arts (Q2091008)\n    - studierichting (P812): politicologie (Q36442)\n\nFilip van België (Q155004): opleiding gevolgd aan (P69): Trinity College (Q73079)\n  Rank: normal\n\nFilip van België (Q155004): opleiding gevolgd aan (P69): Collège Saint-Michel (Q2983669)\n  Rank: normal"
  },
  "Q155004/P97": {
   "opgehaald": "2026-11-18",
@@ -983,6 +999,10 @@
   "opgehaald": "2026-11-18",
   "tekst": "Marie Louise van Spanje (Q229826): adellijke titel (P97): hertog (Q166886)\n  Rank: normal\n  Reference 1:\n    - geïmporteerd uit Wikimedia-project (P143): Baskische Wikipedia (Q207260)\n\nMarie Louise van Spanje (Q229826): adellijke titel (P97): koningin-gemalin (Q719039)\n  Rank: normal"
  },
+ "Q230238/P106": {
+  "opgehaald": "2026-11-25",
+  "tekst": "Astrid van Zweden (Q230238): beroep (P106): gemalin (Q5784340)\n  Rank: normal\n\nAstrid van Zweden (Q230238): beroep (P106): aristocraat (Q2478141)\n  Rank: normal"
+ },
  "Q230238/P26": {
   "opgehaald": "2026-11-18",
   "tekst": "Astrid van Zweden (Q230238): huwelijkspartner (P26): Leopold III van België (Q12973)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 4 nov 1926\n    - einddatum (P582): 29 aug 1935\n    - huwelijkslocatie (P2842): Stockholm (Q1754)\n    - oorzaak van einde (P1534): overlijden van betrokkene (Q99521170)\n  Reference 1:\n    - The Peerage-identificatiecode voor persoon (P4638): p10125.htm#i101244\n    - geraadpleegd op (P813): 7 aug 2020"
@@ -990,6 +1010,10 @@
  "Q230238/P39": {
   "opgehaald": "2026-11-18",
   "tekst": "Astrid van Zweden (Q230238): ambt (P39): Gemalin van de Belgen (Q58794676)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 17 feb 1934\n    - einddatum (P582): 29 aug 1935\n    - vervangt (P1365): Koningin Elisabeth van België (Q235186)\n    - vervangen door (P1366): Fabiola de Mora y Aragón (Q231171)\n  Reference 1:\n    - geïmporteerd uit Wikimedia-project (P143): Engelstalige Wikipedia (Q328)"
+ },
+ "Q230238/P69": {
+  "opgehaald": "2026-11-25",
+  "tekst": ""
  },
  "Q230238/P97": {
   "opgehaald": "2026-11-18",
@@ -2603,6 +2627,10 @@
   "opgehaald": "2026-11-18",
   "tekst": "Filips van Saksen-Coburg en Gotha (Q696614): adellijke titel (P97): príncep de Saxònia-Coburg i Gotha-Koháry (Q122583702)\n  Rank: normal\n\nFilips van Saksen-Coburg en Gotha (Q696614): adellijke titel (P97): Duc en Saxònia (Q122601037)\n  Rank: normal"
  },
+ "Q700152/P106": {
+  "opgehaald": "2026-11-25",
+  "tekst": "Laurent van Saksen-Coburg (Q700152): beroep (P106): politicus (Q82955)\n  Rank: normal\n\nLaurent van Saksen-Coburg (Q700152): beroep (P106): militair (Q47064)\n  Rank: normal"
+ },
  "Q700152/P26": {
   "opgehaald": "2026-11-18",
   "tekst": "Laurent van Saksen-Coburg (Q700152): huwelijkspartner (P26): Claire Coombs (Q272191)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 12 apr 2003\n  Reference 1:\n    - The Peerage-identificatiecode voor persoon (P4638): p10178.htm#i101773\n    - geraadpleegd op (P813): 7 aug 2020"
@@ -2610,6 +2638,10 @@
  "Q700152/P39": {
   "opgehaald": "2026-11-18",
   "tekst": "Laurent van Saksen-Coburg (Q700152): ambt (P39): senator van rechtswege (Q2151172)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 2000\n    - einddatum (P582): 2013\n  Reference 1:\n    - Belgische Senaat-identificatiecode voor persoon (P3298): 4253\n    - geraadpleegd op (P813): 12 aug 2022"
+ },
+ "Q700152/P69": {
+  "opgehaald": "2026-11-25",
+  "tekst": "Laurent van Saksen-Coburg (Q700152): opleiding gevolgd aan (P69): Koninklijke Militaire School (Q1515214)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 1983\n    - einddatum (P582): 1985\n  Reference 1:\n    - Belgische Senaat-identificatiecode voor persoon (P3298): 4253\n    - geraadpleegd op (P813): 12 aug 2022\n\nLaurent van Saksen-Coburg (Q700152): opleiding gevolgd aan (P69): Collège Saint-Michel (Q2983669)\n  Rank: normal"
  },
  "Q700152/P97": {
   "opgehaald": "2026-11-18",
@@ -3707,6 +3739,10 @@
   "opgehaald": "2026-11-18",
   "tekst": "Eléonore van België (Q935320): adellijke titel (P97): Prinses van België (Q110505466)\n  Rank: normal\n  Reference 1:\n    - URL voor bron (P854): https://www.monarchie.be/en/royal-family/princess-eleonore\n    - titel (P1476): {'text': 'The Royal Family: Princess Eléonore', 'lang': 'en'}\n    - geraadpleegd op (P813): 8 mei 2020\n  Reference 2:\n    - vermeld in (P248): The Peerage (Q21401824)\n    - The Peerage-identificatiecode voor persoon (P4638): p30413.htm#i304125\n    - genoemd als (P1810): Eléonore Fabiola Victoria Anne Marie de Belgique, Princesse de Belgique"
  },
+ "Q94334/P106": {
+  "opgehaald": "2026-11-25",
+  "tekst": "Mathilde d'Udekem d'Acoz (Q94334): beroep (P106): gemalin (Q5784340)\n  Rank: normal\n\nMathilde d'Udekem d'Acoz (Q94334): beroep (P106): logopedist (Q11762416)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 1995\n    - einddatum (P582): 1999"
+ },
  "Q94334/P26": {
   "opgehaald": "2026-11-18",
   "tekst": "Mathilde d'Udekem d'Acoz (Q94334): huwelijkspartner (P26): Filip van België (Q155004)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 4 dec 1999\n    - huwelijkslocatie (P2842): Brussel (Q239)\n    - onderwerp van verklaring (P805): Svatba prince Filipa a Mathilde d'Udekem d'Acoz (Q9700633)\n  Reference 1:\n    - URL voor bron (P854): http://www.thepeerage.com/p10178.htm\n  Reference 2:\n    - The Peerage-identificatiecode voor persoon (P4638): p550.htm#i5493\n    - geraadpleegd op (P813): 7 aug 2020"
@@ -3714,6 +3750,10 @@
  "Q94334/P39": {
   "opgehaald": "2026-11-18",
   "tekst": "Mathilde d'Udekem d'Acoz (Q94334): ambt (P39): Gemalin van de Belgen (Q58794676)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 21 jul 2013\n    - vervangt (P1365): Paola Ruffo di Calabria (Q31129)\n  Reference 1:\n    - geïmporteerd uit Wikimedia-project (P143): Franstalige Wikipedia (Q8447)"
+ },
+ "Q94334/P69": {
+  "opgehaald": "2026-11-25",
+  "tekst": "Mathilde d'Udekem d'Acoz (Q94334): opleiding gevolgd aan (P69): UCLouvain (Q378134)\n  Rank: normal\n  Qualifier:\n    - einddatum (P582): 2002\n    - titulatuur (P512): master (Q183816)\n    - studierichting (P812): psychologie (Q9418)\n  Reference 1:\n    - geïmporteerd uit Wikimedia-project (P143): Franstalige Wikipedia (Q8447)\n\nMathilde d'Udekem d'Acoz (Q94334): opleiding gevolgd aan (P69): Institut libre Marie Haps (Q18351662)\n  Rank: normal\n  Reference 1:\n    - geïmporteerd uit Wikimedia-project (P143): Engelstalige Wikipedia (Q328)"
  },
  "Q94334/P97": {
   "opgehaald": "2026-11-18",
