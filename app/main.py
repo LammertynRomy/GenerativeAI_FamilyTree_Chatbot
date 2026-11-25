@@ -270,7 +270,7 @@ with vak:
             st.session_state.berichten.append({
                 "rol": "assistant", "tekst": resultaat["antwoord"],
                 "extra": {**{k: resultaat[k] for k in ("herschreven", "tools", "controle", "seconden", "beelden")},
-                          "wikipedia": wikipedia_links(resultaat["tools"])}
+                          "wikipedia": wikipedia_links(resultaat["tools"])}})
         # opnieuw tekenen, zodat het nieuwe antwoord netjes in de lijst staat en de
         # stamboom rechts de nieuwe personen toont
         st.rerun()
