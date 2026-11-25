@@ -171,10 +171,30 @@ def test_wikipedia_uitgeschakeld(monkeypatch):
     assert "staat uit" in asyncio.run(verhalen.zoek_op_wikipedia("vraag", persoon="Laurent"))["fout"]
 
 
-def test_wikipedia_persoon_of_onderwerp_nodig(monkeypatch):
+def test_wikipedia_onbekende_persoon(monkeypatch):
     monkeypatch.setattr(wl, "AAN", True)
-    assert "fout" in asyncio.run(verhalen.zoek_op_wikipedia("vraag"))
     assert "fout" in asyncio.run(verhalen.zoek_op_wikipedia("vraag", persoon="Napoleon van België"))
+
+
+def test_wikipedia_zonder_persoon_haalt_naam_uit_de_vraag(monkeypatch):
+    """Zo riep het model de tool echt aan: zonder persoon en zonder onderwerp."""
+    gevraagd = []
+
+    async def nep(vraag, q, onderwerp, overslaan):
+        gevraagd.append((q, onderwerp))
+        return [stuk("en", 0.99)], True
+    monkeypatch.setattr(wl, "AAN", True)
+    monkeypatch.setattr(wl, "zoek", nep)
+    uit = asyncio.run(verhalen.zoek_op_wikipedia(
+        "Jeugd van Astrid van Zweden in Zweden, kindertijd, opgroeien"))
+    assert gevraagd == [(ASTRID, "")] and uit["persoon"]["id"] == ASTRID
+    asyncio.run(verhalen.zoek_op_wikipedia("Wat is de Koninklijke Schenking?"))
+    assert gevraagd[-1] == (None, "Wat is de Koninklijke Schenking?")
+
+
+def test_persoon_in_tekst_langste_naam():
+    assert verhalen.persoon_in_tekst("Hoe sprak Astrid van Zweden?") == ASTRID
+    assert verhalen.persoon_in_tekst("Hoe groot is de Koninklijke Schenking?") is None
 
 
 def test_wikipedia_taal_per_taal_en_stoppen_als_het_goed_is(monkeypatch):

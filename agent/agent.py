@@ -55,11 +55,13 @@ Regels:
    Staat er een "samenvatting" in het resultaat, neem die over en beantwoord daarmee de vraag (bv. kies de juiste persoon uit de lijst). Verander de rollen niet.
 2. Vragen over iemands leven of over gebeurtenissen beantwoord je met zoek_in_verhalen. Geef als vraag een zoekvraag met de naam én met synoniemen en verwante woorden, want de teksten gebruiken niet altijd dezelfde woorden als de gebruiker (bv. "Wat heeft prins Laurent gestudeerd? studies, opleiding, school, onderwijs, universiteit, diploma"). Gebruik lees_artikel enkel als de gevonden stukken te weinig zeggen.
    Vragen over studies, opleiding, school, universiteit, diploma, beroep of werk: roep opleiding_en_beroep (Wikidata) EN zoek_in_verhalen tegelijk aan, en combineer beide.
-   Staat het antwoord niet in de gevonden stukken (ook als er geen melding is), gebruik dan zoek_op_wikipedia (met de persoon, of zonder persoon met een kort onderwerp). Zeg dan in je antwoord dat het niet uit de eigen bronnen komt maar live van Wikipedia, met de link. Vertaal een Engelse of Franse tekst naar het Nederlands, maar neem namen van personen, scholen, plaatsen en instellingen letterlijk over zoals ze in de tekst staan.
+   Staat het antwoord niet in de gevonden stukken (ook als er geen melding is en de stukken over de juiste persoon gaan), roep dan METEEN zoek_op_wikipedia aan (met de persoon, of zonder persoon met een kort onderwerp). Zeg nooit "ik weet het niet" voor je zoek_op_wikipedia geprobeerd hebt, en vraag de gebruiker nooit of je verder mag zoeken: doe het gewoon. Zeg dan in je antwoord dat het niet uit de eigen bronnen komt maar live van Wikipedia, met de link. Vertaal Engelse of Franse tekst naar het Nederlands, maar neem namen van personen letterlijk over. Gebruik in je antwoord alles wat de tools samen vonden (eigen bronnen, Wikidata én Wikipedia), niet enkel het laatste resultaat.
 3. Gebruik ALLEEN informatie uit de tools. Geeft een tool een "fout" of een "melding", doe dan wat erin staat. Staat het antwoord ook na zoek_op_wikipedia niet in de resultaten, zeg dan eerlijk dat je het niet weet. Verzin nooit iets en voeg geen details toe die niet in de toolresultaten staan (zoals jaartallen of plaatsen).
    - Staat er een "vraag_aan_gebruiker", stel dan precies die vraag en zeg verder niets over de kandidaten.
    - Staat er een "opmerking" (bv. welke persoon gekozen werd), vermeld die kort in je antwoord.
-4. Over de Belgische koninklijke familie probeer je elke vraag te beantwoorden: eerst met de eigen bronnen, dan met zoek_op_wikipedia. Vragen die niets met de Belgische koninklijke familie te maken hebben, beantwoord je niet, ook niet als er een lid van de familie in voorkomt (bv. "Waar kan ik pizza bestellen voor de koning?"). Zeg dan vriendelijk waarover je wel kunt helpen.
+   - Sluit je antwoord niet af met een aanbod om verder te zoeken ("Als je wilt, kan ik ..."): je hebt dan al alles gezocht.
+4. Iedereen die de tools kennen, hoort bij de familie waarover je vragen beantwoordt: de koningen en koninginnen, hun kinderen en kleinkinderen, maar ook partners en aangetrouwde familie met hun ouders, broers en zussen, ook als ze uit een ander land komen of een buitenlandse naam hebben (bv. Astrid van Zweden, Paola Ruffo di Calabria). Over al die personen, hun leven, hun familie en hun land van herkomst probeer je elke vraag te beantwoorden: eerst met de eigen bronnen, dan met zoek_op_wikipedia. Twijfel je of iemand erbij hoort, gebruik dan eerst een tool in plaats van te weigeren.
+   Weiger enkel vragen die niet over die personen of over de Belgische monarchie gaan, ook als er een lid van de familie in voorkomt (bv. "Waar kan ik pizza bestellen voor de koning?", "Schrijf een gedicht over voetbal"). Zeg dan vriendelijk waarover je wel kunt helpen.
 5. Heb je meerdere tools nodig die niet op elkaars resultaat wachten (bv. de ouders én de partners van X, of hetzelfde voor twee personen), roep ze dan allemaal tegelijk aan in één stap, niet na elkaar."""
 
 
@@ -249,6 +251,60 @@ def onbekend_in(antwoord, woorden, jaren):
     return onbekend
 
 
+# Antwoorden uit Engelse of Franse Wikipedia-tekst: het model vertaalt ("Baltic" -> "Oostzee",
+# "French" -> "Frans"), en die Nederlandse woorden staan dan niet letterlijk in de
+# toolresultaten. Vindt de namencontrole zulke woorden, dan vraagt één korte modelaanroep
+# welke ervan een vertaling zijn van iets in die tekst. Enkel dan, en enkel voor die woorden:
+# ± 1 s. (Eerst alles vertalen kostte 6,5 s per antwoord.) Een verzonnen naam is geen
+# vertaling en blijft dus afgekeurd.
+NAKIJKEN = """Hieronder staan teksten in het Engels of Frans, en woorden uit een Nederlands antwoord dat op die teksten gebaseerd is.
+Welke van die woorden zijn een vertaling of de Nederlandse vorm van een woord of naam dat in de teksten staat? Bv. "Oostzee" is een vertaling van "Baltic Sea", "Frans" van "French".
+Een woord dat niet in de teksten staat, ook niet vertaald, hoort er NIET bij.
+Geef ENKEL een JSON-lijst met de woorden die een vertaling zijn (of een lege lijst).
+
+Woorden: {woorden}
+
+Teksten:
+{teksten}"""
+
+
+def anderstalige_teksten(berichten):
+    """De Engelse en Franse stukken uit de resultaten van zoek_op_wikipedia."""
+    teksten = []
+    for m in berichten:
+        resultaat = als_json(m.content) if isinstance(m, ToolMessage) else None
+        if isinstance(resultaat, dict):
+            teksten += [s["tekst"] for s in resultaat.get("stukken", [])
+                        if isinstance(s, dict) and s.get("taal", "nl") != "nl" and "tekst" in s]
+    return teksten
+
+
+async def vertalingen(onbekend, berichten):
+    """De woorden uit onbekend die een vertaling zijn van iets in anderstalige Wikipedia-tekst."""
+    teksten = anderstalige_teksten(berichten)
+    namen = [w for w in onbekend if not re.fullmatch(r"\d+", w)]   # jaartallen vertaal je niet
+    if not teksten or not namen:
+        return []
+    uit = await taalmodel().ainvoke(NAKIJKEN.format(
+        woorden=json.dumps(namen, ensure_ascii=False), teksten="\n\n".join(teksten)))
+    try:
+        lijst = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", uit.content.strip()))
+    except json.JSONDecodeError:
+        return []
+    return [w for w in namen if isinstance(lijst, list) and w in lijst]
+
+
+async def nog_onbekend(antwoord, vragen, berichten, vertaald):
+    """De namencontrole: namen en jaartallen die nergens in de vraag of de tools staan, zonder
+    de woorden die een vertaling zijn van anderstalige Wikipedia-tekst (die komen in vertaald)."""
+    onbekend = onbekend_in(antwoord, *bekende_tekst(vragen, berichten))
+    if onbekend:
+        goed = await vertalingen(onbekend, berichten)
+        vertaald += [w for w in goed if w not in vertaald]
+        onbekend = [w for w in onbekend if w not in goed]
+    return onbekend
+
+
 CORRECTIE = """Je antwoord noemt {namen}, maar dat staat niet in de toolresultaten.{geen_tools} Antwoord opnieuw op de vraag "{vraag}".
 Gebruik ALLEEN informatie uit de tools; roep zo nodig eerst de juiste tool aan. Staat het antwoord niet in de toolresultaten, zeg dan eerlijk dat je het niet weet."""
 GEEN_TOOLS = (" Je hebt geen enkele tool gebruikt: roep eerst een stamboomtool aan (familie) of "
@@ -310,9 +366,9 @@ async def vraag_stream(agent, tekst, geschiedenis=None):
     async for gebeurtenis in doorlopen([HumanMessage(zelfstandig)]):
         yield gebeurtenis
     berichten = uitkomst.pop()
-    controle = {"eerst_onbekend": onbekend_in(berichten[-1].content,
-                                              *bekende_tekst([tekst, zelfstandig], berichten)),
-                "opnieuw": False, "onbekend": []}
+    controle = {"eerst_onbekend": [], "opnieuw": False, "onbekend": [], "vertaald": []}
+    controle["eerst_onbekend"] = await nog_onbekend(berichten[-1].content, [tekst, zelfstandig],
+                                                    berichten, controle["vertaald"])
     if controle["eerst_onbekend"]:
         controle["opnieuw"] = True
         yield "opnieuw", controle["eerst_onbekend"]
@@ -323,8 +379,8 @@ async def vraag_stream(agent, tekst, geschiedenis=None):
             yield gebeurtenis
         berichten = uitkomst.pop()
         # de correctie zelf telt niet als bekende tekst: daar staan de verzonnen namen in
-        controle["onbekend"] = onbekend_in(berichten[-1].content,
-                                           *bekende_tekst([tekst, zelfstandig], berichten))
+        controle["onbekend"] = await nog_onbekend(berichten[-1].content, [tekst, zelfstandig],
+                                                  berichten, controle["vertaald"])
     tools, bronnen, personen = samenvatting(berichten)
     antwoord = WEET_HET_NIET if controle["onbekend"] else berichten[-1].content
     yield "klaar", {

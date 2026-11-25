@@ -107,6 +107,10 @@
   "opgehaald": "2026-11-18",
   "tekst": "Robert van Oostenrijk-Este (Q112108): adellijke titel (P97): aartshertog (Q154615)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 16 apr 1917\n\nRobert van Oostenrijk-Este (Q112108): adellijke titel (P97): príncep de Mòdena (Q55095761)\n  Rank: normal\n\nRobert van Oostenrijk-Este (Q112108): adellijke titel (P97): prins (Q2747456)\n  Rank: normal\n  Qualifier:\n    - jurisdictie (P1001): Hongarije (Q28)\n\nRobert van Oostenrijk-Este (Q112108): adellijke titel (P97): prins (Q2747456)\n  Rank: normal\n  Qualifier:\n    - jurisdictie (P1001): Bohemen (Q39193)\n\nRobert van Oostenrijk-Este (Q112108): adellijke titel (P97): prins (Q2747456)\n  Rank: normal\n  Qualifier:\n    - jurisdictie (P1001): Kroatië (Q224)\n\nRobert van Oostenrijk-Este (Q112108): adellijke titel (P97): Aartshertog van Oostenrijk-Este (Q60888056)\n  Rank: normal\n\nRobert van Oostenrijk-Este (Q112108): adellijke titel (P97): hertog van Modena en Reggio (Q60560924)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 16 apr 1917\n    - einddatum (P582): 7 feb 1996"
  },
+ "Q1147467/P106": {
+  "opgehaald": "2026-11-25",
+  "tekst": "Emmanuel van België (Q1147467): beroep (P106): leerling (Q48942)\n  Rank: normal\n  Reference 1:\n    - geïmporteerd uit Wikimedia-project (P143): Engelstalige Wikipedia (Q328)\n    - Wikimedia-import-URL (P4656): https://en.wikipedia.org/wiki/Prince_Emmanuel_of_Belgium\n\nEmmanuel van België (Q1147467): beroep (P106): aristocraat (Q2478141)\n  Rank: normal\n\nEmmanuel van België (Q1147467): beroep (P106): diskjockey (Q130857)\n  Rank: normal"
+ },
  "Q1147467/P26": {
   "opgehaald": "2026-11-18",
   "tekst": ""
@@ -114,6 +118,10 @@
  "Q1147467/P39": {
   "opgehaald": "2026-11-18",
   "tekst": ""
+ },
+ "Q1147467/P69": {
+  "opgehaald": "2026-11-25",
+  "tekst": "Emmanuel van België (Q1147467): opleiding gevolgd aan (P69): Sint-Jan Berchmanscollege (Q2016624)\n  Rank: normal\n  Reference 1:\n    - geïmporteerd uit Wikimedia-project (P143): Engelstalige Wikipedia (Q328)\n    - Wikimedia-import-URL (P4656): https://en.wikipedia.org/wiki/Prince_Emmanuel_of_Belgium"
  },
  "Q1147467/P97": {
   "opgehaald": "2026-11-18",

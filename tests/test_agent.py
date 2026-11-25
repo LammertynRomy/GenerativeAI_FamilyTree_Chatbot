@@ -171,3 +171,41 @@ def test_vraag_geeft_zelfde_eindresultaat():
     resultaat = asyncio.run(agent.vraag(nep, "Wie is de vader van Boudewijn?"))
     assert resultaat["antwoord"] == "Leopold III van België is zijn vader."
     assert [t["tool"] for t in resultaat["tools"]] == ["ouders"]
+
+
+# ---------- vertaalde woorden uit Engelse/Franse Wikipedia-tekst ----------
+class NepModel:
+    def __init__(self, antwoord):
+        self.antwoord, self.vragen = antwoord, []
+
+    async def ainvoke(self, prompt):
+        self.vragen.append(prompt)
+        return AIMessage(self.antwoord)
+
+
+WIKI = ToolMessage(json.dumps({"stukken": [
+    {"taal": "en", "tekst": "She spent summers on the Baltic Sea and learned French."}]}), tool_call_id="w")
+
+
+def test_vertaling_wordt_aanvaard_verzinsel_niet(monkeypatch):
+    nep = NepModel('```json\n["Oostzee", "Frans"]\n```')
+    monkeypatch.setattr(agent, "taalmodel", lambda: nep)
+    vertaald = []
+    onbekend = asyncio.run(agent.nog_onbekend(
+        "Ze was vaak aan de Oostzee, sprak Frans en had een hond Bello.", ["Hoe was haar jeugd?"],
+        [WIKI], vertaald))
+    assert vertaald == ["Oostzee", "Frans"] and onbekend == ["Bello"]
+    assert "Baltic Sea" in nep.vragen[0]
+
+
+def test_geen_extra_aanroep_zonder_anderstalige_tekst(monkeypatch):
+    nep = NepModel('["Bello"]')
+    monkeypatch.setattr(agent, "taalmodel", lambda: nep)
+    nl = ToolMessage(json.dumps({"stukken": [{"taal": "nl", "tekst": "Ze had een kat."}]}), tool_call_id="n")
+    assert asyncio.run(agent.nog_onbekend("Ze had een hond Bello.", ["vraag"], [nl], [])) == ["Bello"]
+    assert nep.vragen == []                              # het model werd niet gevraagd
+
+
+def test_jaartal_wordt_niet_als_vertaling_gezien(monkeypatch):
+    monkeypatch.setattr(agent, "taalmodel", lambda: NepModel('["1999"]'))
+    assert asyncio.run(agent.nog_onbekend("Ze trouwde in 1999.", ["vraag"], [WIKI], [])) == ["1999"]

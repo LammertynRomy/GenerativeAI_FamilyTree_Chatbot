@@ -41,7 +41,7 @@ sys.path.insert(0, str(HOOFDMAP / "stamboom"))
 
 import rag  # noqa: E402
 import wikipedia_live  # noqa: E402
-from personen import kies_persoon, kort, laad_graaf  # noqa: E402
+from personen import kies_persoon, kort, laad_graaf, woorden  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("verhalen")
@@ -59,6 +59,18 @@ VERDER = ("Zoek het op met zoek_op_wikipedia." if wikipedia_live.AAN
 
 
 # ---------- hulpfuncties (geen tools) ----------
+def persoon_in_tekst(tekst):
+    """De persoon uit de stamboom wiens volledige naam in de tekst staat (de langste naam als
+    er meerdere passen, bv. "Astrid van Zweden" eerder dan "Astrid"), of None.
+
+    Voor als het model zoek_op_wikipedia aanroept zonder persoon: de naam staat dan meestal
+    toch in de vraag."""
+    tekst_woorden = f" {' '.join(woorden(tekst))} "
+    passend = [(len(w), q) for q in G if (w := woorden(G.nodes[q]["naam"]))
+               and len(w) >= 2 and f" {' '.join(w)} " in tekst_woorden]
+    return max(passend)[1] if passend else None
+
+
 def gelijk(a, b):
     return a.strip().lower() == b.strip().lower()
 
@@ -171,6 +183,9 @@ def zoek_in_verhalen(vraag: str, persoon: str = "") -> dict:
                               f"waarschijnlijk niet in de eigen bronnen. {VERDER}")
     if opmerking:
         uit["opmerking"] = opmerking
+    if wikipedia_live.AAN and "melding" not in uit:
+        uit["als_het_er_niet_in_staat"] = ("Staat het antwoord niet in deze stukken, roep dan meteen "
+                                           "zoek_op_wikipedia aan. Vraag de gebruiker niet of je mag verder zoeken.")
     return uit
 
 
@@ -180,8 +195,8 @@ async def zoek_op_wikipedia(vraag: str, persoon: str = "", onderwerp: str = "") 
     in de stukken van zoek_in_verhalen staat. Gebruik dit enkel na zoek_in_verhalen.
 
     vraag: de vraag als zoekvraag, met de naam en met synoniemen (zoals bij zoek_in_verhalen).
-    persoon: de naam zoals in de vraag (bv. "prins Laurent") of een ID. Zoekt in het artikel
-    over die persoon in de drie talen.
+    persoon: de naam zoals in de vraag (bv. "prins Laurent") of een ID. Geef die ALTIJD mee als
+    de vraag over iemand gaat: dan zoekt de tool in het artikel over die persoon in de drie talen.
     onderwerp: bij een vraag zonder persoon een kort onderwerp om op Wikipedia te zoeken (bv.
     "Koninklijke Schenking", "Koningskwestie"). Geef persoon of onderwerp (of allebei).
     Geeft stukken tekst met hun taal en de Wikipedia-URL. Dit komt NIET uit onze eigen
@@ -194,9 +209,14 @@ async def zoek_op_wikipedia(vraag: str, persoon: str = "", onderwerp: str = "") 
         q, fout, opmerking = kies_persoon(G, persoon)
         if fout:
             return fout
+    elif not onderwerp.strip():
+        # Het model gaf geen persoon en geen onderwerp mee: de naam staat meestal in de vraag.
+        # Anders zoeken we op de vraag zelf.
+        q = persoon_in_tekst(vraag)
+        if not q:
+            onderwerp = vraag
+    if q:
         info = kort(G, q)
-    if not q and not onderwerp.strip():
-        return {"fout": "Geef een persoon of een onderwerp om op Wikipedia te zoeken."}
     try:
         stukken, goed = await wikipedia_live.zoek(vraag, q, onderwerp, overslaan=set(artikel_index()))
     except Exception as e:  # geen internet, Wikipedia traag of tijdelijk weg
