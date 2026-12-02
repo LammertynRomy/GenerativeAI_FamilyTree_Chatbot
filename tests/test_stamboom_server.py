@@ -184,3 +184,25 @@ def test_geboortejaar_tussen_haakjes():
 
 def test_prinses_elisabeth_van_belgie():
     assert server.ouders("Elisabeth van België")["persoon"]["id"] == "Q830697"
+
+
+# ---------- leeftijd (op de jaartallen) ----------
+def test_leeftijd_overleden():
+    uit = server.leeftijd("Boudewijn")
+    assert uit["leeftijd"] == 63 and uit["samenvatting"].endswith("werd 63 jaar (1930–1993).")
+
+
+def test_leeftijd_levend(monkeypatch):
+    class Vast(server.date):
+        @classmethod
+        def today(cls):
+            return cls(2026, 12, 2)
+    monkeypatch.setattr(server, "date", Vast)
+    uit = server.leeftijd("Albert II")
+    assert uit["leeftijd"] == 92 and uit["samenvatting"] == "Albert II van België is 92 jaar (geboren in 1934)."
+
+
+def test_leeftijd_in_een_jaar():
+    assert server.leeftijd("Boudewijn", 1951)["samenvatting"].startswith("In 1951 was Boudewijn I van België 21 jaar")
+    assert "nog niet geboren" in server.leeftijd("Boudewijn", 1920)["samenvatting"]
+    assert "leefde Boudewijn I van België niet meer" in server.leeftijd("Boudewijn", 2000)["samenvatting"]
