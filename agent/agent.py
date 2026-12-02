@@ -58,6 +58,7 @@ Regels:
    Vragen over studies, opleiding, school, universiteit, diploma, beroep of werk: roep opleiding_en_beroep (Wikidata) EN zoek_in_verhalen tegelijk aan, en combineer beide.
    Staat het antwoord niet in de gevonden stukken (ook als er geen melding is en de stukken over de juiste persoon gaan), roep dan METEEN zoek_op_wikipedia aan (met de persoon, of zonder persoon met een kort onderwerp). Zeg nooit "ik weet het niet" voor je zoek_op_wikipedia geprobeerd hebt, en vraag de gebruiker nooit of je verder mag zoeken: doe het gewoon. Zeg dan in je antwoord dat het niet uit de eigen bronnen komt maar live van Wikipedia, met de link. Vertaal Engelse of Franse tekst naar het Nederlands, maar neem namen van personen letterlijk over. Gebruik in je antwoord alles wat de tools samen vonden (eigen bronnen, Wikidata én Wikipedia), niet enkel het laatste resultaat.
    Vraagt de gebruiker een BEELD (portret, schilderij, tekening, illustratie, "maak", "teken", "toon"):
+   - van meerdere personen SAMEN op één beeld (bv. "Filip en Mathilde samen", "Albert II en zijn vrouw") -> groepsportret(personen=[elke naam apart], stijl, fotos). Staat er "zijn vrouw", "hun kinderen" ..., zoek die namen eerst op met partners of kinderen. Na een fotokeuze: groepsportret opnieuw met dezelfde personen en stijl en de keuze in fotos (bv. fotos={"Albert II": "2010"}). Noemt de vraag twee of meer personen ("X en Y"), roep dan METEEN enkel groepsportret aan, nooit eerst portret per persoon.
    - van een persoon -> portret(persoon, stijl, foto). Geeft portret een "vraag_aan_gebruiker" over welke foto, stel die vraag letterlijk. Antwoordt de gebruiker daarop (bv. "die uit 2010"), roep portret dan opnieuw aan met dezelfde persoon en stijl en de keuze in foto (bv. foto="2010").
    - van een gebeurtenis -> illustratie(gebeurtenis, stijl)
    - welke stijlen er zijn (bv. "welke andere stijlen naast strip?") -> stijlen (maakt geen beeld; roep dan geen portret aan)
@@ -126,6 +127,8 @@ Voorbeelden:
 - na een vraag over Filip: "en zijn moeder?" -> "Wie is de moeder van Filip?" (regel 2)
 - na "Welke foto van Albert II wil je: de foto uit 1993 of de foto uit 2010?": "die uit 2010" ->
   "Maak een portret van Albert II als strip, met de foto uit 2010" (regel 3)
+- na "Voor het groepsportret: van Albert II staan er 2 foto's ...: de foto uit 1993 of de foto uit 2010?":
+  "2010" -> "Maak een groepsportret van Albert II en Paola als strip, met de foto uit 2010 van Albert II" (regel 3)
 - na dezelfde vraag: "die uit 1993 als aquarel" -> "Maak een portret van Albert II als aquarel, met de
   foto uit 1993" (regel 3: aquarel vervangt strip)
 - na dezelfde vraag: "welke andere stijlen zijn er nog?" -> "Welke andere stijlen zijn er nog?" (een
@@ -205,10 +208,13 @@ def samenvatting(berichten):
 
 
 def beelden_uit(tools):
-    """De beelden uit de toolresultaten (portret, illustratie): pad, label en bronnen."""
+    """De beelden uit de toolresultaten (portret, illustratie, groepsportret): pad, label en bronnen.
+    Is er een groepsportret, dan enkel dat: losse portretten die het model eerst toch maakte,
+    horen niet bij een vraag naar personen samen."""
+    met_beeld = [t for t in tools if isinstance(t.get("resultaat"), dict) and t["resultaat"].get("beeld")]
+    groep = [t for t in met_beeld if t["tool"] == "groepsportret"]
     return [{"beeld": t["resultaat"]["beeld"], "label": t["resultaat"].get("label", "AI-illustratie"),
-             "bron": t["resultaat"].get("bron", [])}
-            for t in tools if isinstance(t.get("resultaat"), dict) and t["resultaat"].get("beeld")]
+             "bron": t["resultaat"].get("bron", [])} for t in (groep or met_beeld)]
 
 
 def fotokeuze_uit(tools):
@@ -444,7 +450,7 @@ async def vraag(agent, tekst, geschiedenis=None):
 
 
 # Zoveel eerdere vragen en antwoorden gebruikt herschrijf() om vervolgvragen te begrijpen.
-GEHEUGEN_BEURTEN = 3
+GEHEUGEN_BEURTEN = 10
 
 
 def toon(resultaat):

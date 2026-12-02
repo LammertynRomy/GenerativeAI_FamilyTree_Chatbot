@@ -212,6 +212,12 @@ agent ──► beelden-MCP (2 tools)
 - Elk beeld krijgt in de app een **label** ("AI-illustratie ..., geen echte foto") en de **bron**
   (het echte portret of de Wikipedia-artikels).
 - Geen portret in Wikidata, of niets in de verhalen over de gebeurtenis: dan geen beeld.
+- **Groepsportret** (`groepsportret(personen, stijl, fotos)`): 2 tot 6 personen samen op één beeld,
+  bv. "Maak een portret van Filip en Mathilde samen als aquarel". Elk gezicht komt van het echte
+  portret. Met **FLUX.2 [pro]** (meerdere referentiebeelden, `AZURE_BEELD2_DEPLOYMENT` in `.env`);
+  zonder FLUX.2 zet onze code de portretten naast elkaar in een collage en stileert FLUX.1 Kontext
+  die. Eén persoon blijft altijd FLUX.1 Kontext. Het label zegt "deze personen stonden nooit zo samen
+  op een foto".
 - **Meerdere foto's**: staan er in Wikidata meerdere portretten (bv. Albert II: 1993 en 2010), dan vraagt
   RoyalBot eerst welke ("de foto uit 1993 of de foto uit 2010?"), met de echte foto's klein eronder.
   Zonder jaartal in Wikidata heet een foto naar zijn bestandsnaam. Het antwoord ("die uit 2010", "de

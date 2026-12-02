@@ -163,3 +163,79 @@ def test_illustratie_uit_de_bronnen(nep):
 def test_illustratie_zonder_bronnen(nep):
     uit = run(bd.illustratie("de maanlanding van Leopold II"))
     assert "niets bruikbaars" in uit["fout"] and nep == []
+
+
+# ---------- groepsportret ----------
+@pytest.fixture
+def nep2(nep, monkeypatch, tmp_path):
+    """Zoals nep, plus FLUX.2 ingesteld. Elke FLUX.2-aanroep komt in dezelfde lijst, als ("flux2", paden)."""
+    monkeypatch.setattr(bd, "DEPLOYMENT2", "FLUX.2-pro")
+
+    def nep_flux2(prompt, startbeelden):
+        nep.append(("flux2", [p.name for p in startbeelden]))
+        return b"PNG"
+
+    monkeypatch.setattr(bd, "flux2", nep_flux2)
+    return nep
+
+
+def test_groep_met_flux2(nep2):
+    uit = run(bd.groepsportret(["Boudewijn", "Albert II"], "aquarel", {"Albert II": "2010"}))
+    assert nep2 == [("flux2", ["King Baudouin of Belgium.jpg", "Albert II, King of Belgium.jpg"])]
+    assert "FLUX.2" in uit["label"] and "nooit zo samen" in uit["label"]
+    assert len(uit["bron"]) == 4 and [p["id"] for p in uit["personen"]] == [BOUDEWIJN, ALBERT_II]
+
+
+def test_groep_vraagt_eerst_welke_foto(nep2):
+    uit = run(bd.groepsportret(["Boudewijn", "Albert II"], "strip"))
+    assert uit["vraag_aan_gebruiker"].startswith("Voor het groepsportret: Van Albert II")
+    assert [f["label"] for f in uit["fotokeuze"]] == ["1993", "2010"] and nep2 == []
+
+
+def test_groep_zonder_flux2_wordt_collage(nep, monkeypatch, tmp_path):
+    monkeypatch.setattr(bd, "collage", lambda paden: tmp_path / "collage.jpg")
+    uit = run(bd.groepsportret(["Boudewijn", "Albert II"], fotos={"Albert II": "1993"}))
+    assert nep[0][1].name == "collage.jpg" and "collage" in nep[0][0]
+    assert "FLUX.1 Kontext" in uit["label"]
+
+
+def test_groep_flux2_niet_gedeployed_valt_terug_op_collage(nep2, monkeypatch, tmp_path):
+    def geen_route(prompt, startbeelden):
+        raise bd.RouteNietGevonden("404")
+    monkeypatch.setattr(bd, "flux2", geen_route)
+    monkeypatch.setattr(bd, "collage", lambda paden: tmp_path / "collage.jpg")
+    uit = run(bd.groepsportret(["Boudewijn", "Albert II"], fotos={"Albert II": "1993"}))
+    assert "FLUX.1 Kontext" in uit["label"]
+
+
+def test_groep_een_persoon_is_gewoon_portret(nep2):
+    uit = run(bd.groepsportret(["Boudewijn", "koning Boudewijn"], "strip"))
+    assert uit["soort"] == "portret" and nep2[0][0].startswith("Restyle")
+
+
+def test_groep_te_groot(nep2):
+    assert "hoogstens 6" in run(bd.groepsportret([f"persoon {i}" for i in range(7)]))["fout"]
+
+
+def test_groep_dubbelzinnige_naam(nep2):
+    assert "vraag_aan_gebruiker" in run(bd.groepsportret(["Boudewijn", "Astrid"]))
+
+
+def test_groep_zonder_portret(nep2):
+    assert "geen portret van Leopold I" in run(bd.groepsportret(["Boudewijn", "Leopold I"]))["fout"]
+
+
+def test_groep_uit_cache(nep2):
+    run(bd.groepsportret(["Boudewijn", "Albert II"], "aquarel", {"Albert II": "2010"}))
+    tweede = run(bd.groepsportret(["Boudewijn", "Albert II"], "aquarel", {"Albert II": "2010"}))
+    assert tweede["uit_cache"] and len(nep2) == 1
+
+
+def test_collage_naast_elkaar(tmp_path, monkeypatch):
+    from PIL import Image
+    monkeypatch.setattr(bd, "MAP", tmp_path)
+    a, b = tmp_path / "a.jpg", tmp_path / "b.jpg"
+    Image.new("RGB", (100, 200)).save(a)
+    Image.new("RGB", (300, 300)).save(b)
+    doek = Image.open(bd.collage([a, b]))
+    assert doek.size == (384 + 768, 768)
