@@ -58,9 +58,10 @@ Regels:
    Vragen over studies, opleiding, school, universiteit, diploma, beroep of werk: roep opleiding_en_beroep (Wikidata) EN zoek_in_verhalen tegelijk aan, en combineer beide.
    Staat het antwoord niet in de gevonden stukken (ook als er geen melding is en de stukken over de juiste persoon gaan), roep dan METEEN zoek_op_wikipedia aan (met de persoon, of zonder persoon met een kort onderwerp). Zeg nooit "ik weet het niet" voor je zoek_op_wikipedia geprobeerd hebt, en vraag de gebruiker nooit of je verder mag zoeken: doe het gewoon. Zeg dan in je antwoord dat het niet uit de eigen bronnen komt maar live van Wikipedia, met de link. Vertaal Engelse of Franse tekst naar het Nederlands, maar neem namen van personen letterlijk over. Gebruik in je antwoord alles wat de tools samen vonden (eigen bronnen, Wikidata én Wikipedia), niet enkel het laatste resultaat.
    Vraagt de gebruiker een BEELD (portret, schilderij, tekening, illustratie, "maak", "teken", "toon"):
-   - van een persoon -> portret(persoon, stijl)
+   - van een persoon -> portret(persoon, stijl, foto). Geeft portret een "vraag_aan_gebruiker" over welke foto, stel die vraag letterlijk. Antwoordt de gebruiker daarop (bv. "die uit 2010"), roep portret dan opnieuw aan met dezelfde persoon en stijl en de keuze in foto (bv. foto="2010").
    - van een gebeurtenis -> illustratie(gebeurtenis, stijl)
-   Geef de stijl letterlijk door zoals in de vraag (leeg als er geen stijl gevraagd is). Neem de "samenvatting" over; het beeld wordt automatisch onder je antwoord getoond, beschrijf het niet zelf. Geeft portret of illustratie een "fout", zeg dat dan kort; zoek dan niet verder op Wikipedia.
+   - welke stijlen er zijn (bv. "welke andere stijlen naast strip?") -> stijlen (maakt geen beeld; roep dan geen portret aan)
+   Geef de stijl letterlijk door zoals in de vraag (leeg als er geen stijl gevraagd is). Neem de "samenvatting" over; het beeld wordt automatisch onder je antwoord getoond, beschrijf het niet zelf en zet er geen link of afbeelding naar in je antwoord. Geeft portret of illustratie een "fout", zeg dat dan kort; zoek dan niet verder op Wikipedia.
 3. Gebruik ALLEEN informatie uit de tools. Geeft een tool een "fout" of een "melding", doe dan wat erin staat. Staat het antwoord ook na zoek_op_wikipedia niet in de resultaten, zeg dan eerlijk dat je het niet weet. Verzin nooit iets en voeg geen details toe die niet in de toolresultaten staan (zoals jaartallen of plaatsen).
    - Staat er een "vraag_aan_gebruiker", stel dan precies die vraag en zeg verder niets over de kandidaten.
    - Staat er een "opmerking" (bv. welke persoon gekozen werd), vermeld die kort in je antwoord.
@@ -111,9 +112,25 @@ async def maak_agent():
 
 # ---------- vervolgvragen ----------
 HERSCHRIJF = """Hieronder staat een gesprek over de Belgische koninklijke familie en een nieuwe vraag.
-Herschrijf de nieuwe vraag zodat ze op zichzelf te begrijpen is: vervang woorden als "hij", "zij",
-"hun", "zijn vader" of "en ...?" door de namen uit het gesprek. Is de vraag al duidelijk op zichzelf,
-geef ze dan ongewijzigd terug. Beantwoord de vraag NIET. Geef enkel de herschreven vraag.
+Herschrijf de nieuwe vraag zodat ze op zichzelf te begrijpen is. Regels:
+1. Noemt de nieuwe vraag al een persoon of onderwerp, geef ze dan LETTERLIJK ongewijzigd terug. Vul
+   namen nooit aan en voeg niets uit het gesprek toe (geen jaartal, geen keuze, geen "van België").
+2. Enkel woorden die naar het gesprek verwijzen, vervang je door de naam uit het gesprek: "hij", "zij",
+   "hun", "zijn vader", "en ...?".
+3. Is de nieuwe vraag een antwoord op een vraag van de assistent (een keuze zoals "die uit 2010" of
+   "de tweede"), herhaal dan het vorige verzoek van de gebruiker met die keuze erin. Noemt het antwoord
+   iets anders dan het vorige verzoek (bv. een andere stijl), dan vervangt het nieuwe het oude.
+Voorbeelden:
+- "Wie is de vader van Filip?" -> "Wie is de vader van Filip?" (regel 1)
+- "Maak een portret van Boudewijn als strip" -> "Maak een portret van Boudewijn als strip" (regel 1)
+- na een vraag over Filip: "en zijn moeder?" -> "Wie is de moeder van Filip?" (regel 2)
+- na "Welke foto van Albert II wil je: de foto uit 1993 of de foto uit 2010?": "die uit 2010" ->
+  "Maak een portret van Albert II als strip, met de foto uit 2010" (regel 3)
+- na dezelfde vraag: "die uit 1993 als aquarel" -> "Maak een portret van Albert II als aquarel, met de
+  foto uit 1993" (regel 3: aquarel vervangt strip)
+- na dezelfde vraag: "welke andere stijlen zijn er nog?" -> "Welke andere stijlen zijn er nog?" (een
+  nieuwe vraag, geen keuze: niet aan het vorige verzoek vastplakken)
+Beantwoord de vraag NIET. Geef enkel de herschreven vraag.
 
 Gesprek:
 {gesprek}
@@ -192,6 +209,17 @@ def beelden_uit(tools):
     return [{"beeld": t["resultaat"]["beeld"], "label": t["resultaat"].get("label", "AI-illustratie"),
              "bron": t["resultaat"].get("bron", [])}
             for t in tools if isinstance(t.get("resultaat"), dict) and t["resultaat"].get("beeld")]
+
+
+def fotokeuze_uit(tools):
+    """De foto's waaruit de gebruiker kan kiezen (portret met meerdere foto's in Wikidata):
+    label en voorbeeldje, om onder de terugvraag te tonen."""
+    for t in reversed(tools):
+        r = t.get("resultaat")
+        if isinstance(r, dict) and r.get("fotokeuze"):
+            return [{"label": f["label"], "voorbeeld": f.get("voorbeeld"), "origineel": f.get("origineel")}
+                    for f in r["fotokeuze"]]
+    return []
 
 
 # ---------- namencontrole (guardrail) ----------
@@ -399,6 +427,7 @@ async def vraag_stream(agent, tekst, geschiedenis=None):
         "antwoord": antwoord, "herschreven": zelfstandig if zelfstandig != tekst else None,
         "tools": tools, "bronnen": bronnen, "personen": personen, "controle": controle,
         "beelden": [] if controle["onbekend"] else beelden_uit(tools),
+        "fotokeuze": [] if controle["onbekend"] or beelden_uit(tools) else fotokeuze_uit(tools),
         "seconden": round(time.time() - start, 1),
         "berichten": (vorige + [HumanMessage(tekst), AIMessage(antwoord)])[-2 * GEHEUGEN_BEURTEN:]}
 

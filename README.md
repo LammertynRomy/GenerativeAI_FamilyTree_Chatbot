@@ -212,6 +212,10 @@ agent ──► beelden-MCP (2 tools)
 - Elk beeld krijgt in de app een **label** ("AI-illustratie ..., geen echte foto") en de **bron**
   (het echte portret of de Wikipedia-artikels).
 - Geen portret in Wikidata, of niets in de verhalen over de gebeurtenis: dan geen beeld.
+- **Meerdere foto's**: staan er in Wikidata meerdere portretten (bv. Albert II: 1993 en 2010), dan vraagt
+  RoyalBot eerst welke ("de foto uit 1993 of de foto uit 2010?"), met de echte foto's klein eronder.
+  Zonder jaartal in Wikidata heet een foto naar zijn bestandsnaam. Het antwoord ("die uit 2010", "de
+  tweede") wordt een nieuwe aanroep `portret(persoon, stijl, foto="2010")`.
 - **Cache**: elk beeld komt in `data/beelden/` (niet in Git). Dezelfde vraag (persoon of gebeurtenis
   + stijl) kost dus maar één keer geld (~$0,04 per beeld).
 - De beelden-server is zelf een client van de verhalen-server en gebruikt de code van de

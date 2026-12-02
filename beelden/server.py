@@ -126,6 +126,20 @@ def stijl_fout(gevraagd):
             "vraag_aan_gebruiker": f"In welke stijl wil je het beeld: {', '.join(STIJLEN)}?"}
 
 
+@mcp.tool()
+def stijlen() -> dict:
+    """De stijlen waarin RoyalBot een portret of illustratie kan maken.
+
+    Gebruik dit als de gebruiker vraagt welke stijlen er zijn of welke stijl hij kan kiezen
+    (bv. "Welke stijlen zijn er?", "Welke andere stijlen naast strip?"). Maakt geen beeld.
+    """
+    lijst = list(STIJLEN)
+    return {"stijlen": lijst, "standaard": STANDAARD_STIJL,
+            "samenvatting": f"RoyalBot kan portretten en illustraties maken in deze stijlen: "
+                            f"{', '.join(lijst[:-1])} en {lijst[-1]}. Zonder stijl wordt het een "
+                            f"{STANDAARD_STIJL}. Fotorealistische beelden maakt RoyalBot niet."}
+
+
 # ---------- het beeldmodel (FLUX.1 Kontext op Azure AI Foundry) ----------
 def bfl_urls():
     """De adressen van de Black Forest Labs-route van Azure voor FLUX.1 Kontext.
@@ -238,15 +252,70 @@ def bewaar(naam, beeld, uit):
 
 
 # ---------- portret ----------
-async def portret_bestand(q):
-    """De bestandsnaam van het portret op Wikimedia Commons (Wikidata P18), of None.
-    Bij meerdere beelden: het beeld met rang "preferred", anders het eerste."""
+JAAR = re.compile(r"\b(1\d{3}|20\d{2})\b")
+
+
+def korte_naam(bestand, lengte=60):
+    """'Leopold_ii_garter_knight.jpg' -> 'Leopold ii garter knight' (ingekort als hij lang is)."""
+    tekst = Path(bestand).stem.replace("_", " ").strip()
+    return tekst if len(tekst) <= lengte else tekst[:lengte].rsplit(" ", 1)[0] + " ..."
+
+
+async def portret_bestanden(q):
+    """Alle portretten van persoon q in Wikidata (P18, bestanden op Wikimedia Commons).
+
+    Geeft een lijst [{"bestand", "jaar", "label"}]: het jaartal komt uit de kwalificatie
+    "tijdstip" (P585). label is waarmee de gebruiker de foto kan kiezen: het jaartal, of zonder
+    jaartal (of als twee foto's hetzelfde jaartal hebben) een korte versie van de bestandsnaam.
+    Het beeld met rang "preferred" staat eerst (dat is de standaard bij één foto)."""
     teksten, _ = await wd.uitspraken(q, ["P18"])
     uitspraken = [u for u in wd.ontleed(teksten["P18"]) if u["rang"] != "deprecated" and u["waarde"]]
-    if not uitspraken:
+    uitspraken.sort(key=lambda u: u["rang"] != "preferred")
+    fotos = []
+    for u in uitspraken:
+        tijdstip = " ".join(w["label"] for w in u["kwalificaties"].get("P585", []))
+        jaar = (JAAR.search(tijdstip) or [None])[0]
+        fotos.append({"bestand": u["waarde"]["label"], "jaar": jaar})
+    jaren = [f["jaar"] for f in fotos]
+    for f in fotos:
+        dubbel = jaren.count(f["jaar"]) > 1
+        f["label"] = f["jaar"] if f["jaar"] and not dubbel else korte_naam(f["bestand"])
+    return fotos
+
+
+def kies_foto(fotos, gevraagd):
+    """De foto die bij de keuze van de gebruiker past ("2010", "die uit 1993", "de tweede",
+    een stuk van de bestandsnaam), of None."""
+    tekst = normaal(gevraagd or "").strip()
+    if not tekst:
         return None
-    gekozen = next((u for u in uitspraken if u["rang"] == "preferred"), uitspraken[0])
-    return gekozen["waarde"]["label"]
+    jaren = JAAR.findall(tekst)
+    for f in fotos:                                     # een jaartal
+        if f["jaar"] and f["jaar"] in jaren:
+            return f
+    for f in fotos:                                     # (een stuk van) de bestandsnaam
+        naam = normaal(korte_naam(f["bestand"], 200))
+        if tekst in naam or normaal(f["label"]) in tekst:
+            return f
+    rangen = {"1": 0, "eerste": 0, "2": 1, "tweede": 1, "3": 2, "derde": 2, "4": 3, "vierde": 3}
+    for woord, i in rangen.items():                     # "de eerste", "foto 2"
+        if re.search(rf"\b{woord}\b", tekst) and i < len(fotos):
+            return fotos[i]
+    return None
+
+
+def fotokeuze(info, fotos, gevraagd=""):
+    """Een kant-en-klare terugvraag als er meerdere portretten zijn, met voorbeeldjes."""
+    opties = [f"de foto uit {f['label']}" if f["label"] == f["jaar"] else f"de foto \"{f['label']}\""
+              for f in fotos]
+    keuzes = ", ".join(opties[:-1]) + f" of {opties[-1]}"
+    vraag = (f"Van {info['naam']} staan er {len(fotos)} foto's in Wikidata. Van welke foto wil je "
+             f"vertrekken: {keuzes}?")
+    if gevraagd:
+        vraag = f"'{gevraagd}' past bij geen enkele foto. " + vraag
+    return {"persoon": info, "vraag_aan_gebruiker": vraag,
+            "fotokeuze": [{"label": f["label"], "bestand": f["bestand"], "jaar": f["jaar"],
+                           "origineel": commons_url(f["bestand"])} for f in fotos]}
 
 
 def commons_url(bestand, breedte=None):
@@ -254,15 +323,31 @@ def commons_url(bestand, breedte=None):
     return url + (f"?width={breedte}" if breedte else "")
 
 
-def download_portret(q, bestand):
-    """Downloadt het echte portret (1024 pixels breed) naar data/beelden/bron/<Q>.jpg."""
-    pad = MAP / "bron" / f"{q}{Path(bestand).suffix.lower() or '.jpg'}"
+def download(bestand, breedte, map_):
+    """Downloadt een bestand van Wikimedia Commons (zo breed) naar data/beelden/<map_>/."""
+    code = hashlib.sha1(bestand.encode()).hexdigest()[:10]
+    pad = MAP / map_ / f"{code}{Path(bestand).suffix.lower() or '.jpg'}"
     if not pad.exists():
-        antwoord = requests.get(commons_url(bestand, 1024), headers={"User-Agent": USER_AGENT}, timeout=30)
+        antwoord = requests.get(commons_url(bestand, breedte), headers={"User-Agent": USER_AGENT}, timeout=30)
         antwoord.raise_for_status()
         pad.parent.mkdir(parents=True, exist_ok=True)
         pad.write_bytes(antwoord.content)
     return pad
+
+
+def download_portret(q, bestand):
+    """Het echte portret, 1024 pixels breed: het startbeeld voor FLUX."""
+    return download(bestand, 1024, "bron")
+
+
+def download_voorbeeld(bestand):
+    """Een klein voorbeeldje (240 pixels breed) om in de chat te kiezen. Geeft het pad relatief
+    tot de projectmap terug (zoals "beeld"), of None als het niet lukt."""
+    try:
+        return download(bestand, 240, "keuze").relative_to(HOOFDMAP).as_posix()
+    except (requests.RequestException, OSError) as e:
+        log.warning("Voorbeeldje downloaden: %s", e)
+        return None
 
 
 PORTRET_PROMPT = ("Restyle this portrait as {stijl}. Keep the person's face, facial features, identity, "
@@ -271,16 +356,22 @@ PORTRET_PROMPT = ("Restyle this portrait as {stijl}. Keep the person's face, fac
 
 
 @mcp.tool()
-async def portret(persoon: str, stijl: str = "") -> dict:
+async def portret(persoon: str, stijl: str = "", foto: str = "") -> dict:
     """Maakt een portret van een persoon uit de stamboom in een artistieke stijl, met een diffusiemodel.
 
     Gebruik dit als de gebruiker een portret, schilderij, tekening of afbeelding van een PERSOON
     vraagt (bv. "Maak een portret van Leopold I als strip", "Teken Boudewijn in aquarel").
     persoon: de naam zoals in de vraag (bv. "Boudewijn") of een ID.
-    stijl: de stijl zoals in de vraag (bv. "strip", "aquarel"); leeg = olieverfschilderij.
+    stijl: de stijl zoals in de vraag; leeg = olieverfschilderij. Mogelijk: olieverfschilderij, aquarel,
+    potloodtekening, houtskooltekening, strip, pop-art, art nouveau, glas-in-lood, postzegel,
+    Japanse houtsnede, mozaïek, kinderboek (zie ook de tool stijlen).
+    foto: welke foto als vertrekpunt, als de gebruiker die gekozen heeft (bv. "2010", "de eerste",
+    of een stuk van de naam van de foto). Laat leeg als de gebruiker nog niets koos.
     Het beeld vertrekt van het ECHTE portret uit Wikidata; enkel de stijl verandert.
-    Geeft een "samenvatting" terug: neem die over. Het beeld zelf wordt onder het antwoord getoond;
-    beschrijf het niet zelf.
+    Staan er meerdere foto's in Wikidata en is er nog geen keuze, dan geeft de tool een
+    "vraag_aan_gebruiker": stel die vraag letterlijk; de voorbeeldjes worden eronder getoond.
+    Anders geeft de tool een "samenvatting": neem die over. Het beeld zelf wordt onder het
+    antwoord getoond; beschrijf het niet zelf.
     """
     q, fout, opmerking = kies_persoon(G, persoon)
     if fout:
@@ -289,19 +380,30 @@ async def portret(persoon: str, stijl: str = "") -> dict:
     if gekozen_stijl is None:
         return stijl_fout(stijl)
     info = kort(G, q)
-    naam = sleutel("portret", q, gekozen_stijl)
+    try:
+        fotos = await portret_bestanden(q)
+    except ConnectionError:
+        return {"fout": "Wikidata is niet bereikbaar, dus het echte portret kan niet opgehaald worden. "
+                        "Zeg dat het nu niet lukt."}
+    if not fotos:
+        return {"fout": f"Er staat geen portret van {info['naam']} in Wikidata, dus RoyalBot kan geen "
+                        "beeld maken (we verzinnen geen gezichten). Zeg dat."}
+    if len(fotos) == 1:
+        gekozen = fotos[0]
+        naam = sleutel("portret", q, gekozen_stijl)          # zelfde sleutel als vroeger: cache blijft geldig
+    else:
+        gekozen = kies_foto(fotos, foto)
+        if gekozen is None:                                   # nog niet gekozen, of past bij geen foto
+            uit = fotokeuze(info, fotos, foto.strip())
+            for f in uit["fotokeuze"]:
+                f["voorbeeld"] = await asyncio.to_thread(download_voorbeeld, f["bestand"])
+            return met_opmerking(uit, opmerking)
+        naam = sleutel("portret", f"{q}|{gekozen['bestand']}", gekozen_stijl)
+    bestand = gekozen["bestand"]
     uit = uit_cache(naam)
     if uit is None:
         if not ENDPOINT or not SLEUTEL:
             return beeldmodel_fout()
-        try:
-            bestand = await portret_bestand(q)
-        except ConnectionError:
-            return {"fout": "Wikidata is niet bereikbaar, dus het echte portret kan niet opgehaald worden. "
-                            "Zeg dat het nu niet lukt."}
-        if not bestand:
-            return {"fout": f"Er staat geen portret van {info['naam']} in Wikidata, dus RoyalBot kan geen "
-                            "beeld maken (we verzinnen geen gezichten). Zeg dat."}
         try:
             startbeeld = await asyncio.to_thread(download_portret, q, bestand)
             beeld = await asyncio.to_thread(flux, PORTRET_PROMPT.format(stijl=STIJLEN[gekozen_stijl][0]),
@@ -320,8 +422,14 @@ async def portret(persoon: str, stijl: str = "") -> dict:
             "bron": [commons_url(bestand), f"https://www.wikidata.org/wiki/{q}#P18"],
             "samenvatting": f"Hier is een portret van {info['naam']} als {gekozen_stijl}. Het is een "
                             f"AI-illustratie, gemaakt met het diffusiemodel {MODELNAAM} op basis van het "
-                            f"echte portret uit Wikidata.",
+                            f"echte portret uit Wikidata"
+                            + (f" (de foto uit {gekozen['label']})" if len(fotos) > 1 and gekozen["label"] == gekozen["jaar"]
+                               else f" (de foto \"{gekozen['label']}\")" if len(fotos) > 1 else "") + ".",
         })
+    return met_opmerking(uit, opmerking)
+
+
+def met_opmerking(uit, opmerking):
     if opmerking:
         uit["opmerking"] = opmerking
     return uit
@@ -371,7 +479,8 @@ async def illustratie(gebeurtenis: str, stijl: str = "") -> dict:
 
     Gebruik dit als de gebruiker een beeld, illustratie of tekening van een GEBEURTENIS vraagt
     (bv. "Toon de eedaflegging van Leopold I", "Illustreer het ongeval van koningin Astrid als aquarel").
-    gebeurtenis: de gebeurtenis zoals in de vraag. stijl: zoals in de vraag; leeg = olieverfschilderij.
+    gebeurtenis: de gebeurtenis zoals in de vraag. stijl: zoals in de vraag; leeg = olieverfschilderij
+    (dezelfde stijlen als bij portret, zie de tool stijlen).
     Het beeld is gebaseerd op de Wikipedia-stukken die over de gebeurtenis gevonden worden.
     Geeft een "samenvatting" terug: neem die over. Het beeld zelf wordt onder het antwoord getoond;
     beschrijf het niet zelf.
