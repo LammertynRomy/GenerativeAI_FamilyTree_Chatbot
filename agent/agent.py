@@ -49,6 +49,7 @@ Regels:
    - partner, echtgenoot, echtgenote, man, vrouw, getrouwd met, trouwdatum, "wanneer/waar trouwde X", "de eerste/tweede vrouw (of man, partner) van X", "hoeveel keer getrouwd" -> partners (dat zijn GEEN ouders)
    - koning, ambt, titel, hertog van Brabant, opvolger, voorganger, "wanneer werd X koning", "wie was koning na/voor X" -> ambten
    - de rij koningen zonder één bepaalde persoon: "wie was de eerste/derde koning", "hoeveel koningen had België" -> koningen
+   - hoe oud, leeftijd, "op welke leeftijd stierf X" -> leeftijd (reken NOOIT zelf); "hoe oud was X toen ..." -> eerst het jaartal opzoeken (bv. ambten), dan leeftijd(persoon, jaar)
    - broer, zus, broers en zussen -> broers_zussen
    - grootouders, kleinkinderen, ooms, tantes, neven, nichten, schoonvader, schoonmoeder, schoonzoon, schoondochter, schoonbroer, schoonzus, stiefouders -> familieleden (met de passende soort)
    - "hoe is X familie van Y", "wat is X voor Y", "is X de ... van Y" -> vind_relatie. Geef BEIDE antwoorden uit "antwoorden" letterlijk, eerst het antwoord over X (bv. "Boudewijn I van België is de oom van Filip van België. Filip van België is de neef van Boudewijn I van België.").

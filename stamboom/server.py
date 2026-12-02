@@ -20,6 +20,7 @@ Gebruik:
     python stamboom/server.py               # lokaal, zonder Docker
 """
 import logging
+from datetime import date
 import os
 from typing import Literal
 
@@ -334,6 +335,48 @@ def vind_relatie(persoon_x: str, persoon_y: str) -> dict:
     uit["x"], uit["y"] = info(x, wiki=True), info(y, wiki=True)
     uit["bron"] = [f"{regel} ({WIKIDATA})" for regel in uit.get("bron", [])]
     return met_opmerking(uit, opm_x, opm_y)
+
+
+@mcp.tool()
+def leeftijd(persoon: str, jaar: int | None = None) -> dict:
+    """Berekent hoe oud iemand is, werd of was, op basis van de jaartallen (geboortejaar en
+    sterfjaar uit de stamboom). Reken een leeftijd NOOIT zelf uit: gebruik altijd deze tool.
+
+    Gebruik dit voor "Hoe oud is X?", "Hoe oud werd X?", "Op welke leeftijd stierf X?" en
+    "Hoe oud was X in 1951?". Voor "hoe oud was X toen ..." zoek je eerst het jaartal op
+    (bv. met ambten: wanneer werd X koning) en geef je dat jaar mee.
+    persoon: de naam zoals in de vraag of een ID. jaar: optioneel, het jaar waarin; leeg = nu.
+    Enkel jaartallen (jaar min geboortejaar), geen exacte datums. Neem de "samenvatting" over.
+    """
+    q, fout, opm = _persoon(persoon)
+    if fout:
+        return fout
+    d = G.nodes[q]
+    geboren, overleden = d.get("geboren"), d.get("overleden")
+    if not geboren:
+        return {"fout": f"Het geboortejaar van {naam(q)} staat niet in de stamboom, dus de leeftijd "
+                        "is niet te berekenen. Zeg dat."}
+    hij = rol(q, "hij", "zij", "die persoon")
+    nu = date.today().year
+    if jaar is None and overleden:
+        tekst = f"{naam(q)} werd {overleden - geboren} jaar ({geboren}–{overleden})."
+        uit = {"leeftijd": overleden - geboren, "in_jaar": overleden, "overleden": True}
+    elif jaar is None:
+        tekst = f"{naam(q)} is {nu - geboren} jaar (geboren in {geboren})."
+        uit = {"leeftijd": nu - geboren, "in_jaar": nu, "overleden": False}
+    elif jaar < geboren:
+        tekst = f"In {jaar} was {naam(q)} nog niet geboren ({hij} is geboren in {geboren})."
+        uit = {"leeftijd": None, "in_jaar": jaar}
+    elif overleden and jaar > overleden:
+        tekst = (f"In {jaar} leefde {naam(q)} niet meer: {hij} werd {overleden - geboren} jaar "
+                 f"({geboren}–{overleden}).")
+        uit = {"leeftijd": None, "in_jaar": jaar, "overleden": True}
+    else:
+        tekst = f"In {jaar} was {naam(q)} {jaar - geboren} jaar (geboren in {geboren})."
+        uit = {"leeftijd": jaar - geboren, "in_jaar": jaar}
+    return met_opmerking({"persoon": info(q), **uit, "geboren": geboren, "overleden": overleden,
+                          "samenvatting": tekst,
+                          "bron": f"Geboorte- en sterfjaar uit de stamboom ({BRON}, uit Wikidata)"}, opm)
 
 
 if __name__ == "__main__":
