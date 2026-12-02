@@ -111,6 +111,10 @@
   "opgehaald": "2026-11-25",
   "tekst": "Emmanuel van België (Q1147467): beroep (P106): leerling (Q48942)\n  Rank: normal\n  Reference 1:\n    - geïmporteerd uit Wikimedia-project (P143): Engelstalige Wikipedia (Q328)\n    - Wikimedia-import-URL (P4656): https://en.wikipedia.org/wiki/Prince_Emmanuel_of_Belgium\n\nEmmanuel van België (Q1147467): beroep (P106): aristocraat (Q2478141)\n  Rank: normal\n\nEmmanuel van België (Q1147467): beroep (P106): diskjockey (Q130857)\n  Rank: normal"
  },
+ "Q1147467/P18": {
+  "opgehaald": "2026-12-02",
+  "tekst": ""
+ },
  "Q1147467/P26": {
   "opgehaald": "2026-11-18",
   "tekst": ""
@@ -138,6 +142,10 @@
  "Q116108450/P97": {
   "opgehaald": "2026-11-18",
   "tekst": ""
+ },
+ "Q1199838/P18": {
+  "opgehaald": "2026-12-02",
+  "tekst": "Gabriël van Saksen-Coburg (Q1199838): afbeelding (P18): HRH Prince Gabriel AD 2023 KMS (cropped).jpg\n  Rank: normal\n  Qualifier:\n    - bijschrift van media (P2096): {'text': '2023-ben', 'lang': 'hu'}, {'text': 'In 2023', 'lang': 'en'}, {'text': 'Gabriel ved fejring af Belgiens Nationaldag i 2023.', 'lang': 'da'}\n\nGabriël van Saksen-Coburg (Q1199838): afbeelding (P18): Prince Gabriel of Belgium in 2018.jpg\n  Rank: preferred"
  },
  "Q1199838/P26": {
   "opgehaald": "2026-11-18",
@@ -211,6 +219,10 @@
   "opgehaald": "2026-11-18",
   "tekst": ""
  },
+ "Q12967/P18": {
+  "opgehaald": "2026-12-02",
+  "tekst": "Leopold II van België (Q12967): afbeelding (P18): Leopold ii garter knight.jpg\n  Rank: normal\n  Qualifier:\n    - bijschrift van media (P2096): {'text': 'II. Lipót király a Térdszalagrend egyenruhájában', 'lang': 'hu'}, {'text': 'Leopold II. Belgický, 80. léta 19. století', 'lang': 'cs'}"
+ },
  "Q12967/P26": {
   "opgehaald": "2026-11-18",
   "tekst": "Leopold II van België (Q12967): huwelijkspartner (P26): Marie Henriëtte van Oostenrijk (Q234047)\n  Rank: normal\n  Qualifier:\n    - volgnummer (P1545): 1\n    - begindatum (P580): 22 aug 1853\n    - einddatum (P582): 19 sep 1902\n  Reference 1:\n    - The Peerage-identificatiecode voor persoon (P4638): p10234.htm#i102340\n    - geraadpleegd op (P813): 7 aug 2020\n\nLeopold II van België (Q12967): huwelijkspartner (P26): Blanche Delacroix (Q462124)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 12 dec 1909\n    - volgnummer (P1545): 2\n  Reference 1:\n    - The Peerage-identificatiecode voor persoon (P4638): p10234.htm#i102340\n    - geraadpleegd op (P813): 7 aug 2020"
@@ -238,6 +250,10 @@
  "Q12971/P97": {
   "opgehaald": "2026-11-18",
   "tekst": "Leopold I van België (Q12971): adellijke titel (P97): princ sasko-kobursko-saalfeldský (Q123011608)\n  Rank: normal\n\nLeopold I van België (Q12971): adellijke titel (P97): Duc en Saxònia (Q122601037)\n  Rank: normal\n\nLeopold I van België (Q12971): adellijke titel (P97): Hertog van Saksen (Q111738840)\n  Rank: normal"
+ },
+ "Q12973/P18": {
+  "opgehaald": "2026-12-02",
+  "tekst": "Leopold III van België (Q12973): afbeelding (P18): Leopold III (1934).jpg\n  Rank: normal"
  },
  "Q12973/P26": {
   "opgehaald": "2026-11-18",
@@ -627,6 +643,14 @@
   "opgehaald": "2026-11-18",
   "tekst": "Emanuel van Orléans (Q16801): adellijke titel (P97): príncep d'Orleans (Q7244310)\n  Rank: normal"
  },
+ "Q170194/P106": {
+  "opgehaald": "2026-11-25",
+  "tekst": "Astrid van Saksen-Coburg (Q170194): beroep (P106): politicus (Q82955)\n  Rank: normal"
+ },
+ "Q170194/P18": {
+  "opgehaald": "2026-12-02",
+  "tekst": "Astrid van Saksen-Coburg (Q170194): afbeelding (P18): Fumio Kishida and Princess Astrid of Belgium at the Kantei in 2022 (1) (cropped).jpg\n  Rank: normal\n  Qualifier:\n    - tijdstip (P585): 5 dec 2022"
+ },
  "Q170194/P26": {
   "opgehaald": "2026-11-18",
   "tekst": "Astrid van Saksen-Coburg (Q170194): huwelijkspartner (P26): Lorenz van Oostenrijk-Este (Q379479)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 22 sep 1984\n  Reference 1:\n    - The Peerage-identificatiecode voor persoon (P4638): p10178.htm#i101772\n    - geraadpleegd op (P813): 7 aug 2020"
@@ -634,6 +658,10 @@
  "Q170194/P39": {
   "opgehaald": "2026-11-18",
   "tekst": "Astrid van Saksen-Coburg (Q170194): ambt (P39): senator van rechtswege (Q2151172)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 1996\n    - einddatum (P582): 2013"
+ },
+ "Q170194/P69": {
+  "opgehaald": "2026-11-25",
+  "tekst": "Astrid van Saksen-Coburg (Q170194): opleiding gevolgd aan (P69): Universiteit van Genève (Q503473)\n  Rank: normal\n\nAstrid van Saksen-Coburg (Q170194): opleiding gevolgd aan (P69): مدرسة سانت جون الدوليه (Q7588756)\n  Rank: normal\n  Reference 1:\n    - geïmporteerd uit Wikimedia-project (P143): Engelstalige Wikipedia (Q328)\n\nAstrid van Saksen-Coburg (Q170194): opleiding gevolgd aan (P69): Sint-Jan Berchmanscollege (Q2016624)\n  Rank: normal\n  Reference 1:\n    - geïmporteerd uit Wikimedia-project (P143): Engelstalige Wikipedia (Q328)"
  },
  "Q170194/P97": {
   "opgehaald": "2026-11-18",
@@ -1015,6 +1043,10 @@
   "opgehaald": "2026-11-25",
   "tekst": "Astrid van Zweden (Q230238): beroep (P106): gemalin (Q5784340)\n  Rank: normal\n\nAstrid van Zweden (Q230238): beroep (P106): aristocraat (Q2478141)\n  Rank: normal"
  },
+ "Q230238/P18": {
+  "opgehaald": "2026-12-02",
+  "tekst": "Astrid van Zweden (Q230238): afbeelding (P18): Astrid av Sverige.jpg\n  Rank: normal"
+ },
  "Q230238/P26": {
   "opgehaald": "2026-11-18",
   "tekst": "Astrid van Zweden (Q230238): huwelijkspartner (P26): Leopold III van België (Q12973)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 4 nov 1926\n    - einddatum (P582): 29 aug 1935\n    - huwelijkslocatie (P2842): Stockholm (Q1754)\n    - oorzaak van einde (P1534): overlijden van betrokkene (Q99521170)\n  Reference 1:\n    - The Peerage-identificatiecode voor persoon (P4638): p10125.htm#i101244\n    - geraadpleegd op (P813): 7 aug 2020"
@@ -1318,6 +1350,10 @@
  "Q2489332/P97": {
   "opgehaald": "2026-11-18",
   "tekst": "Léa Wolman (Q2489332): adellijke titel (P97): prinses (Q863048)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 14 mrt 1991\n    - jurisdictie (P1001): België (Q31)\n  Reference 1:\n    - geïmporteerd uit Wikimedia-project (P143): Engelstalige Wikipedia (Q328)\n    - Wikimedia-import-URL (P4656): https://en.wikipedia.org/wiki/Princess_Léa_of_Belgium"
+ },
+ "Q2525208/P18": {
+  "opgehaald": "2026-12-02",
+  "tekst": "Alexander van België (Q2525208): afbeelding (P18): Prins Alexander van Belgie op Schiphol Zoon van ex koning Leopold van Belgie, Bestanddeelnr 915-4036 (cropped).jpg\n  Rank: normal"
  },
  "Q2525208/P26": {
   "opgehaald": "2026-11-18",
@@ -1847,6 +1883,14 @@
   "opgehaald": "2026-11-18",
   "tekst": "Lorenz van Oostenrijk-Este (Q379479): adellijke titel (P97): aartshertog (Q154615)\n  Rank: normal\n\nLorenz van Oostenrijk-Este (Q379479): adellijke titel (P97): Aartshertog van Oostenrijk (Q110636748)\n  Rank: normal\n\nLorenz van Oostenrijk-Este (Q379479): adellijke titel (P97): príncep de Mòdena (Q55095761)\n  Rank: normal\n\nLorenz van Oostenrijk-Este (Q379479): adellijke titel (P97): prins (Q2747456)\n  Rank: normal\n  Qualifier:\n    - jurisdictie (P1001): Reggio, Cuneo (Q18440327)\n\nLorenz van Oostenrijk-Este (Q379479): adellijke titel (P97): prins (Q2747456)\n  Rank: normal\n  Qualifier:\n    - jurisdictie (P1001): België (Q31)\n\nLorenz van Oostenrijk-Este (Q379479): adellijke titel (P97): Aartshertog van Oostenrijk-Este (Q60888056)\n  Rank: normal\n\nLorenz van Oostenrijk-Este (Q379479): adellijke titel (P97): hertog van Modena en Reggio (Q60560924)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 7 feb 1996"
  },
+ "Q3911/P106": {
+  "opgehaald": "2026-11-25",
+  "tekst": "Albert II van België (Q3911): beroep (P106): monarch (Q116)\n  Rank: normal\n\nAlbert II van België (Q3911): beroep (P106): diplomaat (Q193391)\n  Rank: normal"
+ },
+ "Q3911/P18": {
+  "opgehaald": "2026-11-25",
+  "tekst": "Albert II van België (Q3911): afbeelding (P18): Albert II, King of Belgium.jpg\n  Rank: normal\n  Qualifier:\n    - tijdstip (P585): 2010\n\nAlbert II van België (Q3911): afbeelding (P18): Albert II of Belgium at the 17th session of the EEC-ACP Joint Assembly (cropped).jpg\n  Rank: preferred\n  Qualifier:\n    - tijdstip (P585): 1993\n    - reden voor voorkeursrang (P7452): redactionele keuze (Q71535331)"
+ },
  "Q3911/P26": {
   "opgehaald": "2026-11-18",
   "tekst": "Albert II van België (Q3911): huwelijkspartner (P26): Paola Ruffo di Calabria (Q31129)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 6 jul 1959\n  Reference 1:\n    - The Peerage-identificatiecode voor persoon (P4638): p10177.htm#i101767\n    - geraadpleegd op (P813): 7 aug 2020"
@@ -1854,6 +1898,10 @@
  "Q3911/P39": {
   "opgehaald": "2026-11-18",
   "tekst": "Albert II van België (Q3911): ambt (P39): Koning der Belgen (Q13592862)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 9 aug 1993\n    - einddatum (P582): 21 jul 2013\n    - vervangt (P1365): Boudewijn I van België (Q12976)\n    - vervangen door (P1366): Filip van België (Q155004)\n\nAlbert II van België (Q3911): ambt (P39): senator van rechtswege (Q2151172)\n  Rank: normal\n  Qualifier:\n    - begindatum (P580): 11 mrt 1958\n    - einddatum (P582): 9 aug 1993"
+ },
+ "Q3911/P69": {
+  "opgehaald": "2026-11-25",
+  "tekst": "Albert II van België (Q3911): opleiding gevolgd aan (P69): Institut Le Rosey (Q627122)\n  Rank: normal"
  },
  "Q3911/P97": {
   "opgehaald": "2026-11-18",
@@ -2518,6 +2566,10 @@
  "Q63532/P97": {
   "opgehaald": "2026-11-18",
   "tekst": "Amelie in Beieren (Q63532): adellijke titel (P97): hertog (Q166886)\n  Rank: normal\n  Reference 1:\n    - geïmporteerd uit Wikimedia-project (P143): Bretonse Wikipedia (Q846871)\n\nAmelie in Beieren (Q63532): adellijke titel (P97): hertogin (Q4593319)\n  Rank: normal\n\nAmelie in Beieren (Q63532): adellijke titel (P97): prinses (Q863048)\n  Rank: normal"
+ },
+ "Q635716/P18": {
+  "opgehaald": "2026-12-02",
+  "tekst": "Boudewijn van België (Q635716): afbeelding (P18): Prince Baudouin (1869-1891)-nb-crop.jpg\n  Rank: normal\n  Qualifier:\n    - tijdstip (P585): 1889"
  },
  "Q635716/P26": {
   "opgehaald": "2026-11-18",
@@ -3631,6 +3683,10 @@
   "opgehaald": "2026-11-18",
   "tekst": "Lilian Baels (Q81179): adellijke titel (P97): Prinses van België (Q110505466)\n  Rank: normal\n\nLilian Baels (Q81179): adellijke titel (P97): prinses van Retie (Q14164782)\n  Rank: normal"
  },
+ "Q830697/P18": {
+  "opgehaald": "2026-12-02",
+  "tekst": "Elisabeth van België (Q830697): afbeelding (P18): Princess Elisabeth 2025 (crop).jpg\n  Rank: normal\n  Qualifier:\n    - tijdstip (P585): 3 okt 2025\n    - bijschrift van media (P2096): {'text': 'The Duchess of Brabant (2025)', 'lang': 'en'}, {'text': 'A Duquesa de Brabante (2025)', 'lang': 'pt'}, {'text': 'La duchesse de Brabant (2025)', 'lang': 'fr'}, {'text': 'De hertogin van Brabant (2025)', 'lang': 'nl'}, {'text': 'Die Herzogin von Brabant (2025)', 'lang': 'de'}, {'text': 'Герцогиня Брабантська (2025)', 'lang': 'ru'}, {'text': 'ブラバント公爵夫人 (2025)', 'lang': 'ja'}, {'text': 'הדוכסית מבראבנט (2025)', 'lang': 'he'}, {'text': 'دوقة برابانت (2025)', 'lang': 'ar'}"
+ },
  "Q830697/P26": {
   "opgehaald": "2026-11-18",
   "tekst": ""
@@ -3738,6 +3794,10 @@
  "Q93390/P97": {
   "opgehaald": "2026-11-18",
   "tekst": "Elisabeth Marie van Oostenrijk (Q93390): adellijke titel (P97): aartshertogin (Q100149091)\n  Rank: normal"
+ },
+ "Q935320/P18": {
+  "opgehaald": "2026-12-02",
+  "tekst": ""
  },
  "Q935320/P26": {
   "opgehaald": "2026-11-18",

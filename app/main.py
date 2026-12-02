@@ -170,10 +170,22 @@ def toon_beelden(beelden):
                 st.caption("Gebaseerd op: " + " · ".join(f"[{i}]({url})" for i, url in enumerate(b["bron"], 1)))
 
 
+def toon_fotokeuze(keuzes):
+    """De echte foto's waaruit de gebruiker kiest (portret, meerdere foto's in Wikidata):
+    klein naast elkaar, elk met het label waarmee je ze kiest (jaartal of bestandsnaam)."""
+    keuzes = [k for k in keuzes if k.get("voorbeeld") and (MAP / k["voorbeeld"]).exists()]
+    if not keuzes:
+        return
+    for kolom, k in zip(st.columns(min(len(keuzes), 4)), keuzes):
+        kolom.image(str(MAP / k["voorbeeld"]), width=150)
+        kolom.caption(f"[{k['label']}]({k['origineel']})" if k.get("origineel") else k["label"])
+
+
 def toon_bericht(bericht):
     with st.chat_message(bericht["rol"], avatar=AVATAR[bericht["rol"]]):
         st.markdown(bericht["tekst"])
         if "extra" in bericht:
+            toon_fotokeuze(bericht["extra"].get("fotokeuze", []))
             toon_beelden(bericht["extra"].get("beelden", []))
             toon_extra(bericht["extra"])
 
@@ -269,7 +281,7 @@ with vak:
             st.session_state.oplichten = oplichten
             st.session_state.berichten.append({
                 "rol": "assistant", "tekst": resultaat["antwoord"],
-                "extra": {**{k: resultaat[k] for k in ("herschreven", "tools", "controle", "seconden", "beelden")},
+                "extra": {**{k: resultaat[k] for k in ("herschreven", "tools", "controle", "seconden", "beelden", "fotokeuze")},
                           "wikipedia": wikipedia_links(resultaat["tools"])}})
         # opnieuw tekenen, zodat het nieuwe antwoord netjes in de lijst staat en de
         # stamboom rechts de nieuwe personen toont
