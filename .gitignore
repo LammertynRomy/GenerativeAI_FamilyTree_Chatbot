@@ -32,3 +32,9 @@ data/beelden/
 Thumbs.db
 desktop.ini
 .idea/
+
+# Promovideo van /brag (de video dienen we apart in, niet via Git)
+brag-output*/
+
+# Persoonlijke instellingen van Claude Code (o.a. de regel dat .env niet gelezen mag worden)
+.claude/settings.local.json
