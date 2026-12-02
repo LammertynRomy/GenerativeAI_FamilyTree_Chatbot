@@ -6,6 +6,8 @@ __pycache__
 .pytest_cache
 .cache
 data/wiki
+# gemaakte beelden (cache van het diffusiemodel): de containers zien ze via de koppeling .:/app
+data/beelden
 # geheimen nooit in de image (de waarden komen via env_file in compose.yml)
 .env
 .env.*
