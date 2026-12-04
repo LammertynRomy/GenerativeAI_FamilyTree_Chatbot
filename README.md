@@ -8,6 +8,7 @@ Relaties komen uit een stamboomgraaf (Wikidata), niet uit het geheugen van het t
 Nodig: [Docker Desktop](https://www.docker.com/products/docker-desktop/). Python lokaal installeren is niet nodig.
 Voor de agent en de demo ook een `.env`-bestand met de gegevens van Azure OpenAI en een
 internetverbinding (zie stap 7). De MCP-servers, de database en de Inspector werken zonder.
+Voor de beelden (optioneel) ook de gegevens van een FLUX-deployment (zie "Beelden").
 
 ```bash
 docker compose up          # bouwt de image de eerste keer en start alles
@@ -24,10 +25,14 @@ docker compose up          # bouwt de image de eerste keer en start alles
 | Postgres met pgvector (gebruiker/wachtwoord/database: `stamboom`) | localhost:5432 |
 
 In de Inspector: zet `stamboom` aan, daarna tabblad **Tools** → `zoek_persoon` met bv. "Boudewijn",
-de ID kopiëren en gebruiken in `ouders`, `kinderen`, `partner` of `broers_zussen`.
-`vind_relatie` neemt twee ID's en zegt hoe die personen familie zijn (in beide richtingen).
+de ID kopiëren en gebruiken in `ouders`, `kinderen`, `partner`, `broers_zussen` of `familieleden`
+(grootouders, neven, schoonfamilie ...). Alle tools aanvaarden ook gewoon een naam.
+`vind_relatie` neemt twee personen en zegt hoe ze familie zijn (in beide richtingen).
+`leeftijd(persoon, jaar)` geeft de leeftijd op basis van de jaartallen in de stamboom
+("Filip van België is 66 jaar (geboren in 1960)", "Boudewijn I van België werd 63 jaar
+(1930–1993)"); met `jaar` de leeftijd in dat jaar. Het model rekent zelf nooit.
 
-De Inspector toont beide servers (uit `inspector/servers.json`): zet met de schakelaar
+De Inspector toont de vier servers (uit `inspector/servers.json`): zet met de schakelaar
 de server aan die je wilt testen, `stamboom`, `verhalen`, `wikidata` of `beelden`.
 `zoek_in_verhalen` zoekt in de database (optioneel enkel over één persoon) en `lees_artikel`
 geeft de inleiding of één sectie van een gevonden artikel. Beide gebruiken enkel de artikels in
@@ -110,7 +115,24 @@ AZURE_OPENAI_DEPLOYMENT=andere-deployment docker compose run --rm agent   # met 
 Eerder draaide de agent met een lokaal model via Ollama (`qwen3:8b`): 7 tot 33 s per vraag.
 Daarom nu een cloudmodel: snel, sterk in toolaanroepen en goedkoop.
 
-`qwen3:8b` tegenover `gpt-4.1-mini` op alle vragen uit `tests/vragen.csv` (zelfde prompt en tools):
+**Evaluatie van de huidige versie** (december 2026): alle 76 vragen uit `tests/vragen.csv`
+(zonder de beeldvragen) twee keer gesteld.
+
+| | Ronde 1 | Ronde 2 |
+|---|---|---|
+| Juist beantwoord | 73/76 (96 %) | 72/76 (95 %) |
+| Verzonnen feiten | 0 | 0 |
+| Namencontrole: nieuwe poging nodig | 1 | 2 |
+| Tijd per vraag (beide rondes) | gemiddeld 5,6 s | mediaan 5,8 s, max. 20,6 s |
+
+Alle relatie-, Wikidata- en strikvragen waren juist. Niet gelukt: een onnodige terugvraag bij
+"prinses Elisabeth", de volledige doopnaam van Leopold I (open: Wikidata-aliassen), "Uit welk land
+kwam Fabiola?" (het model zocht niet in de verhalen, dus hield de namencontrole "Spanje" tegen) en
+in ronde 2 een onvolledig antwoord op "Met wie had Leopold I de kinderen Georg en Arthur?".
+Tijdens de meting bleef één aanvraag bij Azure meer dan 10 minuten hangen (de OpenAI-client
+wacht standaard lang); die vraag is opnieuw gesteld.
+
+Eerdere vergelijking met het lokale `qwen3:8b` (één ronde, met een oudere versie van de tools):
 
 | | `qwen3:8b` (lokaal) | `gpt-4.1-mini` (Azure) |
 |---|---|---|
@@ -118,14 +140,12 @@ Daarom nu een cloudmodel: snel, sterk in toolaanroepen en goedkoop.
 | Fout feit in het antwoord | 2 ("vrouw van Albert I" → zijn moeder; "zoon die koning werd na Boudewijn" → Boudewijn) | 0 |
 | Geweigerd of niet gevonden | 4 (3 verhaalvragen zonder tools, volledige doopnaam) | 2 (Fabiola's land, volledige doopnaam) |
 | Onnodige terugvraag | 3 | 1 ("prinses Elisabeth") |
-| Tijd per vraag | 7 tot 33 s | gem. 3,0 s (mediaan 2,3 s, max 10,8 s) |
+| Tijd per vraag | 7 tot 33 s | gem. 3,0 s |
 
 Kanttekening: de meting met `qwen3:8b` gebeurde vóór de verbeterde naamzoeker; 3 van zijn
 fouten (Henri van Luxemburg, prins Boudewijn (1869), Albert I en Leopold II) zijn sindsdien in de
 tools opgelost. Ook zonder die 3 blijft `gpt-4.1-mini` beter: geen verzonnen feiten en
-"de zoon van Leopold III die koning werd na Boudewijn" lukt nu (`kinderen` + `koningen`).
-Blijft open: de volledige doopnaam (Wikidata-aliassen) en "Uit welk land kwam Fabiola?" (het
-model zocht niet in de verhalen; de namencontrole hield "Spanje" daarom terecht tegen).
+"de zoon van Leopold III die koning werd na Boudewijn" lukt (`kinderen` + `koningen`).
 
 Modelkeuze met lokale modellen (17 testvragen, zelfde prompt en tools), vóór de overstap naar Azure:
 - `qwen2.5:7b`: toolaanroepen mislukken soms (tekst in plaats van een aanroep), haalt "schoonzus" en "schoonbroer" door elkaar.
@@ -139,8 +159,26 @@ feedback; lukt dat ook niet, dan zegt de agent dat hij het niet weet. Dit vangt 
 personen en jaartallen op, ook bij vraagsoorten waar we niet aan dachten (bv. de verzonnen
 kinderen bij "had Leopold I kinderen met Louise Marie"). Niet opgevangen: een echte naam in
 een verkeerde rol. Gemeten op de vragen uit `tests/vragen.csv`: met `qwen3:8b` (64 vragen)
-2 keer een nieuwe poging, geen terecht antwoord geweigerd; met `gpt-4.1-mini` (76 vragen) 1 keer
-(Fabiola, "Spanje" stond niet in de toolresultaten), ook geen terecht antwoord geweigerd.
+2 keer een nieuwe poging; met `gpt-4.1-mini` (76 vragen, 2 rondes) 1 en 2 keer (Fabiola: "Spanje"
+stond niet in de toolresultaten; de volledige doopnaam). Nooit een terecht antwoord geweigerd.
+Komt een antwoord uit Engelse of Franse Wikipedia-tekst, dan vraagt één korte modelaanroep welke
+onbekende woorden een vertaling zijn ("Baltic Sea" → "Oostzee"); een verzonnen naam blijft afgekeurd.
+
+### Vervolgvragen: herschrijven in plaats van geheugen
+De agent krijgt bewust **geen gespreksgeschiedenis**. Met geschiedenis riep het model (gemeten met
+`qwen3:8b`) na enkele vragen geen tools meer aan en deed het eerdere antwoorden na, met verzonnen
+feiten. In de plaats herschrijft `herschrijf()` een vervolgvraag eerst tot een losse vraag, met
+de laatste `GEHEUGEN_BEURTEN` (nu 10) vragen en antwoorden: "En zijn moeder?" → "Wie is de moeder
+van Boudewijn?". De agent krijgt enkel die vraag en moet dus altijd opnieuw de tools gebruiken;
+de namencontrole vergelijkt enkel met de toolresultaten van die beurt. In de app staat
+"Opgevat als: ...".
+
+Regels in de herschrijfprompt (met voorbeelden), na fouten bij het testen:
+- noemt de vraag al een persoon, dan blijft ze letterlijk ongewijzigd (eerst maakte het van
+  "Boudewijn" soms "Boudewijn van België", en dat is prins Boudewijn (1869));
+- een antwoord op een keuzevraag ("die uit 2010", "de tweede") wordt het vorige verzoek met die
+  keuze erin; een nieuwe keuze (bv. een andere stijl) vervangt de oude;
+- een nieuwe vraag ("welke stijlen zijn er nog?") wordt niet aan het vorige verzoek vastgeplakt.
 
 ## Externe MCP: Wikidata (trouwdata, ambten en opvolging)
 
@@ -173,13 +211,15 @@ Ook `gpt-4.1-mini` kiest bij alle partnervragen uit `tests/vragen.csv` de tool `
 Waarom niet de agent rechtstreeks met de externe server verbinden? Die heeft algemene tools
 (`search_items`, `execute_sparql` ...): het model moet dan zelf Wikidata-ID's, P-codes en SPARQL
 kiezen, en dat is foutgevoelig (zeker voor een klein model) en moeilijk te testen. Onze server stelt vaste vragen
-(`get_statement_values` voor P26, P39 en P97, en één vaste SPARQL-vraag) met de ID's uit de stamboom en geeft een
+(`get_statement_values` voor P26, P39, P97, P69 en P106, en één vaste SPARQL-vraag) met de ID's uit de stamboom en geeft een
 kant-en-klare zin terug. Enkel personen uit de stamboom kunnen opgevraagd worden.
 
 Elk antwoord van de externe server wordt bewaard in `data/wikidata_cache.json`. De server kijkt
 eerst in die cache (meteen klaar) en vraagt enkel wat er niet in staat live op (1 tot 3 s per
 aanroep); de bron vermeldt "uit de cache" of "live opgevraagd". Zo werkt het ook zonder internet.
-Nieuwere gegevens van Wikidata komen in de cache met `--cache-vullen` (zie hieronder).
+Nieuwere gegevens van Wikidata komen in de cache met `--cache-vullen` (zie hieronder). De
+beelden-server vraagt via dezelfde code ook P18 (portretten) op; die komen erbij zodra iemand een
+portret van die persoon vraagt (`--cache-vullen` haalt P18 niet op).
 Weet Wikidata iets niet (bv. geen huwelijk), dan staat er een lege tekst in de cache: ook dat
 is een antwoord, zodat de server offline "geen huwelijk" kan zeggen in plaats van een fout.
 `opgehaald` is de datum waarop een tekst laatst veranderd is: blijft het antwoord van Wikidata
@@ -192,23 +232,28 @@ WIKIDATA_MODUS=cache docker compose up        # nooit naar internet, enkel de ca
 
 ## Beelden met een diffusiemodel
 
-De server `beelden/server.py` (http://localhost:8003/mcp) maakt beelden met het diffusiemodel
-**FLUX.1 Kontext [pro]** op Azure AI Foundry. RoyalBot verzint niets, ook geen gezichten: elk beeld
-vertrekt van een bron.
+De server `beelden/server.py` (http://localhost:8003/mcp) maakt beelden met de diffusiemodellen
+**FLUX.1 Kontext [pro]** en (enkel voor groepsportretten) **FLUX.2 [pro]** op Azure AI Foundry.
+RoyalBot verzint niets, ook geen gezichten: elk beeld vertrekt van een bron.
 
 ```
-agent ──► beelden-MCP (2 tools)
-            ├─ portret(persoon, stijl):        echt portret uit Wikidata (P18, Wikimedia Commons)
-            │                                   → FLUX past enkel de stijl aan (image-to-image)
-            └─ illustratie(gebeurtenis, stijl): zoek_in_verhalen op de verhalen-server (RAG)
-                                                → gpt-4.1-mini maakt er een beeldprompt van
-                                                → FLUX maakt het beeld (text-to-image)
+agent ──► beelden-MCP (4 tools)
+            ├─ portret(persoon, stijl, foto):  echt portret uit Wikidata (P18, Wikimedia Commons)
+            │                                   → FLUX.1 Kontext past enkel de stijl aan (image-to-image)
+            ├─ groepsportret(personen, stijl, fotos): 2 tot 6 echte portretten → FLUX.2 [pro]
+            │                                   (zonder FLUX.2: collage → FLUX.1 Kontext)
+            ├─ illustratie(gebeurtenis, stijl): zoek_in_verhalen op de verhalen-server (RAG)
+            │                                   → gpt-4.1-mini maakt er een beeldprompt van
+            │                                   → FLUX.1 Kontext maakt het beeld (text-to-image)
+            └─ stijlen():                       de lijst met stijlen (maakt geen beeld)
 ```
 
 - Voorbeelden: "Maak een portret van Boudewijn als strip", "Toon het ongeval van koningin Astrid als aquarel".
 - **Enkel artistieke stijlen** (olieverfschilderij, aquarel, potloodtekening, houtskooltekening, strip,
   pop-art, art nouveau, glas-in-lood, postzegel, Japanse houtsnede, mozaïek, kinderboek), nooit
   fotorealistisch: zo kan er ook van wie nog leeft geen "echte foto" (deepfake) gemaakt worden.
+  "Welke stijlen zijn er?" beantwoordt de tool `stijlen`: zonder die tool kende het model de lijst
+  niet en begon het te improviseren.
 - Elk beeld krijgt in de app een **label** ("AI-illustratie ..., geen echte foto") en de **bron**
   (het echte portret of de Wikipedia-artikels).
 - Geen portret in Wikidata, of niets in de verhalen over de gebeurtenis: dan geen beeld.
@@ -217,7 +262,9 @@ agent ──► beelden-MCP (2 tools)
   portret. Met **FLUX.2 [pro]** (meerdere referentiebeelden, `AZURE_BEELD2_DEPLOYMENT` in `.env`);
   zonder FLUX.2 zet onze code de portretten naast elkaar in een collage en stileert FLUX.1 Kontext
   die. Eén persoon blijft altijd FLUX.1 Kontext. Het label zegt "deze personen stonden nooit zo samen
-  op een foto".
+  op een foto". De referentiebeelden worden eerst verkleind tot hoogstens 1024 pixels (Commons geeft
+  soms 1280x1920: traag en duurder), en FLUX.2 krijgt een ruimere tijdslimiet
+  (`AZURE_BEELD2_TIJDSLIMIET`, standaard 240 s, onder de 300 s van de app en de MCP-client).
 - **Meerdere foto's**: staan er in Wikidata meerdere portretten (bv. Albert II: 1993 en 2010), dan vraagt
   RoyalBot eerst welke ("de foto uit 1993 of de foto uit 2010?"), met de echte foto's klein eronder.
   Zonder jaartal in Wikidata heet een foto naar zijn bestandsnaam. Het antwoord ("die uit 2010", "de
@@ -240,9 +287,11 @@ De server spreekt FLUX aan via de route van Black Forest Labs op Azure
 (`/providers/blackforestlabs/v1/flux-kontext-pro`), met het startbeeld als base64 in `input_image`.
 De OpenAI-route (`/openai/v1/images/edits`) weigert Kontext: "Model not supported with Responses API".
 
-Beperking: een diffusiemodel voegt soms details toe die nergens in de prompt staan. In de proef
-"de eedaflegging van Leopold I in 1831" stond een kerstboom, terwijl de eed op 21 juli was. Het
-label "AI-illustratie, geen echte foto" blijft dus nodig.
+Beperkingen: een diffusiemodel voegt soms details toe die nergens in de prompt staan. In de proef
+"de eedaflegging van Leopold I in 1831" stond een kerstboom, terwijl de eed op 21 juli was. En bij
+een groepsportret van Filip, Mathilde en Gabriël liet FLUX.2 Gabriël weg (zijn referentiefoto was
+klein, 306x384, en de prompt beschrijft de personen niet apart). Het label "AI-illustratie, geen
+echte foto" blijft dus nodig.
 
 ## Streamlit-demo (stap 9)
 
@@ -284,7 +333,7 @@ scherm: de pagina scrollt niet, enkel de chat zelf.
 - `stamboom/`: ophalen uit Wikidata, graaf bouwen, MCP-server, naar Postgres, personen op naam zoeken
 - `verhalen/`: Wikipedia ophalen, opknippen, embeddings en hybride zoeken (RAG), MCP-server
 - `wikidata/`: MCP-server voor trouwdata en ambten, client van de externe Wikidata-MCP
-- `beelden/`: MCP-server voor portretten en illustraties met een diffusiemodel (FLUX.1 Kontext)
-- `agent/`: de agent (gpt-4.1-mini via Azure OpenAI + de drie MCP-servers)
+- `beelden/`: MCP-server voor portretten, groepsportretten en illustraties (FLUX.1 Kontext en FLUX.2 [pro])
+- `agent/`: de agent (gpt-4.1-mini via Azure OpenAI + de vier MCP-servers)
 - `app/`: de Streamlit-demo en het tekenen van de stamboom
 - `tests/`: pytest-tests
